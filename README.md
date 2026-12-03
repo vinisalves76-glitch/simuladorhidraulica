@@ -19,3 +19,6 @@ Hidráulica: nove tipos, incluindo simples ação por carga, haste passante, tan
 
 ## V1.0 — Estúdio de circuitos (preview)
 Interface compacta inspirada no fluxo de trabalho do FluidSIM: menus, barra de ícones, biblioteca recolhível com categorias, propriedades em abas, menu contextual e atalhos CAD. Seleção múltipla, movimentação em grupo, cópia de componentes e redes internas com junções, colagem com identificadores novos, alinhamento, exclusão em grupo e prévia de conexão. Motor e formato de projeto V0.20 preservados. Não é um clone nem simulador de engenharia validado.
+
+## V1.1 — Estúdio integrado (preview)
+Três folhas (hidráulica, pneumática e elétrica) no mesmo projeto, simulação simultânea e associação de bobinas e fins de curso por ID estável. Comando ideal em 24 Vcc: fonte, interruptores/pulsadores NA/NF, relés/contatos NA/NF, bobinas, lâmpadas e fins de curso. Exemplo integrado sequencial. JSON v14 integrado; abre e exporta folhas legadas v13. Conexões com aproximação magnética, dobras manuais e roteamento ortogonal; identificações em camada superior sem rotação. Limites: cargas ideais entre os dois trilhos, sem cálculo elétrico analógico, sem mistura direta ar/óleo, sem dimensionamento de segurança. Preview, não publicada.
