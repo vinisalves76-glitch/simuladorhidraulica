@@ -1,38 +1,15 @@
-# HidroLab — protótipo 01
+# HidroLab — V0.15
 
-Aplicativo estático de treinamento em português. `dist/index.html` é a entrada.
+Simulador didático independente de hidráulica e pneumática, em HTML/CSS/JavaScript. A entrada é `dist/index.html`.
 
-## O que funciona
-- Esquema original SY750H PRO, fornecido pelo usuário, com zoom, arraste, tela cheia e cinco marcadores de regiões.
-- Abertura de PDF local no leitor do navegador. O arquivo permanece local, não é enviado nem salvo no servidor; a exibição depende do suporte do navegador a PDF.
-- Bancada genérica independente com bomba, seleção de avanço/neutro/recuo, posição animada, ajuste de velocidade e dois sintomas ilustrativos.
+## Recursos
+Montagem livre, biblioteca de componentes, válvulas configuráveis, acionamentos, linhas editáveis e piloto, junções, propriedades, simulação, projetos JSON, zoom, bancada infinita, Delete, Ctrl+Z/Ctrl+Y e tela cheia com biblioteca lateral.
 
-## Limites que devem ser preservados
-- O circuito didático não corresponde à topologia específica da SY750H. Não declarar que a caçamba da máquina foi mapeada.
-- Não calcula pressão/vazão/carga; regulação da bomba e proteção não representadas.
-- Os marcadores identificam regiões, não conexões validadas ou componentes individualizados.
-- Novo PDF não ganha simulação automática. Seu mapeamento permanece trabalho futuro.
-- Nenhum recurso de persistência, OCR, API de IA ou backend foi implementado.
+## Versão anterior
+`dist/legado.html` mantém o protótipo original, incluindo leitura local de PDF e esquema SY750H. O circuito genérico não representa uma topologia validada da máquina. PDFs e PNG existentes permanecem no repositório e na saída pública.
 
-## Próxima etapa
-Validar com o instrutor as portas e conexões de uma função da máquina; criar um modelo topológico separado da imagem e vincular estados e trajetos verificados.
+## Publicação
+Vercel vinculada a `vinisalves76-glitch/simuladorhidraulica`, preset Other, raiz do repositório, saída `dist`, sem instalação/build ou variáveis de ambiente. Executar localmente: `python3 -m http.server 8080 --directory dist`.
 
-## Verificação desta versão
-JavaScript verificado com node --check; IDs HTML e referências a ativos conferidos. Ambiente de preview gerenciado não suporta site estático, sem ensaio visual em navegador nesta entrega.
-
-## Publicar na Vercel
-Importe `vinisalves76-glitch/simuladorhidraulica`. Use a branch `main`, diretório raiz do repositório e preset **Other**. O arquivo `vercel.json` define a saída `dist` e dispensa instalação e build. Esta versão não precisa de variáveis de ambiente, banco de dados ou chave de API.
-
-## Executar localmente
-Na raiz: `python3 -m http.server 8080 --directory dist`. Abra `http://localhost:8080`.
-
-## Arquivos
-- `dist/index.html`: interface.
-- `dist/style.css`: estilos responsivos.
-- `dist/app.js`: interação e animação.
-- `dist/schema.png`: imagem do esquema para marcadores e navegação.
-- `dist/sy750h.pdf`: PDF original fornecido pelo usuário.
-- `AGENTS.md`: regras de continuidade.
-- `docs/HANDOFF.md`: estado atual e próximos passos.
-
-Os arquivos PDF e PNG incluídos ficam acessíveis aos visitantes da hospedagem e do repositório público. PDFs abertos pelo botão da interface ficam somente na sessão local do navegador.
+## Limitações
+Motor didático aproximado, não adequado a dimensionamento de circuitos reais. Componentes avançados e combinações não validados integralmente. Não há backend nem rede elétrica completa. Consulte `docs/HANDOFF.md`.
