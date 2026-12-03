@@ -10,3 +10,6 @@ A igualdade de conteúdo foi verificada; a validação de implantação deve ser
 
 ## Próximo passo
 Validar no endereço hospedado ambos os modos, tela cheia, histórico de edição e montagem de circuitos; evoluir o motor de simulação por componente.
+
+## V0.16 — Biblioteca de atuadores
+Foram acrescentados seis tipos hidráulicos (retorno por carga, haste passante, tandem, telescópicos 2/3/4 estágios), dos quais haste passante e tandem também são pneumáticos. Propriedades editáveis e modelo sequencial de área/curso por estágio. Os testes automatizados executaram o JavaScript com DOM simulado: inicialização, biblioteca, áreas e cursos, avanço/recuo/neutro hidráulicos, avanço/recuo pneumáticos e transição sequencial dos estágios. Não houve teste visual em navegador real nesta revisão. Motor didático; retorno por carga e resistência viscosa aproximados; não modela geometria do basculante, estabilidade ou segurança da máquina. Preview antes de alterar main.
