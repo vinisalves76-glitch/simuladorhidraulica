@@ -23,7 +23,7 @@ main{max-width:none;padding:14px 18px}.intro{margin-bottom:12px}.builderPalette{
 .builderCanvas:fullscreen{display:flex;flex-direction:column;width:100%;height:100%;border:0;border-radius:0}.builderCanvas:fullscreen #buildCanvas{flex:1;height:0;min-height:0;max-height:none}.builderCanvas #buildCanvas.camHand,.builderCanvas #buildCanvas.camHand *{cursor:grab!important}.builderCanvas #buildCanvas.camPanning,.builderCanvas #buildCanvas.camPanning *{cursor:grabbing!important}
 @media(max-width:800px){.builderCanvas #buildCanvas,.simRunning .builderCanvas #buildCanvas{height:clamp(320px,65dvh,650px)}.camHint{display:none}.cameraBar .btn{font-size:12px;padding:5px 7px}}
 
-/* V0.16: fullscreen includes the entire editor, not only the SVG. */
+/* V0.17: fullscreen includes the entire editor, not only the SVG. */
 body:fullscreen{width:100%;height:100%;margin:0;background:#fff;overflow:hidden;display:flex;flex-direction:column}
 body:fullscreen>header{display:none}
 body:fullscreen>main{display:flex;flex-direction:column;flex:1;min-height:0;min-width:0;width:100%;max-width:none;margin:0;padding:0;overflow:hidden}
@@ -199,7 +199,7 @@ if(k==='plug')return '<path d="M-10 0H10" stroke-width="4"/>';
 if(k==='flowmeter')return '<circle r="25" fill="white"/><path d="M0 -25V25"/>'+arrow(-13,9,13,-9)+`<text x="0" y="38" font-size="10" text-anchor="middle" fill="#315a87" stroke="none">${brun?fmt(bcalc?.partFlows?.get(n.id)||0,1)+' L/min':'Q'}</text>`;
 return oldShape(n);}
 bshape=extraShape;
-function palette(){let query=$('partSearch').value.toLowerCase().trim(),groups=['Geração','Condicionamento','Atuadores','Direcionais','Pressão','Vazão','Retenção','Lógica','Instrumentação','Armazenamento','Linhas'];let out='';for(let cat of groups){let keys=Object.keys(buildTypes).filter(k=>byId[k]?.[2]===cat&&byId[k][1].toLowerCase().includes(query));if(!keys.length&&!(cat==='Direcionais'&&!query))continue;out+=`<div class="partGroup">${cat}</div>`;if(cat==='Direcionais'&&!query)out+='<button data-newvalve="1" type="button">'+symbol('tandem')+'<span>Nova válvula configurável<small>Vias, posições e acionamentos</small></span></button>';for(let k of keys){let svg=extra[k]?`<svg viewBox="-90 -48 230 100"><g class="sym">${extraShape({k,stroke:k.startsWith('tel')?.12:.5})}</g></svg>`:symbol(k);out+=`<button draggable="true" data-buildtype="${k}">${svg}<span>${byId[k][1]}${drawOnly.has(k)?'<small>Somente desenho</small>':''}</span></button>`;}}$('buildPalette').innerHTML=out;}
+function palette(){let query=$('partSearch').value.toLowerCase().trim(),groups=['Geração','Condicionamento','Atuadores','Direcionais','Pressão','Vazão','Retenção','Lógica','Instrumentação','Armazenamento','Linhas','Referência SKT90S'];let out='';for(let cat of groups){let keys=Object.keys(buildTypes).filter(k=>byId[k]?.[2]===cat&&byId[k][1].toLowerCase().includes(query));if(!keys.length&&!(cat==='Direcionais'&&!query))continue;out+=`<div class="partGroup">${cat}</div>`;if(cat==='Direcionais'&&!query)out+='<button data-newvalve="1" type="button">'+symbol('tandem')+'<span>Nova válvula configurável<small>Vias, posições e acionamentos</small></span></button>';for(let k of keys){let svg=extra[k]?`<svg viewBox="-90 -48 230 100"><g class="sym">${extraShape({k,stroke:k.startsWith('tel')?.12:.5})}</g></svg>`:symbol(k);out+=`<button draggable="true" data-buildtype="${k}">${svg}<span>${byId[k][1]}${drawOnly.has(k)?'<small>Somente desenho</small>':''}</span></button>`;}}$('buildPalette').innerHTML=out;}
 $('partSearch').oninput=palette;palette();
 $('pilotMode').onclick=()=>{if(brun)return;if(bsel?.edge){let e=be.find(e=>e.id===bsel.edge);if(e){e.pilot=!e.pilot;drawBuilder();bmsg('Tipo de linha alterado.');return;}}linePilot=!linePilot;$('pilotMode').textContent=linePilot?'Linha: piloto (tracejada)':'Linha: trabalho';};
 $('buildRotate').onclick=()=>{if(brun||!bsel?.node)return;let n=bnode(bsel.node);n.rot=((n.rot||0)+90)%360;for(let e of be)if(e.a.startsWith(n.id+':')||e.b.startsWith(n.id+':'))delete e.route;drawBuilder();};
@@ -248,13 +248,13 @@ bc.addEventListener('pointerup',e=>{if(!brun)return;for(let n of bn.filter(n=>bu
 
 let bt=performance.now();setInterval(()=>{let now=performance.now(),dt=Math.min((now-bt)/1000,.2);bt=now;if(!brun)return;bcalc=bsolve();for(let n of bn){let v=bcalc.speeds?.get(n.id)||0;if(isLinear(n.k))n.stroke=advanceLinear(n,v,dt);if(n.k==='motor')n.angle=((n.angle||0)+v*dt*6)%360;}bx=btop.c?.stroke??.5;bcalc=bsolve();drawBuilder()},90);
  drawBuilder();
-// V0.16: independent pneumatic workspace and approximate compressible-air model.
+// V0.17: independent pneumatic workspace and approximate compressible-air model.
 let medium='hydraulic';
 const workspaces={hydraulic:null,pneumatic:null};
 const hydDefaults={...defaults}, airDefaults={q:200,relief:6,load:.2,bore:50,rod:20,throttle:70};
 const hydRanges=simRanges.map(r=>r.slice()), airRanges=[['q','Capacidade da fonte de ar',20,1000,20,'NL/min'],['relief','Pressão de alimentação',1,10,.5,'bar'],['load','Carga resistente',0,2,.05,'kN'],['bore','Diâmetro do pistão',16,100,2,'mm'],['rod','Diâmetro da haste',6,60,2,'mm']];
 
- // V0.16 — actuators: independent geometry and sequential telescopic stages.
+ // V0.17 — actuators: independent geometry and sequential telescopic stages.
  const stageCount=n=>({tel2:2,tel3:3,tel4:4}[n.k]||0);
  const isTel=k=>['tel2','tel3','tel4'].includes(k);
  const isSingle=k=>k==='single'||k==='gravity'||isTel(k);
@@ -307,7 +307,7 @@ const baseAdd=badd;badd=function(k,x,y){if(!allowed(k))return;let id=baseAdd(k,x
 const modeBar=document.createElement('div');modeBar.className='buttons';modeBar.style.cssText='margin:0 0 14px;gap:8px;flex-wrap:wrap';modeBar.innerHTML='<button class="btn dark" id="modeHyd">Hidráulica · óleo</button><button class="btn" id="modeAir">Pneumática · ar comprimido</button><span class="small muted" style="align-self:center">Montagens independentes — alterne sem perder o circuito.</span>';document.querySelector('.builderShell').before(modeBar);
 const snapshot=()=>({bn,be,bj,bid,defaults:{...defaults}});
 const blank=()=>({bn:[],be:[],bj:[],bid:0,defaults:{...(medium==='pneumatic'?airDefaults:hydDefaults)}});
-function refreshMedium(){let air=medium==='pneumatic';$('modeHyd').classList.toggle('dark',!air);$('modeAir').classList.toggle('dark',air);document.querySelector('.headtitle').innerHTML='Simulador de fluidos<small>Hidráulica e pneumática · montagem livre</small>';document.querySelector('.workspace-help').textContent='V0.16 · '+(air?'Pneumática':'Hidráulica');document.querySelector('#builder .intro .eyebrow').textContent='Editor de circuitos '+(air?'pneumáticos':'hidráulicos');document.title='Simulador de fluidos V0.16';
+function refreshMedium(){let air=medium==='pneumatic';$('modeHyd').classList.toggle('dark',!air);$('modeAir').classList.toggle('dark',air);document.querySelector('.headtitle').innerHTML='Simulador de fluidos<small>Hidráulica e pneumática · montagem livre</small>';document.querySelector('.workspace-help').textContent='V0.17 · '+(air?'Pneumática':'Hidráulica');document.querySelector('#builder .intro .eyebrow').textContent='Editor de circuitos '+(air?'pneumáticos':'hidráulicos');document.title='Simulador de fluidos V0.17';
 for(let [k,v] of Object.entries(hydNames))byId[k]=v.slice();if(air){byId.motor=['motor','Motor pneumático','Atuadores'];byId.tandem=['tandem','Direcional 5/2','Direcionais'];byId.closed=['closed','Direcional 5/3 centro fechado','Direcionais'];byId.open=['open','Direcional 5/3 centro aberto','Direcionais'];byId.float=['float','Direcional 5/3 centro em escape','Direcionais'];}
 for(let k of Object.keys(propsFor))delete propsFor[k];Object.assign(propsFor,air?airProps:hydProps);
 actuations.pilot=air?'Piloto pneumático':'Piloto hidráulico';$('vedPilot').min=air?.1:1;$('vedPilot').max=air?10:250;$('vedPilot').step=air?.1:1;
@@ -346,7 +346,7 @@ $('saveProject').onclick=()=>{if(brun){bmsg('Pare a simulação antes de salvar.
 $('projectFile').onchange=async e=>{try{let d=JSON.parse(await e.target.files[0].text()),m=d.medium==='pneumatic'?'pneumatic':'hydraulic',keys=m==='pneumatic'?airKeys:hydKeys;if(!Array.isArray(d.bn)||!Array.isArray(d.be)||!Array.isArray(d.bj)||d.bn.length>100||d.be.length>400||d.bj.length>400||d.bn.some(n=>!keys.has(n.k)||!Number.isInteger(n.id)||!Number.isFinite(n.x)||!Number.isFinite(n.y)))throw Error('Projeto inválido');if(m!==medium)switchMedium(m);let prev=[bn,be,bj,bid];bn=d.bn;be=d.be;bj=d.bj;bid=Math.max(0,...bn.map(n=>n.id),...be.map(n=>n.id),...bj.map(j=>+j.key.split(':')[1]));if(be.some(e=>!bport(e.a)||!bport(e.b))){[bn,be,bj,bid]=prev;throw Error('Portas inválidas');}if(d.defaults)for(let k of Object.keys(defaults))if(Number.isFinite(d.defaults[k]))defaults[k]=d.defaults[k];bsel=null;bpending=null;syncSim();drawBuilder();bmsg('Projeto aberto.');}catch(err){bmsg('Não foi possível abrir: '+err.message);}e.target.value='';};
 refreshMedium();
 
-// V0.16: unbounded world coordinates and camera navigation independent of fluid physics.
+// V0.17: unbounded world coordinates and camera navigation independent of fluid physics.
 const camDefault=()=>({x:480,y:290,z:1});
 let cam=camDefault(),camHand=false,camSpace=false,camPan=null;
 const camByMedium={hydraulic:camDefault(),pneumatic:camDefault()};
@@ -376,7 +376,7 @@ const camOpen=$('projectFile').onchange;$('projectFile').onchange=async e=>{awai
 camApply();
 
 
-// V0.16: transactional editing history, isolated by fluid workspace.
+// V0.17: transactional editing history, isolated by fluid workspace.
 const editHistory={hydraulic:{undo:[],redo:[]},pneumatic:{undo:[],redo:[]}};
 const HISTORY_LIMIT=100;
 let gestureHistory=null;
@@ -403,5 +403,78 @@ let key=e.key.toLowerCase(),mod=e.ctrlKey||e.metaKey,undo=mod&&!e.altKey&&key===
 if(!undo&&!redo&&!del)return;if(brun||bdrag||gestureHistory)return;e.preventDefault();if(e.repeat)return;if(del){if(bsel)$('buildDelete').click();}else historyStep(redo);
 });
 historyUI();
+
+
+/* Biblioteca SKT90S — transcrição parcial de fotografias, não homologada. */
+const sktRefTypes={
+ sktHoistValve:{label:'22 · Bloco de comando da elevação',ports:{P:[-45,34],T:[35,34],c:[0,-34],a:[-65,-18],b:[-65,12]},medium:'hydraulic',kind:'block'},
+ sktLimit:{label:'20 · Válvula limitadora',ports:{A:[0,-34],P:[-25,34],O:[25,34]},medium:'hydraulic',kind:'block'},
+ sktLever:{label:'19 · Comando pneumático de elevação',ports:{'22':[-25,-34],'21':[25,-34],'1':[-25,34],'3':[25,34]},medium:'hydraulic',kind:'block'},
+ sktAirTankMixed:{label:'9 · Reservatório auxiliar de ar',ports:{ar:[0,34]},medium:'hydraulic',kind:'airTank'},
+ sktTel:{label:'23 · Cilindro telescópico (estágios a conferir)',ports:{c:[0,38]},medium:'hydraulic',kind:'tel'},
+ sktSteer:{label:'28 · Unidade de direção',ports:{R:[-35,-34],L:[35,-34],P:[35,34],O:[-35,34]},medium:'hydraulic',kind:'block'},
+ sktSteerBlock:{label:'26 · Bloco de válvulas da direção',ports:{A:[0,34],B:[65,12],C:[65,-12],D:[-65,-12],T:[-65,12]},medium:'hydraulic',kind:'block'},
+ sktPiston:{label:'27 · Acumulador de pistão',ports:{P:[0,34]},medium:'hydraulic',kind:'acc'},
+ sktPumpBlock:{label:'24 · Bomba de pistões / controle',ports:{P:[0,-34],S:[-30,34],dreno:[30,34]},medium:'hydraulic',kind:'pump'},
+ sktFilter:{label:'25 · Filtro de óleo (conjunto)',ports:{P:[0,34],A:[0,-34]},medium:'hydraulic',kind:'filter'},
+ sktRelay:{label:'Válvula relé (referência)',ports:{'1':[-30,-34],'2':[0,34],'4':[-65,0]},medium:'pneumatic',kind:'block'},
+ sktBrakeCyl:{label:'Cilindro de freio (referência)',ports:{'11':[-25,34],'12':[25,34]},medium:'pneumatic',kind:'brake'},
+ sktAirTank:{label:'Reservatório de ar (referência)',ports:{entrada:[0,-34],saida:[0,34]},medium:'pneumatic',kind:'airTank'},
+ sktAirFilter:{label:'3 · Conjunto de preparação de ar',ports:{entrada:[0,34],saida:[0,-34]},medium:'pneumatic',kind:'block'},
+ sktParking:{label:'5 · Válvula de estacionamento',ports:{},medium:'pneumatic',kind:'block'},
+ sktService:{label:'4 · Válvula de freio de serviço',ports:{},medium:'pneumatic',kind:'block'},
+ sktSusp:{label:'Cilindro de suspensão',ports:{},medium:'hydraulic',kind:'susp'}
+};
+for(const [k,t] of Object.entries(sktRefTypes)){buildTypes[k]={ports:t.ports};extra[k]=t.ports;byId[k]=[k,t.label,'Referência SKT90S'];hydNames[k]=byId[k].slice();(t.medium==='hydraulic'?hydKeys:airKeys).add(k);drawOnly.add(k);}
+const sktShapeBase=bshape,sktExtraBase=extraShape;
+function sktShape(n){const t=sktRefTypes[n.k];if(!t)return sktShapeBase(n);let body='';
+ if(t.kind==='tel')body='<rect x="-25" y="-32" width="50" height="70" fill="white"/><rect x="-15" y="-48" width="30" height="57" fill="#dce6ef"/><rect x="-7" y="-58" width="14" height="43" fill="#aebfce"/>';
+ else if(t.kind==='airTank'||t.kind==='acc')body='<rect x="-17" y="-31" width="34" height="62" rx="10" fill="#e6edf4"/>'+(t.kind==='acc'?'<path d="M-17 0H17M0 5V27M-7 -15L0 -22L7 -15"/>':'<path d="M0 -34V-31M0 31V34"/>');
+ else if(t.kind==='pump')body='<rect x="-65" y="-34" width="130" height="68" rx="3" fill="#f8fafc" stroke-dasharray="5 3"/><circle r="19"/><path d="M0 -18L-6 -7H6Z" fill="#334155"/>'+arrow(-28,23,28,-23);
+ else if(t.kind==='filter')body='<path d="M0 -27L27 0L0 27L-27 0Z" fill="white"/><path d="M-22 0H22" stroke-dasharray="4 3"/><path d="M0 -34V-27M0 27V34"/>';
+ else if(t.kind==='brake')body='<rect x="-50" y="-18" width="100" height="36" fill="white"/><rect x="26" y="-17" width="12" height="34" fill="#e6d566"/><path d="M24 -18V18M24 0H-65M-25 18V34M25 18V34"/>';
+ else if(t.kind==='susp')body='<rect x="-24" y="-35" width="48" height="75" fill="#b8878b"/><rect x="-24" y="-1" width="48" height="20" fill="white"/><path d="M-13 9H-5M-9 5V13M7 5L15 13M15 5L7 13M0 19V56" stroke-width="4"/>';
+ else body='<rect x="-65" y="-34" width="130" height="68" rx="4" fill="#f7f9fb" stroke-dasharray="5 3"/><text x="0" y="-5" text-anchor="middle" font-size="11" fill="#435367" stroke="none">BLOCO ORIGINAL</text><text x="0" y="11" text-anchor="middle" font-size="10" fill="#8b5c1c" stroke="none">interno a conferir</text>';
+ return body;
+}
+bshape=sktShape;extraShape=function(n){return sktRefTypes[n.k]?sktShape(n):sktExtraBase(n);};
+function sktProject(medium,title,nodes,links,notes){let bn=nodes.map(([id,k,x,y,label,opt])=>({id,k,x,y,refLabel:label,sourceDraft:title,...opt}));let be=links.map(([a,b,pilot=false,route],i)=>({id:100+i,a,b,pilot,...(route?{route}: {})}));return {version:13,medium,bn,be,bj:[],bid:Math.max(0,...bn.map(n=>n.id),...be.map(e=>e.id)),title,notes};}
+const sktProjects={
+ hoist:sktProject('hydraulic','SKT90S · Elevação — conferência',[
+ [1,'tank',330,800,'33 · Reservatório hidráulico'],[2,'pump',330,650,'21 · Bomba de engrenagens'],[3,'sktHoistValve',500,335,'22 · Válvula de comando ar/óleo'],[4,'sktTel',500,120,'23 · Cilindro de elevação'],[5,'sktLimit',710,535,'20 · Válvula limitadora'],[6,'sktLever',710,700,'19 · Comando de elevação'],[7,'sktAirTankMixed',1010,625,'9 · Reservatório auxiliar de ar']
+ ],[['1:T','2:S'],['2:P','3:P',false,[[330,626],[330,420],[455,420],[455,369]]],['3:T','1:T',false,[[535,369],[535,760],[330,760],[330,777]]],['3:c','4:c'],['6:22','5:P',true],['5:A','3:a',true,[[710,501],[900,501],[900,265],[435,265],[435,317]]],['6:21','3:b',true,[[735,666],[970,666],[970,220],[435,220],[435,347]]]],
+ 'Transcrição da foto do sistema HOIST. P/T/c e linhas 21/22 foram rastreadas visualmente. Alimentação de ar nos terminais inferiores do comando, escape, caminhos internos do bloco 22, regulagens e número de estágios ainda precisam de confirmação. Não há simulação ar/óleo integrada.'),
+ steer:sktProject('hydraulic','SKT90S · Direção — conferência',[
+ [1,'tank',500,930,'33 · Reservatório hidráulico'],[2,'sktPumpBlock',500,770,'24 · Bomba de pistões'],[3,'sktFilter',500,630,'25 · Filtro de óleo'],[4,'sktSteerBlock',500,480,'26 · Bloco de válvulas'],[5,'sktPiston',220,340,'27 · Acumulador 1'],[6,'sktPiston',320,340,'27 · Acumulador 2'],[7,'sktSteer',500,290,'28 · Unidade de direção'],[8,'cylinder',270,115,'29 · Cilindro esquerdo',{rot:180,stroke:.5}],[9,'cylinder',760,115,'30 · Cilindro direito',{stroke:.5}]
+ ],[['1:T','2:S'],['2:P','3:P'],['3:A','4:A'],['4:T','1:T',false,[[435,492],[140,492],[140,900],[500,900],[500,907]]],['5:P','6:P']],
+ 'Transcrição das fotos da direção. O conjunto 27 possui dois acumuladores; ponto exato de conexão ao bloco 26, ligações B/C à unidade 28, retorno/pilotagem do controle da bomba e ligações R/L às duas câmaras dos cilindros precisam ser conferidos no original. Os símbolos de cilindro são equivalentes gráficos, sem dimensões reais.'),
+ brake:sktProject('pneumatic','SKT90S · Freios — conferência',[
+ [1,'airsource',1060,750,'2 · Compressor de ar'],[2,'sktAirFilter',800,750,'3 · Conjunto de preparação de ar'],
+ [3,'sktAirTank',350,440,'HA2 · Reservatório de ar'],[4,'sktAirTank',490,440,'HA3 · Reservatório de ar'],[5,'sktAirTank',630,440,'HA4 · Reservatório de ar'],[6,'sktAirTank',770,440,'HA5 · Reservatório de ar'],
+ [7,'sktRelay',450,200,'6 · Relé estacionamento'],[8,'sktRelay',720,200,'7 · Relé freio intermediário'],[9,'sktRelay',990,200,'8 · Relé freio traseiro'],
+ [10,'sktBrakeCyl',200,100,'14 · Freio dianteiro direito'],[11,'sktBrakeCyl',200,750,'13 · Freio dianteiro esquerdo'],
+ [12,'sktBrakeCyl',930,390,'16 · Freio intermediário direito'],[13,'sktBrakeCyl',930,560,'15 · Freio intermediário esquerdo'],[14,'sktBrakeCyl',1210,390,'18 · Freio traseiro direito'],[15,'sktBrakeCyl',1210,560,'17 · Freio traseiro esquerdo'],
+ [16,'sktParking',190,435,'5 · Comando estacionamento'],[17,'sktService',190,580,'4 · Freio de serviço'],[18,'sktAirTank',1060,100,'9 · Reservatório auxiliar']
+ ],[],
+ 'Freios pneumáticos: inventário e desenho parcial. As saídas dos relés 7 e 8 seguem para os grupos intermediário e traseiro; os terminais 11/12 e as derivações precisam de conferência. As linhas de freio foram omitidas até essa confirmação. Não foram fechadas as redes HA2–HA5, freio de serviço e estacionamento; falta confirmar o esquema completo e os circuitos AA/BB. Não utilizar para diagnóstico ou teste de freios reais.'),
+ suspension:sktProject('hydraulic','SKT90S · Suspensão — conferência',[
+ [1,'sktSusp',330,260,'31 · Suspensão dianteira esquerda'],[2,'sktSusp',700,260,'32 · Suspensão dianteira direita']
+ ],[],'Foto da suspensão dianteira: dois conjuntos independentes com elementos internos representados. O desenho não permite confirmar carga de gás, volumes, pressão ou comportamento de amortecimento. Sem conexões externas inventadas.'),
+ demo:{version:13,medium:'hydraulic',title:'Elevação telescópica · exemplo genérico',notes:'Exemplo independente de treinamento, NÃO é circuito do SKT90S. Válvula hidráulica de comando manual 3/3, alívio e cilindro telescópico de três estágios; parâmetros virtuais.',bn:[{id:1,k:'tank',x:400,y:720},{id:2,k:'pump',x:230,y:590},{id:3,k:'relief',x:620,y:590},{id:4,k:'tandem',x:430,y:380,ways:3,count:3,left:'lever',right:'lever',positions:{extend:[['P','A']],neutral:[['P','T']],retract:[['A','T']]}},{id:5,k:'tel3',x:450,y:145,rot:270,stroke:0,props:{load:35,diam1:140,diam2:110,diam3:85,length1:500,length2:500,length3:500}}],be:[{id:6,a:'1:T',b:'2:S'},{id:7,a:'2:P',b:'4:P'},{id:8,a:'2:P',b:'3:P'},{id:9,a:'3:T',b:'1:T'},{id:10,a:'4:T',b:'1:T'},{id:11,a:'4:A',b:'5:A'}],bj:[],bid:11}
+};
+sktProjects.demo.bn.forEach(n=>n.sourceDemo=true);
+const sktDialog=document.createElement('dialog');sktDialog.id='sktLibrary';sktDialog.style.cssText='width:min(700px,94vw);max-height:88dvh;overflow:auto;border:1px solid #cbd5e1;border-radius:12px;padding:20px';
+sktDialog.innerHTML='<h2 style="margin:0 0 5px">Biblioteca de circuitos</h2><p class="small muted">SKT90S · reconstrução fotográfica parcial, não homologada. Os quatro desenhos de referência são editáveis, mas a simulação está bloqueada enquanto não forem validados. O exemplo genérico é separado.</p><div id="sktChoices" style="display:grid;gap:9px"></div><button class="btn" id="sktClose" style="margin-top:12px">Fechar</button>';
+document.body.appendChild(sktDialog);
+const sktButton=document.createElement('button');sktButton.className='btn';sktButton.id='sktOpen';sktButton.textContent='Biblioteca de circuitos';document.querySelector('.builderTools .buttons').appendChild(sktButton);
+const sktNote=document.createElement('div');sktNote.id='sktNote';sktNote.style.cssText='padding:8px 12px;background:#fff8e8;color:#774b15;border-bottom:1px solid #e3c69d;font-size:12px;line-height:1.4;flex:none;max-height:20vh;overflow:auto';sktNote.hidden=true;document.querySelector('.builderTools').after(sktNote);
+const sktEsc=x=>String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function sktLoad(key){const d=sktProjects[key];if(!d||brun)return false;if(bn.length&&!confirm('Substituir a montagem atual por este circuito? Salve o projeto primeiro se desejar mantê-lo.'))return false;if(medium!==d.medium)switchMedium(d.medium);let t=historyBegin();bn=JSON.parse(JSON.stringify(d.bn));be=JSON.parse(JSON.stringify(d.be));bj=JSON.parse(JSON.stringify(d.bj));bid=d.bid;bsel=null;bpending=null;bjmode=false;bdrag=null;bstop();historyCommit(t);camFit();sktDialog.close();bmsg(d.title+' · '+d.notes);return true;}
+$('sktChoices').innerHTML=Object.entries(sktProjects).map(([k,d])=>'<div style="border:1px solid #dce3eb;border-radius:8px;padding:10px"><b>'+sktEsc(d.title)+'</b><p class="small muted">'+sktEsc(d.notes)+'</p><div class="buttons"><button class="btn" data-skt-load="'+k+'">Abrir na bancada</button><a class="btn" href="circuitos/skt90s-'+k+'.json" download>JSON</a></div></div>').join('');
+$('sktChoices').onclick=e=>{let b=e.target.closest('[data-skt-load]');if(b)sktLoad(b.dataset.sktLoad);};
+sktButton.onclick=()=>{if(!brun)sktDialog.showModal();};$('sktClose').onclick=()=>sktDialog.close();
+const sktDraw=drawBuilder;drawBuilder=function(...args){let r=sktDraw(...args);for(let n of bn){if(n.refLabel){let g=bc.querySelector('[data-node="'+n.id+'"]');let label=g?.querySelector(':scope > text:last-child');if(label){label.textContent=n.refLabel;if(n.rot)label.setAttribute('transform','rotate('+(-n.rot)+' 0 -43)');}}}let d=bn.find(n=>n.sourceDraft);let demo=bn.some(n=>n.sourceDemo);sktNote.hidden=!d&&!demo;if(!d&&demo)sktNote.textContent='EXEMPLO GENÉRICO DE TREINAMENTO · Não corresponde ao SKT90S; parâmetros virtuais.';if(d){const p=Object.values(sktProjects).find(p=>p.title===d.sourceDraft);sktNote.textContent='REFERÊNCIA NÃO VALIDADA · '+(p?.notes||'Conferir topologia e parâmetros no original.');}sktButton.disabled=brun;return r;};
+const sktValidate=bvalidate;bvalidate=function(){if(bn.some(n=>n.sourceDraft||sktRefTypes[n.k]))throw Error('Esquema SKT90S de referência: simulação bloqueada até validação da topologia e dos componentes. Use o exemplo genérico separado.');return sktValidate();};
+drawBuilder();
 
 </script></body></html>

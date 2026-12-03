@@ -1,0 +1,139 @@
+{
+  "version": 13,
+  "medium": "hydraulic",
+  "bn": [
+    {
+      "id": 1,
+      "k": "tank",
+      "x": 500,
+      "y": 930,
+      "refLabel": "33 · Reservatório hidráulico",
+      "sourceDraft": "SKT90S · Direção — conferência"
+    },
+    {
+      "id": 2,
+      "k": "sktPumpBlock",
+      "x": 500,
+      "y": 770,
+      "refLabel": "24 · Bomba de pistões",
+      "sourceDraft": "SKT90S · Direção — conferência"
+    },
+    {
+      "id": 3,
+      "k": "sktFilter",
+      "x": 500,
+      "y": 630,
+      "refLabel": "25 · Filtro de óleo",
+      "sourceDraft": "SKT90S · Direção — conferência"
+    },
+    {
+      "id": 4,
+      "k": "sktSteerBlock",
+      "x": 500,
+      "y": 480,
+      "refLabel": "26 · Bloco de válvulas",
+      "sourceDraft": "SKT90S · Direção — conferência"
+    },
+    {
+      "id": 5,
+      "k": "sktPiston",
+      "x": 220,
+      "y": 340,
+      "refLabel": "27 · Acumulador 1",
+      "sourceDraft": "SKT90S · Direção — conferência"
+    },
+    {
+      "id": 6,
+      "k": "sktPiston",
+      "x": 320,
+      "y": 340,
+      "refLabel": "27 · Acumulador 2",
+      "sourceDraft": "SKT90S · Direção — conferência"
+    },
+    {
+      "id": 7,
+      "k": "sktSteer",
+      "x": 500,
+      "y": 290,
+      "refLabel": "28 · Unidade de direção",
+      "sourceDraft": "SKT90S · Direção — conferência"
+    },
+    {
+      "id": 8,
+      "k": "cylinder",
+      "x": 270,
+      "y": 115,
+      "refLabel": "29 · Cilindro esquerdo",
+      "sourceDraft": "SKT90S · Direção — conferência",
+      "rot": 180,
+      "stroke": 0.5
+    },
+    {
+      "id": 9,
+      "k": "cylinder",
+      "x": 760,
+      "y": 115,
+      "refLabel": "30 · Cilindro direito",
+      "sourceDraft": "SKT90S · Direção — conferência",
+      "stroke": 0.5
+    }
+  ],
+  "be": [
+    {
+      "id": 100,
+      "a": "1:T",
+      "b": "2:S",
+      "pilot": false
+    },
+    {
+      "id": 101,
+      "a": "2:P",
+      "b": "3:P",
+      "pilot": false
+    },
+    {
+      "id": 102,
+      "a": "3:A",
+      "b": "4:A",
+      "pilot": false
+    },
+    {
+      "id": 103,
+      "a": "4:T",
+      "b": "1:T",
+      "pilot": false,
+      "route": [
+        [
+          435,
+          492
+        ],
+        [
+          140,
+          492
+        ],
+        [
+          140,
+          900
+        ],
+        [
+          500,
+          900
+        ],
+        [
+          500,
+          907
+        ]
+      ]
+    },
+    {
+      "id": 104,
+      "a": "5:P",
+      "b": "6:P",
+      "pilot": false
+    }
+  ],
+  "bj": [],
+  "bid": 104,
+  "title": "SKT90S · Direção — conferência",
+  "notes": "Transcrição das fotos da direção. O conjunto 27 possui dois acumuladores; ponto exato de conexão ao bloco 26, ligações B/C à unidade 28, retorno/pilotagem do controle da bomba e ligações R/L às duas câmaras dos cilindros precisam ser conferidos no original. Os símbolos de cilindro são equivalentes gráficos, sem dimensões reais."
+}

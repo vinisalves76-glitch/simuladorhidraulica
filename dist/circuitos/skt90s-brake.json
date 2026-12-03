@@ -1,0 +1,155 @@
+{
+  "version": 13,
+  "medium": "pneumatic",
+  "bn": [
+    {
+      "id": 1,
+      "k": "airsource",
+      "x": 1060,
+      "y": 750,
+      "refLabel": "2 · Compressor de ar",
+      "sourceDraft": "SKT90S · Freios — conferência"
+    },
+    {
+      "id": 2,
+      "k": "sktAirFilter",
+      "x": 800,
+      "y": 750,
+      "refLabel": "3 · Conjunto de preparação de ar",
+      "sourceDraft": "SKT90S · Freios — conferência"
+    },
+    {
+      "id": 3,
+      "k": "sktAirTank",
+      "x": 350,
+      "y": 440,
+      "refLabel": "HA2 · Reservatório de ar",
+      "sourceDraft": "SKT90S · Freios — conferência"
+    },
+    {
+      "id": 4,
+      "k": "sktAirTank",
+      "x": 490,
+      "y": 440,
+      "refLabel": "HA3 · Reservatório de ar",
+      "sourceDraft": "SKT90S · Freios — conferência"
+    },
+    {
+      "id": 5,
+      "k": "sktAirTank",
+      "x": 630,
+      "y": 440,
+      "refLabel": "HA4 · Reservatório de ar",
+      "sourceDraft": "SKT90S · Freios — conferência"
+    },
+    {
+      "id": 6,
+      "k": "sktAirTank",
+      "x": 770,
+      "y": 440,
+      "refLabel": "HA5 · Reservatório de ar",
+      "sourceDraft": "SKT90S · Freios — conferência"
+    },
+    {
+      "id": 7,
+      "k": "sktRelay",
+      "x": 450,
+      "y": 200,
+      "refLabel": "6 · Relé estacionamento",
+      "sourceDraft": "SKT90S · Freios — conferência"
+    },
+    {
+      "id": 8,
+      "k": "sktRelay",
+      "x": 720,
+      "y": 200,
+      "refLabel": "7 · Relé freio intermediário",
+      "sourceDraft": "SKT90S · Freios — conferência"
+    },
+    {
+      "id": 9,
+      "k": "sktRelay",
+      "x": 990,
+      "y": 200,
+      "refLabel": "8 · Relé freio traseiro",
+      "sourceDraft": "SKT90S · Freios — conferência"
+    },
+    {
+      "id": 10,
+      "k": "sktBrakeCyl",
+      "x": 200,
+      "y": 100,
+      "refLabel": "14 · Freio dianteiro direito",
+      "sourceDraft": "SKT90S · Freios — conferência"
+    },
+    {
+      "id": 11,
+      "k": "sktBrakeCyl",
+      "x": 200,
+      "y": 750,
+      "refLabel": "13 · Freio dianteiro esquerdo",
+      "sourceDraft": "SKT90S · Freios — conferência"
+    },
+    {
+      "id": 12,
+      "k": "sktBrakeCyl",
+      "x": 930,
+      "y": 390,
+      "refLabel": "16 · Freio intermediário direito",
+      "sourceDraft": "SKT90S · Freios — conferência"
+    },
+    {
+      "id": 13,
+      "k": "sktBrakeCyl",
+      "x": 930,
+      "y": 560,
+      "refLabel": "15 · Freio intermediário esquerdo",
+      "sourceDraft": "SKT90S · Freios — conferência"
+    },
+    {
+      "id": 14,
+      "k": "sktBrakeCyl",
+      "x": 1210,
+      "y": 390,
+      "refLabel": "18 · Freio traseiro direito",
+      "sourceDraft": "SKT90S · Freios — conferência"
+    },
+    {
+      "id": 15,
+      "k": "sktBrakeCyl",
+      "x": 1210,
+      "y": 560,
+      "refLabel": "17 · Freio traseiro esquerdo",
+      "sourceDraft": "SKT90S · Freios — conferência"
+    },
+    {
+      "id": 16,
+      "k": "sktParking",
+      "x": 190,
+      "y": 435,
+      "refLabel": "5 · Comando estacionamento",
+      "sourceDraft": "SKT90S · Freios — conferência"
+    },
+    {
+      "id": 17,
+      "k": "sktService",
+      "x": 190,
+      "y": 580,
+      "refLabel": "4 · Freio de serviço",
+      "sourceDraft": "SKT90S · Freios — conferência"
+    },
+    {
+      "id": 18,
+      "k": "sktAirTank",
+      "x": 1060,
+      "y": 100,
+      "refLabel": "9 · Reservatório auxiliar",
+      "sourceDraft": "SKT90S · Freios — conferência"
+    }
+  ],
+  "be": [],
+  "bj": [],
+  "bid": 18,
+  "title": "SKT90S · Freios — conferência",
+  "notes": "Freios pneumáticos: inventário e desenho parcial. As saídas dos relés 7 e 8 seguem para os grupos intermediário e traseiro; os terminais 11/12 e as derivações precisam de conferência. As linhas de freio foram omitidas até essa confirmação. Não foram fechadas as redes HA2–HA5, freio de serviço e estacionamento; falta confirmar o esquema completo e os circuitos AA/BB. Não utilizar para diagnóstico ou teste de freios reais."
+}

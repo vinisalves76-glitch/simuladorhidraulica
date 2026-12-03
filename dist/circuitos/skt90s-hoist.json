@@ -1,0 +1,190 @@
+{
+  "version": 13,
+  "medium": "hydraulic",
+  "bn": [
+    {
+      "id": 1,
+      "k": "tank",
+      "x": 330,
+      "y": 800,
+      "refLabel": "33 · Reservatório hidráulico",
+      "sourceDraft": "SKT90S · Elevação — conferência"
+    },
+    {
+      "id": 2,
+      "k": "pump",
+      "x": 330,
+      "y": 650,
+      "refLabel": "21 · Bomba de engrenagens",
+      "sourceDraft": "SKT90S · Elevação — conferência"
+    },
+    {
+      "id": 3,
+      "k": "sktHoistValve",
+      "x": 500,
+      "y": 335,
+      "refLabel": "22 · Válvula de comando ar/óleo",
+      "sourceDraft": "SKT90S · Elevação — conferência"
+    },
+    {
+      "id": 4,
+      "k": "sktTel",
+      "x": 500,
+      "y": 120,
+      "refLabel": "23 · Cilindro de elevação",
+      "sourceDraft": "SKT90S · Elevação — conferência"
+    },
+    {
+      "id": 5,
+      "k": "sktLimit",
+      "x": 710,
+      "y": 535,
+      "refLabel": "20 · Válvula limitadora",
+      "sourceDraft": "SKT90S · Elevação — conferência"
+    },
+    {
+      "id": 6,
+      "k": "sktLever",
+      "x": 710,
+      "y": 700,
+      "refLabel": "19 · Comando de elevação",
+      "sourceDraft": "SKT90S · Elevação — conferência"
+    },
+    {
+      "id": 7,
+      "k": "sktAirTankMixed",
+      "x": 1010,
+      "y": 625,
+      "refLabel": "9 · Reservatório auxiliar de ar",
+      "sourceDraft": "SKT90S · Elevação — conferência"
+    }
+  ],
+  "be": [
+    {
+      "id": 100,
+      "a": "1:T",
+      "b": "2:S",
+      "pilot": false
+    },
+    {
+      "id": 101,
+      "a": "2:P",
+      "b": "3:P",
+      "pilot": false,
+      "route": [
+        [
+          330,
+          626
+        ],
+        [
+          330,
+          420
+        ],
+        [
+          455,
+          420
+        ],
+        [
+          455,
+          369
+        ]
+      ]
+    },
+    {
+      "id": 102,
+      "a": "3:T",
+      "b": "1:T",
+      "pilot": false,
+      "route": [
+        [
+          535,
+          369
+        ],
+        [
+          535,
+          760
+        ],
+        [
+          330,
+          760
+        ],
+        [
+          330,
+          777
+        ]
+      ]
+    },
+    {
+      "id": 103,
+      "a": "3:c",
+      "b": "4:c",
+      "pilot": false
+    },
+    {
+      "id": 104,
+      "a": "6:22",
+      "b": "5:P",
+      "pilot": true
+    },
+    {
+      "id": 105,
+      "a": "5:A",
+      "b": "3:a",
+      "pilot": true,
+      "route": [
+        [
+          710,
+          501
+        ],
+        [
+          900,
+          501
+        ],
+        [
+          900,
+          265
+        ],
+        [
+          435,
+          265
+        ],
+        [
+          435,
+          317
+        ]
+      ]
+    },
+    {
+      "id": 106,
+      "a": "6:21",
+      "b": "3:b",
+      "pilot": true,
+      "route": [
+        [
+          735,
+          666
+        ],
+        [
+          970,
+          666
+        ],
+        [
+          970,
+          220
+        ],
+        [
+          435,
+          220
+        ],
+        [
+          435,
+          347
+        ]
+      ]
+    }
+  ],
+  "bj": [],
+  "bid": 106,
+  "title": "SKT90S · Elevação — conferência",
+  "notes": "Transcrição da foto do sistema HOIST. P/T/c e linhas 21/22 foram rastreadas visualmente. Alimentação de ar nos terminais inferiores do comando, escape, caminhos internos do bloco 22, regulagens e número de estágios ainda precisam de confirmação. Não há simulação ar/óleo integrada."
+}

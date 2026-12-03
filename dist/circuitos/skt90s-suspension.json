@@ -1,0 +1,27 @@
+{
+  "version": 13,
+  "medium": "hydraulic",
+  "bn": [
+    {
+      "id": 1,
+      "k": "sktSusp",
+      "x": 330,
+      "y": 260,
+      "refLabel": "31 · Suspensão dianteira esquerda",
+      "sourceDraft": "SKT90S · Suspensão — conferência"
+    },
+    {
+      "id": 2,
+      "k": "sktSusp",
+      "x": 700,
+      "y": 260,
+      "refLabel": "32 · Suspensão dianteira direita",
+      "sourceDraft": "SKT90S · Suspensão — conferência"
+    }
+  ],
+  "be": [],
+  "bj": [],
+  "bid": 2,
+  "title": "SKT90S · Suspensão — conferência",
+  "notes": "Foto da suspensão dianteira: dois conjuntos independentes com elementos internos representados. O desenho não permite confirmar carga de gás, volumes, pressão ou comportamento de amortecimento. Sem conexões externas inventadas."
+}

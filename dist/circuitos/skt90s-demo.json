@@ -1,0 +1,112 @@
+{
+  "version": 13,
+  "medium": "hydraulic",
+  "title": "Elevação telescópica · exemplo genérico",
+  "notes": "Exemplo independente de treinamento, NÃO é circuito do SKT90S. Válvula hidráulica de comando manual 3/3, alívio e cilindro telescópico de três estágios; parâmetros virtuais.",
+  "bn": [
+    {
+      "id": 1,
+      "k": "tank",
+      "x": 400,
+      "y": 720,
+      "sourceDemo": true
+    },
+    {
+      "id": 2,
+      "k": "pump",
+      "x": 230,
+      "y": 590,
+      "sourceDemo": true
+    },
+    {
+      "id": 3,
+      "k": "relief",
+      "x": 620,
+      "y": 590,
+      "sourceDemo": true
+    },
+    {
+      "id": 4,
+      "k": "tandem",
+      "x": 430,
+      "y": 380,
+      "ways": 3,
+      "count": 3,
+      "left": "lever",
+      "right": "lever",
+      "positions": {
+        "extend": [
+          [
+            "P",
+            "A"
+          ]
+        ],
+        "neutral": [
+          [
+            "P",
+            "T"
+          ]
+        ],
+        "retract": [
+          [
+            "A",
+            "T"
+          ]
+        ]
+      },
+      "sourceDemo": true
+    },
+    {
+      "id": 5,
+      "k": "tel3",
+      "x": 450,
+      "y": 145,
+      "rot": 270,
+      "stroke": 0,
+      "props": {
+        "load": 35,
+        "diam1": 140,
+        "diam2": 110,
+        "diam3": 85,
+        "length1": 500,
+        "length2": 500,
+        "length3": 500
+      },
+      "sourceDemo": true
+    }
+  ],
+  "be": [
+    {
+      "id": 6,
+      "a": "1:T",
+      "b": "2:S"
+    },
+    {
+      "id": 7,
+      "a": "2:P",
+      "b": "4:P"
+    },
+    {
+      "id": 8,
+      "a": "2:P",
+      "b": "3:P"
+    },
+    {
+      "id": 9,
+      "a": "3:T",
+      "b": "1:T"
+    },
+    {
+      "id": 10,
+      "a": "4:T",
+      "b": "1:T"
+    },
+    {
+      "id": 11,
+      "a": "4:A",
+      "b": "5:A"
+    }
+  ],
+  "bj": [],
+  "bid": 11
+}
