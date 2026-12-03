@@ -5,58 +5,188 @@
     {
       "id": 1,
       "k": "tank",
-      "x": 330,
-      "y": 800,
-      "refLabel": "33 · Reservatório hidráulico",
-      "sourceDraft": "SKT90S · Elevação — conferência"
+      "x": 340,
+      "y": 920,
+      "refLabel": "33 · Reservatório de óleo",
+      "sourceDraft": "SKT90S · Elevação — simbologia configurada"
     },
     {
       "id": 2,
       "k": "pump",
-      "x": 330,
-      "y": 650,
+      "x": 340,
+      "y": 745,
       "refLabel": "21 · Bomba de engrenagens",
-      "sourceDraft": "SKT90S · Elevação — conferência"
+      "sourceDraft": "SKT90S · Elevação — simbologia configurada"
     },
     {
       "id": 3,
-      "k": "sktHoistValve",
+      "k": "tandem",
       "x": 500,
-      "y": 335,
-      "refLabel": "22 · Válvula de comando ar/óleo",
-      "sourceDraft": "SKT90S · Elevação — conferência"
+      "y": 350,
+      "refLabel": "22 · Direcional principal 3/3",
+      "sourceDraft": "SKT90S · Elevação — simbologia configurada",
+      "ways": 3,
+      "count": 3,
+      "left": "pilot",
+      "right": "pilot",
+      "returnMode": "spring",
+      "pilotBar": 2,
+      "hoistPilot": true,
+      "positions": {
+        "extend": [
+          [
+            "P",
+            "A"
+          ]
+        ],
+        "neutral": [
+          [
+            "P",
+            "T"
+          ]
+        ],
+        "retract": [
+          [
+            "P",
+            "A",
+            "T"
+          ]
+        ]
+      },
+      "portAlias": {
+        "A": "c",
+        "X": "a",
+        "Y": "b"
+      },
+      "refGroup": "22"
     },
     {
       "id": 4,
-      "k": "sktTel",
+      "k": "tel3",
       "x": 500,
-      "y": 120,
-      "refLabel": "23 · Cilindro de elevação",
-      "sourceDraft": "SKT90S · Elevação — conferência"
+      "y": 95,
+      "refLabel": "23 · Cilindro telescópico (3 estágios ilustrativos)",
+      "sourceDraft": "SKT90S · Elevação — simbologia configurada",
+      "rot": 270,
+      "stroke": 0
     },
     {
       "id": 5,
-      "k": "sktLimit",
-      "x": 710,
-      "y": 535,
-      "refLabel": "20 · Válvula limitadora",
-      "sourceDraft": "SKT90S · Elevação — conferência"
+      "k": "tandem",
+      "x": 850,
+      "y": 545,
+      "refLabel": "20 · Limitadora pneumática 3/2",
+      "sourceDraft": "SKT90S · Elevação — simbologia configurada",
+      "ways": 3,
+      "count": 2,
+      "left": "none",
+      "right": "push",
+      "returnMode": "spring",
+      "airControl": true,
+      "positions": {
+        "extend": [
+          [
+            "P",
+            "A"
+          ]
+        ],
+        "retract": [
+          [
+            "A",
+            "T"
+          ]
+        ]
+      },
+      "portAlias": {
+        "T": "O"
+      },
+      "limitFor": 4,
+      "limitAt": 0.98
     },
     {
       "id": 6,
-      "k": "sktLever",
-      "x": 710,
-      "y": 700,
-      "refLabel": "19 · Comando de elevação",
-      "sourceDraft": "SKT90S · Elevação — conferência"
+      "k": "tandem",
+      "x": 850,
+      "y": 765,
+      "refLabel": "19 · Comando pneumático 4/3",
+      "sourceDraft": "SKT90S · Elevação — simbologia configurada",
+      "ways": 4,
+      "count": 3,
+      "left": "lever",
+      "right": "lever",
+      "returnMode": "spring",
+      "airControl": true,
+      "positions": {
+        "extend": [
+          [
+            "P",
+            "A"
+          ],
+          [
+            "B",
+            "T"
+          ]
+        ],
+        "neutral": [
+          [
+            "A",
+            "B",
+            "T"
+          ]
+        ],
+        "retract": [
+          [
+            "P",
+            "B"
+          ],
+          [
+            "A",
+            "T"
+          ]
+        ]
+      },
+      "portAlias": {
+        "P": "1",
+        "T": "3",
+        "A": "22",
+        "B": "21"
+      }
     },
     {
       "id": 7,
-      "k": "sktAirTankMixed",
-      "x": 1010,
-      "y": 625,
+      "k": "airSupplyTank",
+      "x": 1150,
+      "y": 665,
       "refLabel": "9 · Reservatório auxiliar de ar",
-      "sourceDraft": "SKT90S · Elevação — conferência"
+      "sourceDraft": "SKT90S · Elevação — simbologia configurada"
+    },
+    {
+      "id": 10,
+      "k": "shuttle",
+      "x": 745,
+      "y": 340,
+      "refLabel": "22 · Seletora interna (leitura visual)",
+      "sourceDraft": "SKT90S · Elevação — simbologia configurada",
+      "rot": 90,
+      "refGroup": "22"
+    },
+    {
+      "id": 11,
+      "k": "reduce",
+      "x": 970,
+      "y": 340,
+      "refLabel": "22 · Elemento de pressão (tipo a confirmar)",
+      "sourceDraft": "SKT90S · Elevação — simbologia configurada",
+      "refGroup": "22"
+    },
+    {
+      "id": 12,
+      "k": "orifice",
+      "x": 690,
+      "y": 465,
+      "refLabel": "22 · Orifício interno",
+      "sourceDraft": "SKT90S · Elevação — simbologia configurada",
+      "refGroup": "22"
     }
   ],
   "be": [
@@ -70,121 +200,53 @@
       "id": 101,
       "a": "2:P",
       "b": "3:P",
-      "pilot": false,
-      "route": [
-        [
-          330,
-          626
-        ],
-        [
-          330,
-          420
-        ],
-        [
-          455,
-          420
-        ],
-        [
-          455,
-          369
-        ]
-      ]
+      "pilot": false
     },
     {
       "id": 102,
       "a": "3:T",
       "b": "1:T",
-      "pilot": false,
-      "route": [
-        [
-          535,
-          369
-        ],
-        [
-          535,
-          760
-        ],
-        [
-          330,
-          760
-        ],
-        [
-          330,
-          777
-        ]
-      ]
+      "pilot": false
     },
     {
       "id": 103,
-      "a": "3:c",
-      "b": "4:c",
+      "a": "3:A",
+      "b": "4:A",
       "pilot": false
     },
     {
       "id": 104,
-      "a": "6:22",
+      "a": "6:A",
       "b": "5:P",
       "pilot": true
     },
     {
       "id": 105,
       "a": "5:A",
-      "b": "3:a",
-      "pilot": true,
-      "route": [
-        [
-          710,
-          501
-        ],
-        [
-          900,
-          501
-        ],
-        [
-          900,
-          265
-        ],
-        [
-          435,
-          265
-        ],
-        [
-          435,
-          317
-        ]
-      ]
+      "b": "3:X",
+      "pilot": true
     },
     {
       "id": 106,
-      "a": "6:21",
-      "b": "3:b",
-      "pilot": true,
-      "route": [
-        [
-          735,
-          666
-        ],
-        [
-          970,
-          666
-        ],
-        [
-          970,
-          220
-        ],
-        [
-          435,
-          220
-        ],
-        [
-          435,
-          347
-        ]
-      ]
+      "a": "6:B",
+      "b": "3:Y",
+      "pilot": true
+    },
+    {
+      "id": 107,
+      "a": "3:A",
+      "b": "10:A",
+      "pilot": false
+    },
+    {
+      "id": 108,
+      "a": "3:P",
+      "b": "10:B",
+      "pilot": false
     }
   ],
   "bj": [],
-  "bid": 106,
-  "title": "SKT90S · Elevação — conferência",
-  "notes": "Transcrição da foto do sistema HOIST. P/T/c e linhas 21/22 foram rastreadas visualmente. Alimentação de ar nos terminais inferiores do comando, escape, caminhos internos do bloco 22, regulagens e número de estágios ainda precisam de confirmação. Não há simulação ar/óleo integrada."
+  "bid": 108,
+  "title": "SKT90S · Elevação — simbologia configurada",
+  "notes": "Portas 22: c=A, a=X, b=Y. O desenho agora usa componentes nativos configurados. P/T/c e a/b foram rastreados na foto. Configurações internas, tipo do elemento de pressão, quantidade de estágios e alimentação/escape de ar ainda requerem confirmação. Seletora interna ligada às linhas c e P conforme leitura visual; saída, elemento de pressão e orifício não fechados por falta de confirmação. Simulação de referência bloqueada."
 }

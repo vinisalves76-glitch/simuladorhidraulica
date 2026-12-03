@@ -20,7 +20,7 @@
     },
     {
       "id": 3,
-      "k": "sktAirTank",
+      "k": "airSupplyTank",
       "x": 350,
       "y": 440,
       "refLabel": "HA2 · Reservatório de ar",
@@ -28,7 +28,7 @@
     },
     {
       "id": 4,
-      "k": "sktAirTank",
+      "k": "airSupplyTank",
       "x": 490,
       "y": 440,
       "refLabel": "HA3 · Reservatório de ar",
@@ -36,7 +36,7 @@
     },
     {
       "id": 5,
-      "k": "sktAirTank",
+      "k": "airSupplyTank",
       "x": 630,
       "y": 440,
       "refLabel": "HA4 · Reservatório de ar",
@@ -44,7 +44,7 @@
     },
     {
       "id": 6,
-      "k": "sktAirTank",
+      "k": "airSupplyTank",
       "x": 770,
       "y": 440,
       "refLabel": "HA5 · Reservatório de ar",
@@ -140,7 +140,7 @@
     },
     {
       "id": 18,
-      "k": "sktAirTank",
+      "k": "airSupplyTank",
       "x": 1060,
       "y": 100,
       "refLabel": "9 · Reservatório auxiliar",
@@ -151,5 +151,5 @@
   "bj": [],
   "bid": 18,
   "title": "SKT90S · Freios — conferência",
-  "notes": "Freios pneumáticos: inventário e desenho parcial. As saídas dos relés 7 e 8 seguem para os grupos intermediário e traseiro; os terminais 11/12 e as derivações precisam de conferência. As linhas de freio foram omitidas até essa confirmação. Não foram fechadas as redes HA2–HA5, freio de serviço e estacionamento; falta confirmar o esquema completo e os circuitos AA/BB. Não utilizar para diagnóstico ou teste de freios reais."
+  "notes": "Freios pneumáticos: inventário e desenho parcial. As saídas dos relés 7 e 8 seguem para os grupos intermediário e traseiro; os terminais 11/12 e as derivações precisam de conferência. As linhas de freio foram omitidas até essa confirmação. Não foram fechadas as redes HA2–HA5, freio de serviço e estacionamento; falta confirmar o esquema completo e os circuitos AA/BB. Não utilizar para diagnóstico ou teste de freios reais. Reservatórios usam o novo símbolo nativo; no modelo funcional a fonte é ideal, não um acumulador pneumático dinâmico."
 }

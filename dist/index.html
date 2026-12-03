@@ -23,7 +23,7 @@ main{max-width:none;padding:14px 18px}.intro{margin-bottom:12px}.builderPalette{
 .builderCanvas:fullscreen{display:flex;flex-direction:column;width:100%;height:100%;border:0;border-radius:0}.builderCanvas:fullscreen #buildCanvas{flex:1;height:0;min-height:0;max-height:none}.builderCanvas #buildCanvas.camHand,.builderCanvas #buildCanvas.camHand *{cursor:grab!important}.builderCanvas #buildCanvas.camPanning,.builderCanvas #buildCanvas.camPanning *{cursor:grabbing!important}
 @media(max-width:800px){.builderCanvas #buildCanvas,.simRunning .builderCanvas #buildCanvas{height:clamp(320px,65dvh,650px)}.camHint{display:none}.cameraBar .btn{font-size:12px;padding:5px 7px}}
 
-/* V0.17: fullscreen includes the entire editor, not only the SVG. */
+/* V0.18: fullscreen includes the entire editor, not only the SVG. */
 body:fullscreen{width:100%;height:100%;margin:0;background:#fff;overflow:hidden;display:flex;flex-direction:column}
 body:fullscreen>header{display:none}
 body:fullscreen>main{display:flex;flex-direction:column;flex:1;min-height:0;min-width:0;width:100%;max-width:none;margin:0;padding:0;overflow:hidden}
@@ -216,25 +216,25 @@ function gauss(a,b){let N=b.length;for(let k=0;k<N;k++){let r=k;for(let i=k+1;i<
 // Hydraulic network: pressure-dependent paths approximated by piecewise linear conductances.
 function netSolve(){let top=btop,groups=bgroups,keys=[...new Set(groups.values())].filter(k=>!top.tanks.has(k)),idx=new Map(keys.map((k,i)=>[k,i])),N=keys.length,old=bcalc?.pressures||new Map(),P=new Map([...groups].map(([k,r])=>[r,old.get(k)||0])),speeds=new Map(),partFlows=new Map(),injections=new Map();let lastLinks=[],lastSources=[],lastAct=[];
  const root=k=>groups.get(k),pressure=k=>P.get(root(k))||0,key=(n,k)=>bkey(n.id,k);
- for(let n of bn.filter(n=>buildValve(n.k))){let test=side=>{let kind=n[side]||'lever';if(kind==='pilot')return pressure(key(n,side==='left'?'X':'Y'))>=(n.pilotBar||15);if(kind==='roller'){let c=bnode(n.roller);return !!c&&(n.rollerEnd==='start'?(c.stroke??.5)<.01:(c.stroke??.5)>.99);}return !!n['hold'+side];};let l=test('left'),r=test('right');if(l&&!r)n.cmd='extend';else if(r&&!l)n.cmd='retract';else if(l&&r)n.cmd=rest(n);else if(n.returnMode!=='detent')n.cmd=n.manualCmd||rest(n);if(!vkeys(vcount(n)).includes(n.cmd))n.cmd=rest(n);}
+ let mixed=top.mixed?mixedSignals():null;for(let n of bn.filter(n=>buildValve(n.k))){if(n.airControl)continue;if(n.hoistPilot&&mixed){let l=(mixed.get(key(n,'X'))||0)>=(n.pilotBar||2),r=(mixed.get(key(n,'Y'))||0)>=(n.pilotBar||2);n.cmd=l===r?'neutral':l?'extend':'retract';continue;}let test=side=>{let kind=n[side]||'lever';if(kind==='pilot')return pressure(key(n,side==='left'?'X':'Y'))>=(n.pilotBar||15);if(kind==='roller'){let c=bnode(n.roller);return !!c&&(n.rollerEnd==='start'?(c.stroke??.5)<.01:(c.stroke??.5)>.99);}return !!n['hold'+side];};let l=test('left'),r=test('right');if(l&&!r)n.cmd='extend';else if(r&&!l)n.cmd='retract';else if(l&&r)n.cmd=rest(n);else if(n.returnMode!=='detent')n.cmd=n.manualCmd||rest(n);if(!vkeys(vcount(n)).includes(n.cmd))n.cmd=rest(n);}
  for(let it=0;it<22;it++){let M=Array.from({length:N},()=>Array(N).fill(0)),rhs=Array(N).fill(0),links=[],sources=[],acts=[];for(let i=0;i<N;i++)M[i][i]=1e-5;
  function stamp(a,b,g,offset=0){if(!a||!b||!groups.has(a)||!groups.has(b))return;let i=idx.get(root(a)),j=idx.get(root(b));if(i===j)return;if(i!==undefined){M[i][i]+=g;rhs[i]-=offset;if(j!==undefined)M[i][j]-=g;}if(j!==undefined){M[j][j]+=g;rhs[j]+=offset;if(i!==undefined)M[j][i]-=g;}links.push({a,b,g,offset});}
  function source(a,b,q){let i=idx.get(root(a)),j=idx.get(root(b));if(i!==undefined)rhs[i]+=q;if(j!==undefined)rhs[j]-=q;sources.push({a,b,q});}
- for(let n of bn){let k=n.k,a=key(n,'P'),b=key(n,'A'),t=key(n,'T'),x=key(n,'X'),pa=pressure(a),pb=pressure(b);if(buildValve(k)){for(let g of vconfig(n)[n.cmd||rest(n)]||[])for(let j=1;j<g.length;j++)stamp(key(n,g[0]),key(n,g[j]),20);}
+ for(let n of bn){if(n.airControl||n.k==='airSupplyTank'||n.k==='exhaust')continue;let k=n.k,a=key(n,'P'),b=key(n,'A'),t=key(n,'T'),x=key(n,'X'),pa=pressure(a),pb=pressure(b);if(buildValve(k)){for(let g of vconfig(n)[n.cmd||rest(n)]||[])for(let j=1;j<g.length;j++)stamp(key(n,g[0]),key(n,g[j]),20);}
  else if(['pump','variable'].includes(k)){let q=bpwr&&bfault!=='block'?prop(n,'q',defaults.q):0,lim=prop(n,'limit',defaults.relief),s=key(n,'S');if(q){source(a,s,q);if(pa>=lim-.02)stamp(a,s,40,-40*lim);}}
  else if(k==='relief'){let lim=bfault==='relief'?3:prop(n,'set',defaults.relief);if(pa-pressure(t)>=lim-.02)stamp(a,t,40,-40*lim);}
  else if(k==='filter'||k==='cooler'||k==='flowmeter')stamp(a,b,12);
- else if(k==='flow')stamp(a,b,prop(n,'opening',50)**2/5000+1e-7);
+ else if(k==='flow'||k==='orifice')stamp(a,b,prop(n,'opening',50)**2/5000+1e-7);
  else if(k==='check'||k==='pilotcheck'){if(k==='pilotcheck'&&pressure(x)>=prop(n,'set',15))stamp(a,b,20);else if(pa>=pb-.02)stamp(a,b,20);}
  else if(k==='sequence'){let lim=prop(n,'set',60);if(pa>=lim-.02)stamp(a,b,10,-10*Math.min(lim,Math.max(0,pa-pb)));}
  else if(k==='reduce'){let lim=prop(n,'set',40);if(pa>=pb-.02&&pb<lim+.1)stamp(a,b,Math.max(.02,Math.min(15,15*(lim-pb+1)/5)));}
  else if(k==='shuttle'||k==='and'){let aa=key(n,'A'),bb=key(n,'B'),cc=key(n,'C'),p1=pressure(aa),p2=pressure(bb);if(k==='shuttle'){let sel=p1>=p2?aa:bb;if(Math.max(p1,p2)>=pressure(cc)-.02)stamp(sel,cc,15);}else if(Math.min(p1,p2)>=prop(n,'set',10)){let sel=p1<p2?aa:bb;if(pressure(sel)>=pressure(cc)-.02)stamp(sel,cc,15);}}
- else if((isLinear(k)||k==='motor')){let aa=key(n,'A'),bb=key(n,'B'),single=isSingle(k),motor=k==='motor',stageDir=isTel(k)&&pressure(aa)*actuatorAreas(n,-1).A/10000<prop(n,'load',35)?-1:1,geom=actuatorAreas(n,stageDir),area=geom.A,ar=geom.Ar,ca=motor?prop(n,'displacement',50)/1000:area*60/1e6,cb=motor?ca:ar*60/1e6,fa=motor?prop(n,'displacement',50)*.015915:area/10000,fb=motor?fa:ar/10000,load=motor?prop(n,'load',30):prop(n,'load',isTel(k)?35:k==='gravity'?10:single?5:defaults.load),damp=motor?.08:.025,force=pressure(aa)*fa-(single?0:pressure(bb)*fb),dir=single?(force>=load?1:-1):Math.abs(force)>load?Math.sign(force):0,pos=n.stroke??.5;if(!motor&&(dir>0&&pos>=.9999||dir<0&&pos<=.0001))dir=0;if(!bpwr)dir=0;if(dir){let bias=single?load:dir*load,ia=idx.get(root(aa)),ib=single?undefined:idx.get(root(bb));if(ia!==undefined){M[ia][ia]+=ca*fa/damp;rhs[ia]+=ca*bias/damp;if(ib!==undefined)M[ia][ib]-=ca*fb/damp;}if(ib!==undefined){M[ib][ib]+=cb*fb/damp;rhs[ib]-=cb*bias/damp;if(ia!==undefined)M[ib][ia]-=cb*fa/damp;}acts.push({n,aa,bb,ca,cb,fa,fb,bias,damp,dir,single});}if(bfault==='leak'&&!single&&!motor)stamp(aa,bb,.1);}
+ else if((isLinear(k)||k==='motor')){let aa=key(n,'A'),bb=key(n,'B'),single=isSingle(k),motor=k==='motor',stageDir=isTel(k)&&pressure(aa)*actuatorAreas(n,-1).A/10000<prop(n,'load',35)?-1:1,geom=actuatorAreas(n,stageDir),area=geom.A,ar=geom.Ar,ca=motor?prop(n,'displacement',50)/1000:area*60/1e6,cb=motor?ca:ar*60/1e6,fa=motor?prop(n,'displacement',50)*.015915:area/10000,fb=motor?fa:ar/10000,load=motor?prop(n,'load',30):prop(n,'load',isTel(k)?35:k==='gravity'?10:single?5:defaults.load),damp=motor?.08:.025,force=pressure(aa)*fa-(single?0:pressure(bb)*fb),dir=single?(force>=load?1:-1):Math.abs(force)>load?Math.sign(force):0,pos=n.stroke??.5;if(!motor&&(dir>0&&pos>=.9999||dir<0&&pos<=.0001))dir=0;if(!bpwr&&!(top.mixed&&single&&dir<0))dir=0;if(dir){let bias=single?load:dir*load,ia=idx.get(root(aa)),ib=single?undefined:idx.get(root(bb));if(ia!==undefined){M[ia][ia]+=ca*fa/damp;rhs[ia]+=ca*bias/damp;if(ib!==undefined)M[ia][ib]-=ca*fb/damp;}if(ib!==undefined){M[ib][ib]+=cb*fb/damp;rhs[ib]-=cb*bias/damp;if(ia!==undefined)M[ib][ia]-=cb*fa/damp;}acts.push({n,aa,bb,ca,cb,fa,fb,bias,damp,dir,single});}if(bfault==='leak'&&!single&&!motor)stamp(aa,bb,.1);}
  }
  let sol=gauss(M,rhs);let gap=0;for(let i=0;i<N;i++){let v=clamp(sol[i],0,450),prev=P.get(keys[i])||0;gap=Math.max(gap,Math.abs(v-prev));P.set(keys[i],it===21?v:prev*.45+v*.55);}lastLinks=links;lastSources=sources;lastAct=acts;if(gap<.025&&it>6)break;
  }
  const inj=(k,q)=>injections.set(k,(injections.get(k)||0)+q);for(let l of lastLinks){let q=(pressure(l.a)-pressure(l.b))*l.g+l.offset;inj(l.a,-q);inj(l.b,q);let n=bnode(+l.a.split(':')[0]);if(n)partFlows.set(n.id,Math.abs(q));}for(let s of lastSources){inj(s.a,s.q);inj(s.b,-s.q);}for(let a of lastAct){let v=(pressure(a.aa)*a.fa-(a.single?0:pressure(a.bb)*a.fb)-a.bias)/a.damp;if(Math.sign(v)!==a.dir)v=0;v=clamp(v,-1500,1500);speeds.set(a.n.id,v);inj(a.aa,-v*a.ca);if(!a.single)inj(a.bb,v*a.cb);}
- let colors=new Map(),pressures=new Map();for(let [k,r] of groups){let p=pressure(k);pressures.set(k,p);colors.set(r,!bpwr?'#87939e':p>6?'#c9333d':top.tanks.has(r)||p<3?'#187bb9':'#87939e');}
+ let colors=new Map(),pressures=new Map();for(let [k,r] of groups){let p=mixed?.has(k)?mixed.get(k):pressure(k);pressures.set(k,p);colors.set(r,mixed?.has(k)?(p>.1?'#8a53bb':'#87939e'):!bpwr?'#87939e':p>6?'#c9333d':top.tanks.has(r)||p<3?'#187bb9':'#87939e');}
  // Approximate external branch flow on spanning trees; redundant cycles may be unanimated.
  let adj=new Map();for(let e of be){for(let [a,b,sign] of [[e.a,e.b,1],[e.b,e.a,-1]]){if(!adj.has(a))adj.set(a,[]);adj.get(a).push({b,id:e.id,sign});}}let seen=new Set(),flow=new Map();function visit(k){seen.add(k);let sum=injections.get(k)||0;for(let e of adj.get(k)||[])if(!seen.has(e.b)){let sub=visit(e.b);if(Math.abs(sub)>.15)flow.set(e.id,Math.sign(-sub)*e.sign);sum+=sub;}return sum;}for(let k of groups.keys())if(!seen.has(k))visit(k);
  let c=top.c,v=c?speeds.get(c.id)||0:0,{A,Ar}=actuatorAreas(c||{},v<0?-1:1),p=pressure(key(top.p,'P')),q=lastSources.reduce((sum,s)=>sum+s.q,0),qr=bn.filter(n=>n.k==='relief').reduce((sum,n)=>sum+(partFlows.get(n.id)||0),0);return {p,q,qr,qc:Math.abs(v)*A*60/1e6,vel:Math.abs(v),direction:Math.sign(v),reason:!bpwr?'Bomba desligada. Modelo sem pressão residual.':`Rede ativa · ${bn.filter(n=>buildValve(n.k)).length} direcionais · ${[...speeds.values()].filter(v=>Math.abs(v)>.01).length} atuadores em movimento. Valores aproximados.`,colors,pressures,flow,A,Ar,speeds,partFlows};}
@@ -248,13 +248,13 @@ bc.addEventListener('pointerup',e=>{if(!brun)return;for(let n of bn.filter(n=>bu
 
 let bt=performance.now();setInterval(()=>{let now=performance.now(),dt=Math.min((now-bt)/1000,.2);bt=now;if(!brun)return;bcalc=bsolve();for(let n of bn){let v=bcalc.speeds?.get(n.id)||0;if(isLinear(n.k))n.stroke=advanceLinear(n,v,dt);if(n.k==='motor')n.angle=((n.angle||0)+v*dt*6)%360;}bx=btop.c?.stroke??.5;bcalc=bsolve();drawBuilder()},90);
  drawBuilder();
-// V0.17: independent pneumatic workspace and approximate compressible-air model.
+// V0.18: independent pneumatic workspace and approximate compressible-air model.
 let medium='hydraulic';
 const workspaces={hydraulic:null,pneumatic:null};
 const hydDefaults={...defaults}, airDefaults={q:200,relief:6,load:.2,bore:50,rod:20,throttle:70};
 const hydRanges=simRanges.map(r=>r.slice()), airRanges=[['q','Capacidade da fonte de ar',20,1000,20,'NL/min'],['relief','Pressão de alimentação',1,10,.5,'bar'],['load','Carga resistente',0,2,.05,'kN'],['bore','Diâmetro do pistão',16,100,2,'mm'],['rod','Diâmetro da haste',6,60,2,'mm']];
 
- // V0.17 — actuators: independent geometry and sequential telescopic stages.
+ // V0.18 — actuators: independent geometry and sequential telescopic stages.
  const stageCount=n=>({tel2:2,tel3:3,tel4:4}[n.k]||0);
  const isTel=k=>['tel2','tel3','tel4'].includes(k);
  const isSingle=k=>k==='single'||k==='gravity'||isTel(k);
@@ -307,7 +307,7 @@ const baseAdd=badd;badd=function(k,x,y){if(!allowed(k))return;let id=baseAdd(k,x
 const modeBar=document.createElement('div');modeBar.className='buttons';modeBar.style.cssText='margin:0 0 14px;gap:8px;flex-wrap:wrap';modeBar.innerHTML='<button class="btn dark" id="modeHyd">Hidráulica · óleo</button><button class="btn" id="modeAir">Pneumática · ar comprimido</button><span class="small muted" style="align-self:center">Montagens independentes — alterne sem perder o circuito.</span>';document.querySelector('.builderShell').before(modeBar);
 const snapshot=()=>({bn,be,bj,bid,defaults:{...defaults}});
 const blank=()=>({bn:[],be:[],bj:[],bid:0,defaults:{...(medium==='pneumatic'?airDefaults:hydDefaults)}});
-function refreshMedium(){let air=medium==='pneumatic';$('modeHyd').classList.toggle('dark',!air);$('modeAir').classList.toggle('dark',air);document.querySelector('.headtitle').innerHTML='Simulador de fluidos<small>Hidráulica e pneumática · montagem livre</small>';document.querySelector('.workspace-help').textContent='V0.17 · '+(air?'Pneumática':'Hidráulica');document.querySelector('#builder .intro .eyebrow').textContent='Editor de circuitos '+(air?'pneumáticos':'hidráulicos');document.title='Simulador de fluidos V0.17';
+function refreshMedium(){let air=medium==='pneumatic';$('modeHyd').classList.toggle('dark',!air);$('modeAir').classList.toggle('dark',air);document.querySelector('.headtitle').innerHTML='Simulador de fluidos<small>Hidráulica e pneumática · montagem livre</small>';document.querySelector('.workspace-help').textContent='V0.18 · '+(air?'Pneumática':'Hidráulica');document.querySelector('#builder .intro .eyebrow').textContent='Editor de circuitos '+(air?'pneumáticos':'hidráulicos');document.title='Simulador de fluidos V0.18';
 for(let [k,v] of Object.entries(hydNames))byId[k]=v.slice();if(air){byId.motor=['motor','Motor pneumático','Atuadores'];byId.tandem=['tandem','Direcional 5/2','Direcionais'];byId.closed=['closed','Direcional 5/3 centro fechado','Direcionais'];byId.open=['open','Direcional 5/3 centro aberto','Direcionais'];byId.float=['float','Direcional 5/3 centro em escape','Direcionais'];}
 for(let k of Object.keys(propsFor))delete propsFor[k];Object.assign(propsFor,air?airProps:hydProps);
 actuations.pilot=air?'Piloto pneumático':'Piloto hidráulico';$('vedPilot').min=air?.1:1;$('vedPilot').max=air?10:250;$('vedPilot').step=air?.1:1;
@@ -319,7 +319,7 @@ const oldSync=syncSim;syncSim=function(){if(medium!=='pneumatic'){oldSync();retu
 $('simReset').onclick=()=>{Object.assign(defaults,medium==='pneumatic'?airDefaults:simDefaults);bfault='none';bpwr=true;syncSim();if(brun){bcalc=bsolve();drawBuilder();}};
 const oldUpdate=updateSimUI;updateSimUI=function(){if(medium!=='pneumatic'){oldUpdate();return;}let c=bcalc;$('simMetrics').innerHTML=[['Pressão da fonte',c.p,'bar'],['Vazão de ar (aprox.)',c.q,'NL/min'],['Velocidade',c.vel,'mm/s'],['Pressão câmara A',c.pa,'bar']].map(([k,v,u])=>`<div class="metric"><small>${k}</small><strong>${fmt(v,1)}</strong><em>${u}</em></div>`).join('');$('simCourse').style.width=bx*100+'%';$('simCourseText').textContent=btop.c?`Posição do cilindro: ${fmt(bx*100)}% · curso ${linearLength(btop.c)} mm · câmara B ${fmt(c.pb,1)} bar`:'Circuito sem cilindro';$('simCapacity').innerHTML=`Área plena: <b>${fmt(c.A/100,1)} cm²</b><br>Força teórica a ${defaults.relief} bar: <b>${fmt(defaults.relief*c.A/10000,2)} kN</b><br><span class="muted">Pressão manométrica. Vazão estimada em condições de referência.</span>`;};
 const oldExample=$('buildExample').onclick;$('buildExample').onclick=()=>{if(medium==='hydraulic'){oldExample();return;}if(bn.length&&!confirm('Substituir montagem pelo exemplo?'))return;bn=[];be=[];bj=[];bstop();let s=badd('airsource',160,430),f=badd('frl',350,430),v=badd('tandem',480,265),c=badd('cylinder',480,100),g=badd('gauge',750,430),t=badd('silencer',580,425),r=badd('silencer',665,425);let link=(i,a,j,b)=>bconnect(bkey(i,a),bkey(j,b));link(s,'P',f,'P');link(f,'A',v,'P');link(f,'A',g,'P');link(v,'T',t,'P');link(v,'R',r,'P');link(v,'A',c,'A');link(v,'B',c,'B');bsel=null;drawBuilder();bmsg('Exemplo pneumático 5/2 carregado. Simule e comande a direcional.');};
-const oldValidate=bvalidate;bvalidate=function(){if(medium==='hydraulic')return oldValidate();let p=bn.find(n=>n.k==='airsource');if(!p)throw Error('Insira uma fonte de ar comprimido.');if(bn.some(n=>!airKeys.has(n.k)))throw Error('Existem componentes não pneumáticos na montagem.');let parent=new Map();for(let n of bn)for(let k of Object.keys(bports(n)))parent.set(bkey(n.id,k),bkey(n.id,k));for(let j of bj)parent.set(j.key,j.key);let root=k=>{if(!parent.has(k))throw Error('Conexão inválida');while(parent.get(k)!==k)k=parent.get(k);return k;};for(let e of be)parent.set(root(e.a),root(e.b));let groups=new Map([...parent.keys()].map(k=>[k,root(k)]));let tanks=new Set(bn.filter(n=>['exhaust','silencer'].includes(n.k)).map(n=>groups.get(bkey(n.id,n.k==='exhaust'?'T':'P')))); // open directional exhaust ports vent automatically
+const oldValidate=bvalidate;bvalidate=function(){if(medium==='hydraulic')return oldValidate();let p=bn.find(n=>['airsource','airSupplyTank'].includes(n.k));if(!p)throw Error('Insira uma fonte de ar comprimido.');if(bn.some(n=>!airKeys.has(n.k)))throw Error('Existem componentes não pneumáticos na montagem.');let parent=new Map();for(let n of bn)for(let k of Object.keys(bports(n)))parent.set(bkey(n.id,k),bkey(n.id,k));for(let j of bj)parent.set(j.key,j.key);let root=k=>{if(!parent.has(k))throw Error('Conexão inválida');while(parent.get(k)!==k)k=parent.get(k);return k;};for(let e of be)parent.set(root(e.a),root(e.b));let groups=new Map([...parent.keys()].map(k=>[k,root(k)]));let tanks=new Set(bn.filter(n=>['exhaust','silencer'].includes(n.k)).map(n=>groups.get(bkey(n.id,n.k==='exhaust'?'T':'P')))); // open directional exhaust ports vent automatically
 for(let n of bn.filter(n=>buildValve(n.k)))for(let k of ['T','R'])if(bports(n)[k]&&!be.some(e=>e.a===bkey(n.id,k)||e.b===bkey(n.id,k)))tanks.add(groups.get(bkey(n.id,k)));
 return {groups,p,tanks,v:bn.find(n=>buildValve(n.k)),c:bn.find(n=>isLinear(n.k)),r:null};};
 let airLast=0,airP=new Map();
@@ -329,13 +329,13 @@ let M=Array.from({length:N},()=>Array(N).fill(0)),rhs=Array(N).fill(0),links=[],
 function link(a,b,g){if(!groups.has(a)||!groups.has(b)||root(a)===root(b))return;let i=idx.get(root(a)),j=idx.get(root(b));if(i!==undefined){M[i][i]+=g;if(j!==undefined)M[i][j]-=g;}if(j!==undefined){M[j][j]+=g;if(i!==undefined)M[j][i]-=g;}links.push({a,b,g});}
 function boundary(a,target,g){let i=idx.get(root(a));if(i!==undefined){M[i][i]+=g;rhs[i]+=g*target;sources.push({a,target,g});}}
 for(let n of bn){let k=n.k,a=key(n,'P'),b=key(n,'A'),x=key(n,'X');if(buildValve(k)){for(let g of vconfig(n)[n.cmd||rest(n)]||[])for(let j=1;j<g.length;j++)link(key(n,g[0]),key(n,g[j]),70);}
-else if(k==='airsource'){if(bpwr&&bfault!=='block'){let lim=prop(n,'limit',defaults.relief),q=prop(n,'q',defaults.q);boundary(a,lim,q/Math.max(lim,1));if(bfault==='relief')boundary(a,0,70);}}
+else if(k==='airsource'||k==='airSupplyTank'){if(bpwr&&bfault!=='block'){let lim=prop(n,'limit',defaults.relief),q=prop(n,'q',defaults.q);boundary(a,lim,q/Math.max(lim,1));if(bfault==='relief')boundary(a,0,70);}}
 else if(k==='frl'||k==='regulator'){let target=prop(n,'set',5),pa=p(a),pb=p(b);if(pa>pb-.1&&pb<target+.02)link(a,b,Math.max(.01,Math.min(65,(target-pb+.1)*80)));if(pb>target+.03)boundary(b,target,50);}
-else if(k==='filter'||k==='flowmeter')link(a,b,65);else if(k==='flow')link(a,b,prop(n,'opening',50)**2/150+1e-5);else if(k==='throttlecheck')link(a,b,p(b)>p(a)+.01?70:prop(n,'opening',30)**2/150+1e-5);else if(k==='check'||k==='pilotcheck'){if(k==='pilotcheck'&&p(x)>=prop(n,'set',2)||p(a)>=p(b)-.01)link(a,b,60);}
+else if(k==='filter'||k==='flowmeter')link(a,b,65);else if(k==='flow'||k==='orifice')link(a,b,prop(n,'opening',50)**2/150+1e-5);else if(k==='throttlecheck')link(a,b,p(b)>p(a)+.01?70:prop(n,'opening',30)**2/150+1e-5);else if(k==='check'||k==='pilotcheck'){if(k==='pilotcheck'&&p(x)>=prop(n,'set',2)||p(a)>=p(b)-.01)link(a,b,60);}
 else if(k==='quickexhaust'){let t=key(n,'T');if(p(a)>=p(b)-.02&&p(a)>.05)link(a,b,70);else link(b,t,80);}
 else if(k==='shuttle'||k==='and'){let aa=key(n,'A'),bb=key(n,'B'),cc=key(n,'C'),p1=p(aa),p2=p(bb);if(k==='shuttle')link(p1>=p2?aa:bb,cc,50);else if(Math.min(p1,p2)>=prop(n,'set',1))link(p1<=p2?aa:bb,cc,50);else boundary(cc,0,20);}
 else if(isLinear(k)){let {A,Ar}=params(n),v=bcalc?.speeds?.get(n.id)||0;let ia=idx.get(root(key(n,'A'))),ib=idx.get(root(key(n,'B')));if(ia!==undefined)rhs[ia]-=(p(key(n,'A'))+1)*v*A*60/1e6;if(ib!==undefined)rhs[ib]+=(p(key(n,'B'))+1)*v*Ar*60/1e6;if(bfault==='leak'&&Ar)link(key(n,'A'),key(n,'B'),10);}}
-let sol=gauss(M,rhs);airP=new Map(roots.map((r,i)=>[r,clamp(sol[i],0,12)]));let speeds=new Map(),partFlows=new Map(),pressures=new Map(),colors=new Map(),inj=new Map(),inject=(k,q)=>inj.set(k,(inj.get(k)||0)+q);for(let [k,r] of groups){let v=p(k);pressures.set(k,v);colors.set(r,v>.3?'#c9333d':top.tanks.has(r)?'#187bb9':'#87939e');}for(let l of links){let q=(p(l.a)-p(l.b))*l.g;inject(l.a,-q);inject(l.b,q);let n=bnode(+l.a.split(':')[0]);if(n)partFlows.set(n.id,Math.abs(q));}let total=0;for(let s of sources){let q=(s.target-p(s.a))*s.g;inject(s.a,q);if(bnode(+s.a.split(':')[0])?.k==='airsource'&&q>0)total+=q;}
+let sol=gauss(M,rhs);airP=new Map(roots.map((r,i)=>[r,clamp(sol[i],0,12)]));let speeds=new Map(),partFlows=new Map(),pressures=new Map(),colors=new Map(),inj=new Map(),inject=(k,q)=>inj.set(k,(inj.get(k)||0)+q);for(let [k,r] of groups){let v=p(k);pressures.set(k,v);colors.set(r,v>.3?'#c9333d':top.tanks.has(r)?'#187bb9':'#87939e');}for(let l of links){let q=(p(l.a)-p(l.b))*l.g;inject(l.a,-q);inject(l.b,q);let n=bnode(+l.a.split(':')[0]);if(n)partFlows.set(n.id,Math.abs(q));}let total=0;for(let s of sources){let q=(s.target-p(s.a))*s.g;inject(s.a,q);if(['airsource','airSupplyTank'].includes(bnode(+s.a.split(':')[0])?.k)&&q>0)total+=q;}
 for(let n of bn){if((isLinear(n.k)||n.k==='motor')){let {A,Ar,x}=params(n),a=key(n,'A'),b=key(n,'B'),motor=n.k==='motor',single=isSingle(n.k),load=prop(n,'load',single?.15:motor?1:defaults.load),force=motor?(p(a)-p(b))*prop(n,'displacement',50)*.015915:p(a)*A/10000-p(b)*Ar/10000;let v=single?(force-load)*230:Math.sign(force)*Math.max(0,Math.abs(force)-load)*(motor?20:230);if(!motor&&(x<=0&&v<0||x>=1&&v>0))v=0;v=clamp(v,-350,350);speeds.set(n.id,v);inject(a,-v*A*60/1e6);if(!single)inject(b,v*Ar*60/1e6);}}
 let adj=new Map(),seen=new Set(),flow=new Map();for(let e of be)for(let [a,b,sign] of [[e.a,e.b,1],[e.b,e.a,-1]]){if(!adj.has(a))adj.set(a,[]);adj.get(a).push({b,id:e.id,sign});}function visit(k){seen.add(k);let sum=inj.get(k)||0;for(let e of adj.get(k)||[])if(!seen.has(e.b)){let sub=visit(e.b);if(Math.abs(sub)>.1)flow.set(e.id,Math.sign(-sub)*e.sign);sum+=sub;}return sum;}for(let k of groups.keys())if(!seen.has(k))visit(k);
 let c=top.c,{A,Ar}=params(c||{}),v=c?speeds.get(c.id)||0:0;return {p:p(key(top.p,'P')),q:total,qr:0,qc:Math.abs(v)*A*60/1e6,vel:Math.abs(v),direction:Math.sign(v),reason:`${bpwr?'Ar disponível':'Alimentação fechada; pressão residual possível'} · ${[...speeds.values()].filter(v=>Math.abs(v)>.1).length} atuadores em movimento · modelo aproximado.`,colors,pressures,flow,A,Ar,speeds,partFlows,pa:c?p(key(c,'A')):0,pb:c?p(key(c,'B')):0};}
@@ -346,7 +346,7 @@ $('saveProject').onclick=()=>{if(brun){bmsg('Pare a simulação antes de salvar.
 $('projectFile').onchange=async e=>{try{let d=JSON.parse(await e.target.files[0].text()),m=d.medium==='pneumatic'?'pneumatic':'hydraulic',keys=m==='pneumatic'?airKeys:hydKeys;if(!Array.isArray(d.bn)||!Array.isArray(d.be)||!Array.isArray(d.bj)||d.bn.length>100||d.be.length>400||d.bj.length>400||d.bn.some(n=>!keys.has(n.k)||!Number.isInteger(n.id)||!Number.isFinite(n.x)||!Number.isFinite(n.y)))throw Error('Projeto inválido');if(m!==medium)switchMedium(m);let prev=[bn,be,bj,bid];bn=d.bn;be=d.be;bj=d.bj;bid=Math.max(0,...bn.map(n=>n.id),...be.map(n=>n.id),...bj.map(j=>+j.key.split(':')[1]));if(be.some(e=>!bport(e.a)||!bport(e.b))){[bn,be,bj,bid]=prev;throw Error('Portas inválidas');}if(d.defaults)for(let k of Object.keys(defaults))if(Number.isFinite(d.defaults[k]))defaults[k]=d.defaults[k];bsel=null;bpending=null;syncSim();drawBuilder();bmsg('Projeto aberto.');}catch(err){bmsg('Não foi possível abrir: '+err.message);}e.target.value='';};
 refreshMedium();
 
-// V0.17: unbounded world coordinates and camera navigation independent of fluid physics.
+// V0.18: unbounded world coordinates and camera navigation independent of fluid physics.
 const camDefault=()=>({x:480,y:290,z:1});
 let cam=camDefault(),camHand=false,camSpace=false,camPan=null;
 const camByMedium={hydraulic:camDefault(),pneumatic:camDefault()};
@@ -376,7 +376,7 @@ const camOpen=$('projectFile').onchange;$('projectFile').onchange=async e=>{awai
 camApply();
 
 
-// V0.17: transactional editing history, isolated by fluid workspace.
+// V0.18: transactional editing history, isolated by fluid workspace.
 const editHistory={hydraulic:{undo:[],redo:[]},pneumatic:{undo:[],redo:[]}};
 const HISTORY_LIMIT=100;
 let gestureHistory=null;
@@ -476,5 +476,97 @@ sktButton.onclick=()=>{if(!brun)sktDialog.showModal();};$('sktClose').onclick=()
 const sktDraw=drawBuilder;drawBuilder=function(...args){let r=sktDraw(...args);for(let n of bn){if(n.refLabel){let g=bc.querySelector('[data-node="'+n.id+'"]');let label=g?.querySelector(':scope > text:last-child');if(label){label.textContent=n.refLabel;if(n.rot)label.setAttribute('transform','rotate('+(-n.rot)+' 0 -43)');}}}let d=bn.find(n=>n.sourceDraft);let demo=bn.some(n=>n.sourceDemo);sktNote.hidden=!d&&!demo;if(!d&&demo)sktNote.textContent='EXEMPLO GENÉRICO DE TREINAMENTO · Não corresponde ao SKT90S; parâmetros virtuais.';if(d){const p=Object.values(sktProjects).find(p=>p.title===d.sourceDraft);sktNote.textContent='REFERÊNCIA NÃO VALIDADA · '+(p?.notes||'Conferir topologia e parâmetros no original.');}sktButton.disabled=brun;return r;};
 const sktValidate=bvalidate;bvalidate=function(){if(bn.some(n=>n.sourceDraft||sktRefTypes[n.k]))throw Error('Esquema SKT90S de referência: simulação bloqueada até validação da topologia e dos componentes. Use o exemplo genérico separado.');return sktValidate();};
 drawBuilder();
+
+
+/* V0.18 — componentes reutilizáveis e comando misto didático.
+   Referência fotográfica e modelo funcional permanecem distintos. */
+const mixKinds=['airSupplyTank','orifice'];
+for(const [k,label,cat,ports,air] of [
+ ['airSupplyTank','Reservatório de ar · fonte ideal','Geração',{P:[0,34]},true],
+ ['orifice','Orifício fixo · restrição equivalente','Vazão',{P:[-35,0],A:[35,0]},true]
+]){buildTypes[k]={ports};extra[k]=ports;byId[k]=[k,label,cat];hydNames[k]=byId[k].slice();hydKeys.add(k);if(air)airKeys.add(k);}
+hydKeys.add('exhaust');
+hydProps.airSupplyTank=[['limit','Pressão virtual de ar (bar)',.1,10,6]];airProps.airSupplyTank=[...hydProps.airSupplyTank,['q','Capacidade virtual (NL/min)',20,1000,200]];
+hydProps.orifice=airProps.orifice=[['opening','Condutância equivalente (%)',0,100,35]];
+Object.assign(propsFor,medium==='hydraulic'?hydProps:airProps);
+const mixShapeBase=bshape,mixExtraBase=extraShape;const mixPortsBase=bports;bports=function(n){let p=mixPortsBase(n);if(n.hoistPilot){if(p.X)p.X=[-124,-35];if(p.Y)p.Y=[-100,-35];}return p;};
+function mixSymbol(n){if(n.hoistPilot&&vways(n)===3&&vcount(n)===3){let ks=vkeys(3),active=brun?(n.cmd||'neutral'):'neutral',shift=1-Math.max(0,ks.indexOf(active));return '<g data-spool="builder" transform="translate('+(shift*48)+' 0) scale(.75)">'+ks.map((p,i)=>vcell(-96+i*64,-32,vconfig(n)[p],3)).join('')+'</g><rect x="-24" y="-24" width="48" height="48" fill="none" stroke="#315a87" stroke-width="2"/><g stroke="#334155" fill="white"><rect x="-136" y="-13" width="24" height="26"/><rect x="-112" y="-13" width="24" height="26"/><path d="M-132 -8L-116 0L-132 8Z M-92 -8L-108 0L-92 8Z" fill="white"/><path d="M-124 -35V-13M-100 -35V-13M-88 0H-72"/></g>'+actSymbol('spring',-72,-1)+actSymbol('spring',72,1);}if(n.k==='airSupplyTank')return '<rect x="-19" y="-32" width="38" height="64" rx="10" fill="white"/><path d="M0 32V34"/><text y="4" text-anchor="middle" font-size="10" stroke="none" fill="#334155">AR</text>';if(n.k==='orifice')return '<path d="M-35 0H-12M12 0H35M-13 -13Q4 0 -13 13M13 -13Q-4 0 13 13"/>';return mixShapeBase(n);}
+bshape=mixSymbol;extraShape=function(n){return mixKinds.includes(n.k)?mixSymbol(n):mixExtraBase(n);};
+function air19(){return {ways:4,count:3,left:'lever',right:'lever',returnMode:'spring',airControl:true,positions:{extend:[['P','A'],['B','T']],neutral:[['A','B','T']],retract:[['P','B'],['A','T']]},portAlias:{P:'1',T:'3',A:'22',B:'21'}};}
+function air20(){return {ways:3,count:2,left:'none',right:'push',returnMode:'spring',airControl:true,positions:{extend:[['P','A']],retract:[['A','T']]},portAlias:{T:'O'}};}
+function oil22(){return {ways:3,count:3,left:'pilot',right:'pilot',returnMode:'spring',pilotBar:2,hoistPilot:true,positions:{extend:[['P','A']],neutral:[['P','T']],retract:[['P','A','T']]},portAlias:{A:'c',X:'a',Y:'b'}};}
+const oldMixPalette=palette;palette=function(){oldMixPalette();if(medium!=='hydraulic')return;let q=$('partSearch').value.toLowerCase().trim(),presets=[['oil22','Direcional 3/3 · comando ar/óleo',oil22()],['air19','Comando pneumático 4/3',air19()],['air20','Limitadora pneumática 3/2',air20()]].filter(x=>x[1].toLowerCase().includes(q));if(presets.length)$('buildPalette').insertAdjacentHTML('afterbegin','<div class="partGroup">Comando misto · didático</div>'+presets.map(([key,label,n])=>'<button type="button" data-mixpreset="'+key+'"><svg viewBox="-4 -4 '+(64*n.count+8)+' 72"><g class="sym">'+vkeys(n.count).map((p,i)=>vcell(i*64,0,n.positions[p],n.ways)).join('')+'</g></svg><span>'+label+'</span></button>').join(''));};
+$('partSearch').oninput=palette;
+$('buildPalette').addEventListener('click',e=>{let b=e.target.closest('[data-mixpreset]');if(!b||brun)return;let t=historyBegin(),id=badd('tandem',...camInsert());if(!id)return;Object.assign(bnode(id),({oil22,air19,air20}[b.dataset.mixpreset])());drawBuilder();historyCommit(t);},true);
+const mixVedOpen=vedOpen;vedOpen=function(){mixVedOpen();let n=bsel?.node?bnode(bsel.node):null;if(n?.hoistPilot&&vd.open){$('vedPilot').min=.1;$('vedPilot').max=10;$('vedPilot').step=.1;$('vedPilot').value=n.pilotBar||2;}else{$('vedPilot').min=medium==='pneumatic'?.1:1;$('vedPilot').max=medium==='pneumatic'?10:250;$('vedPilot').step=medium==='pneumatic'?.1:1;}};
+$('buildValveEdit').onclick=vedOpen;
+// Preserve air pilot threshold after the existing valve editor saves.
+const mixVedSave=$('vedSave').onclick;$('vedSave').onclick=function(){let n=bnode(vedNode),t=historyBegin();mixVedSave.call(this);if(n?.hoistPilot&&!vd.open){n.pilotBar=clamp(+$('vedPilot').value||2,.1,10);drawBuilder();historyCommit(t);}};
+function mixedPort(n,p){return n.k==='airSupplyTank'||n.k==='exhaust'||n.airControl||n.hoistPilot&&['X','Y'].includes(p)?'air':'oil';}
+const mixValidateBase=bvalidate;
+bvalidate=function(){
+ if(bn.some(n=>n.sourceDraft||sktRefTypes[n.k]))return mixValidateBase();
+ if(medium==='pneumatic'){if(bn.some(n=>n.hoistPilot||n.airControl))throw Error('Configuração mista: use a bancada hidráulica.');return mixValidateBase();}
+ let special=bn.some(n=>n.hoistPilot||n.airControl||['airSupplyTank','exhaust'].includes(n.k));
+ if(!special)return mixValidateBase();
+ if(!bn.some(n=>n.hoistPilot)||!bn.some(n=>n.k==='airSupplyTank'))throw Error('Comando misto requer direcional pilotada ar/óleo e reservatório de ar ideal.');
+ let t=mixValidateBase(),domains=new Map();
+ for(const n of bn){if(n.hoistPilot&&(vways(n)!==3||vcount(n)!==3||n.left!=='pilot'||n.right!=='pilot'))throw Error('Direcional mista: preserve 3/3 e os dois pilotos.');if(n.airControl&&(!buildValve(n.k)||n.left==='pilot'||n.right==='pilot'))throw Error('Comando pneumático misto: apenas direcionais de comando local.');for(const p of Object.keys(bports(n))){let r=t.groups.get(bkey(n.id,p)),m=mixedPort(n,p);if(domains.has(r)&&domains.get(r)!==m)throw Error('Ligação inválida: ar e óleo não podem compartilhar uma mesma linha.');domains.set(r,m);if(n.hoistPilot&&['X','Y'].includes(p)&&!be.some(e=>e.a===bkey(n.id,p)||e.b===bkey(n.id,p)))throw Error('Conecte os dois pilotos de ar.');}}
+ t.mixed=true;t.airDomains=domains;return t;
+};
+function mixedSignals(){
+ let groups=bgroups,adj=new Map(),roots=new Set(),sup=new Map(),vent=new Set();
+ const root=(n,p)=>groups.get(bkey(n.id,p));
+ for(const n of bn){for(const p of Object.keys(bports(n)))if(mixedPort(n,p)==='air')roots.add(root(n,p));
+ if(n.k==='airSupplyTank')sup.set(root(n,'P'),prop(n,'limit',6));
+ if(n.k==='exhaust')vent.add(root(n,'T'));
+ if(n.airControl){let c=n.limitFor?bnode(n.limitFor):null;n.cmd=c&&(c.stroke??0)>=(n.limitAt??.98)?'retract':n.manualCmd||rest(n);if(!vkeys(vcount(n)).includes(n.cmd))n.cmd=rest(n);for(const g of vconfig(n)[n.cmd]||[])for(let i=1;i<g.length;i++){let a=root(n,g[0]),b=root(n,g[i]);if(!adj.has(a))adj.set(a,[]);if(!adj.has(b))adj.set(b,[]);adj.get(a).push(b);adj.get(b).push(a);}}
+ }
+ let seen=new Set(),values=new Map();
+ for(let r of roots){if(seen.has(r))continue;let stack=[r],net=[],p=0,ex=false;seen.add(r);while(stack.length){let x=stack.pop();net.push(x);p=Math.max(p,sup.get(x)||0);ex=ex||vent.has(x);for(let y of adj.get(x)||[])if(!seen.has(y)){seen.add(y);stack.push(y);}}for(let x of net)values.set(x,ex?0:p);}
+ return new Map([...groups].filter(([k,r])=>roots.has(r)).map(([k,r])=>[k,values.get(r)||0]));
+}
+const mixCommand=bcommand;bcommand=function(cmd,id){if(!brun)return;let n=id?bnode(id):btop.v;if(btop.mixed&&n?.hoistPilot){let control=bn.find(n=>n.airControl&&vcount(n)===3&&!n.limitFor);if(!id&&control)return mixCommand(cmd,control.id);bmsg('Acione a válvula 19; a direcional 22 recebe o sinal de ar.');return;}if(n?.limitFor){bmsg('Válvula limitadora vinculada à posição do cilindro.');return;}return mixCommand(cmd,id);};
+const mixDraw=drawBuilder;drawBuilder=function(...args){let r=mixDraw(...args);for(let n of bn){if(n.portAlias)for(let [p,a] of Object.entries(n.portAlias)){let el=bc.querySelector('[data-port="'+bkey(n.id,p)+'"] text');if(el)el.textContent=a;}if(brun&&n.hoistPilot){let g=bc.querySelector('[data-node="'+n.id+'"]');for(let b of g?.querySelectorAll('[data-bact]')||[])b.style.opacity='.35';}}
+ if(brun&&btop?.mixed){let v=bn.find(n=>n.hoistPilot),p=bcalc?.pressures;$('buildFlowInfo').textContent='Comando de ar ideal · a: '+fmt(p?.get(bkey(v.id,'X'))||0,1)+' bar · b: '+fmt(p?.get(bkey(v.id,'Y'))||0,1)+' bar · '+({extend:'ELEVAR',neutral:'MANTER',retract:'BAIXAR'}[v.cmd]||'MANTER')+' · Óleo e ar separados. Parâmetros didáticos.';}
+ return r;};
+function mkHoist(ref){
+ const title=ref?'SKT90S · Elevação — simbologia configurada':'SKT90S · Elevação — bancada funcional didática';
+ let ns=[
+ [1,'tank',340,920,'33 · Reservatório de óleo'],
+ [2,'pump',340,745,'21 · Bomba de engrenagens'],
+ [3,'tandem',500,350,'22 · Direcional principal 3/3',oil22()],
+ [4,'tel3',500,95,'23 · Cilindro telescópico (3 estágios ilustrativos)',{rot:270,stroke:0}],
+ [5,'tandem',850,545,'20 · Limitadora pneumática 3/2',{...air20(),limitFor:4,limitAt:.98}],
+ [6,'tandem',850,765,'19 · Comando pneumático 4/3',air19()],
+ [7,'airSupplyTank',1150,665,'9 · Reservatório auxiliar de ar'],
+ [8,'exhaust',1150,915,'Escape pneumático (modelo)'],
+ [9,'relief',125,620,'Proteção de pressão (modelo)']
+ ];
+ let ls=[['1:T','2:S'],['2:P','3:P',false],['3:T','1:T',false],['3:A','4:A'],['6:A','5:P',true],['5:A','3:X',true],['6:B','3:Y',true],['7:P','6:P',true],['6:T','8:T',true],['5:T','8:T',true],['2:P','9:P'],['9:T','1:T']];
+ if(ref){
+ // Keep auxiliary symbols separate where the photographed internal topology cannot be established.
+ ns=ns.filter(n=>n[0]!==8&&n[0]!==9);
+ ls=ls.filter(e=>!['8:T','9:P','9:T'].some(k=>e[0]===k||e[1]===k));
+ ns.push([10,'shuttle',745,340,'22 · Seletora interna (leitura visual)',{rot:90,refGroup:'22'}],[11,'reduce',970,340,'22 · Elemento de pressão (tipo a confirmar)',{refGroup:'22'}],[12,'orifice',690,465,'22 · Orifício interno',{refGroup:'22'}]);
+ // Only show the confirmed visible supply/control lines; no guessed auxiliary circuit closure.
+ ls=ls.filter(e=>!(e[0]==='7:P'&&e[1]==='6:P'));ns.find(n=>n[0]===3)[5].refGroup='22';ls.push(['3:A','10:A',false],['3:P','10:B',false]);
+ return sktProject('hydraulic',title,ns,ls,'Portas 22: c=A, a=X, b=Y. O desenho agora usa componentes nativos configurados. P/T/c e a/b foram rastreados na foto. Configurações internas, tipo do elemento de pressão, quantidade de estágios e alimentação/escape de ar ainda requerem confirmação. Seletora interna ligada às linhas c e P conforme leitura visual; saída, elemento de pressão e orifício não fechados por falta de confirmação. Simulação de referência bloqueada.');
+ }
+ let d=sktProject('hydraulic',title,ns,ls,'Modelo funcional didático inspirado no sistema de elevação: comando 19 alimenta a/b, limitadora 20 corta a elevação a 98% do curso virtual, direcional 22 liga P-c, P-T ou P/c-T. Pressão de ar ideal (sem dinâmica), parâmetros virtuais. Não representa topologia homologada do SKT90S. O piloto hidráulico auxiliar da direita e o circuito de pressão interno não foram modelados.');
+ for(let n of d.bn){delete n.sourceDraft;n.sourceDemo=true;n.sourceMixed=true;}return d;
+}
+sktProjects.hoist=mkHoist(true);
+sktProjects.mixed=mkHoist(false);
+// Reuse proven native symbols for corresponding steering elements; keep complex unknown groups as references.
+for(const n of sktProjects.steer.bn){if(n.k==='sktPumpBlock')n.k='variable';if(n.k==='sktFilter'){n.k='filter';n.rot=180;}if(n.k==='sktPiston')n.k='accumulator';}
+sktProjects.steer.be=sktProjects.steer.be.map(e=>({...e,route:undefined}));
+sktProjects.steer.notes+=' Bomba variável, filtro e acumuladores usam os símbolos nativos; controle interno da bomba não reproduzido.';
+for(const n of sktProjects.brake.bn){if(n.k==='sktAirTank')n.k='airSupplyTank';}
+sktProjects.brake.notes+=' Reservatórios usam o novo símbolo nativo; no modelo funcional a fonte é ideal, não um acumulador pneumático dinâmico.';
+$('sktChoices').innerHTML=Object.entries(sktProjects).map(([k,d])=>'<div style="border:1px solid #dce3eb;border-radius:8px;padding:10px"><b>'+sktEsc(d.title)+'</b><p class="small muted">'+sktEsc(d.notes)+'</p><div class="buttons"><button class="btn" data-skt-load="'+k+'">Abrir na bancada</button><a class="btn" href="circuitos/skt90s-'+k+'.json" download>JSON</a></div></div>').join('');
+sktDialog.querySelector('p').textContent='SKT90S · desenhos de referência não homologados e duas bancadas didáticas funcionais.';
+const mixedNoteDraw=drawBuilder;drawBuilder=function(...args){let r=mixedNoteDraw(...args);let group=bn.filter(n=>n.refGroup==='22');if(group.length){let x=Math.min(...group.map(n=>n.x))-158,y=Math.min(...group.map(n=>n.y))-75,w=Math.max(...group.map(n=>n.x))+135-x,h=Math.max(...group.map(n=>n.y))+70-y;bc.insertAdjacentHTML('afterbegin','<g pointer-events="none"><rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="6" fill="#f7f9fb" fill-opacity=".3" stroke="#64748b" stroke-dasharray="12 7" stroke-width="1.5"/><text x="'+(x+12)+'" y="'+(y+17)+'" font-size="12" fill="#475569">22 · CONJUNTO DE COMANDO — referência</text></g>');}if(bn.some(n=>n.sourceMixed)&&!bn.some(n=>n.sourceDraft)){sktNote.hidden=false;sktNote.textContent='BANCADA DIDÁTICA AR/ÓLEO · modelo ideal, não homologado. Comande a válvula 19. A 20 limita a subida; a 22 responde aos sinais de ar. Parâmetros virtuais.';}return r;};
+palette();drawBuilder();
 
 </script></body></html>

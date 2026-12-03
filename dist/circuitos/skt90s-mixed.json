@@ -1,0 +1,266 @@
+{
+  "version": 13,
+  "medium": "hydraulic",
+  "bn": [
+    {
+      "id": 1,
+      "k": "tank",
+      "x": 340,
+      "y": 920,
+      "refLabel": "33 · Reservatório de óleo",
+      "sourceDemo": true,
+      "sourceMixed": true
+    },
+    {
+      "id": 2,
+      "k": "pump",
+      "x": 340,
+      "y": 745,
+      "refLabel": "21 · Bomba de engrenagens",
+      "sourceDemo": true,
+      "sourceMixed": true
+    },
+    {
+      "id": 3,
+      "k": "tandem",
+      "x": 500,
+      "y": 350,
+      "refLabel": "22 · Direcional principal 3/3",
+      "ways": 3,
+      "count": 3,
+      "left": "pilot",
+      "right": "pilot",
+      "returnMode": "spring",
+      "pilotBar": 2,
+      "hoistPilot": true,
+      "positions": {
+        "extend": [
+          [
+            "P",
+            "A"
+          ]
+        ],
+        "neutral": [
+          [
+            "P",
+            "T"
+          ]
+        ],
+        "retract": [
+          [
+            "P",
+            "A",
+            "T"
+          ]
+        ]
+      },
+      "portAlias": {
+        "A": "c",
+        "X": "a",
+        "Y": "b"
+      },
+      "sourceDemo": true,
+      "sourceMixed": true
+    },
+    {
+      "id": 4,
+      "k": "tel3",
+      "x": 500,
+      "y": 95,
+      "refLabel": "23 · Cilindro telescópico (3 estágios ilustrativos)",
+      "rot": 270,
+      "stroke": 0,
+      "sourceDemo": true,
+      "sourceMixed": true
+    },
+    {
+      "id": 5,
+      "k": "tandem",
+      "x": 850,
+      "y": 545,
+      "refLabel": "20 · Limitadora pneumática 3/2",
+      "ways": 3,
+      "count": 2,
+      "left": "none",
+      "right": "push",
+      "returnMode": "spring",
+      "airControl": true,
+      "positions": {
+        "extend": [
+          [
+            "P",
+            "A"
+          ]
+        ],
+        "retract": [
+          [
+            "A",
+            "T"
+          ]
+        ]
+      },
+      "portAlias": {
+        "T": "O"
+      },
+      "limitFor": 4,
+      "limitAt": 0.98,
+      "sourceDemo": true,
+      "sourceMixed": true
+    },
+    {
+      "id": 6,
+      "k": "tandem",
+      "x": 850,
+      "y": 765,
+      "refLabel": "19 · Comando pneumático 4/3",
+      "ways": 4,
+      "count": 3,
+      "left": "lever",
+      "right": "lever",
+      "returnMode": "spring",
+      "airControl": true,
+      "positions": {
+        "extend": [
+          [
+            "P",
+            "A"
+          ],
+          [
+            "B",
+            "T"
+          ]
+        ],
+        "neutral": [
+          [
+            "A",
+            "B",
+            "T"
+          ]
+        ],
+        "retract": [
+          [
+            "P",
+            "B"
+          ],
+          [
+            "A",
+            "T"
+          ]
+        ]
+      },
+      "portAlias": {
+        "P": "1",
+        "T": "3",
+        "A": "22",
+        "B": "21"
+      },
+      "sourceDemo": true,
+      "sourceMixed": true
+    },
+    {
+      "id": 7,
+      "k": "airSupplyTank",
+      "x": 1150,
+      "y": 665,
+      "refLabel": "9 · Reservatório auxiliar de ar",
+      "sourceDemo": true,
+      "sourceMixed": true
+    },
+    {
+      "id": 8,
+      "k": "exhaust",
+      "x": 1150,
+      "y": 915,
+      "refLabel": "Escape pneumático (modelo)",
+      "sourceDemo": true,
+      "sourceMixed": true
+    },
+    {
+      "id": 9,
+      "k": "relief",
+      "x": 125,
+      "y": 620,
+      "refLabel": "Proteção de pressão (modelo)",
+      "sourceDemo": true,
+      "sourceMixed": true
+    }
+  ],
+  "be": [
+    {
+      "id": 100,
+      "a": "1:T",
+      "b": "2:S",
+      "pilot": false
+    },
+    {
+      "id": 101,
+      "a": "2:P",
+      "b": "3:P",
+      "pilot": false
+    },
+    {
+      "id": 102,
+      "a": "3:T",
+      "b": "1:T",
+      "pilot": false
+    },
+    {
+      "id": 103,
+      "a": "3:A",
+      "b": "4:A",
+      "pilot": false
+    },
+    {
+      "id": 104,
+      "a": "6:A",
+      "b": "5:P",
+      "pilot": true
+    },
+    {
+      "id": 105,
+      "a": "5:A",
+      "b": "3:X",
+      "pilot": true
+    },
+    {
+      "id": 106,
+      "a": "6:B",
+      "b": "3:Y",
+      "pilot": true
+    },
+    {
+      "id": 107,
+      "a": "7:P",
+      "b": "6:P",
+      "pilot": true
+    },
+    {
+      "id": 108,
+      "a": "6:T",
+      "b": "8:T",
+      "pilot": true
+    },
+    {
+      "id": 109,
+      "a": "5:T",
+      "b": "8:T",
+      "pilot": true
+    },
+    {
+      "id": 110,
+      "a": "2:P",
+      "b": "9:P",
+      "pilot": false
+    },
+    {
+      "id": 111,
+      "a": "9:T",
+      "b": "1:T",
+      "pilot": false
+    }
+  ],
+  "bj": [],
+  "bid": 111,
+  "title": "SKT90S · Elevação — bancada funcional didática",
+  "notes": "Modelo funcional didático inspirado no sistema de elevação: comando 19 alimenta a/b, limitadora 20 corta a elevação a 98% do curso virtual, direcional 22 liga P-c, P-T ou P/c-T. Pressão de ar ideal (sem dinâmica), parâmetros virtuais. Não representa topologia homologada do SKT90S. O piloto hidráulico auxiliar da direita e o circuito de pressão interno não foram modelados."
+}

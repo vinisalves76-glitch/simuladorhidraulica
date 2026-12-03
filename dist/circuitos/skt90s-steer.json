@@ -12,7 +12,7 @@
     },
     {
       "id": 2,
-      "k": "sktPumpBlock",
+      "k": "variable",
       "x": 500,
       "y": 770,
       "refLabel": "24 · Bomba de pistões",
@@ -20,11 +20,12 @@
     },
     {
       "id": 3,
-      "k": "sktFilter",
+      "k": "filter",
       "x": 500,
       "y": 630,
       "refLabel": "25 · Filtro de óleo",
-      "sourceDraft": "SKT90S · Direção — conferência"
+      "sourceDraft": "SKT90S · Direção — conferência",
+      "rot": 180
     },
     {
       "id": 4,
@@ -36,7 +37,7 @@
     },
     {
       "id": 5,
-      "k": "sktPiston",
+      "k": "accumulator",
       "x": 220,
       "y": 340,
       "refLabel": "27 · Acumulador 1",
@@ -44,7 +45,7 @@
     },
     {
       "id": 6,
-      "k": "sktPiston",
+      "k": "accumulator",
       "x": 320,
       "y": 340,
       "refLabel": "27 · Acumulador 2",
@@ -101,29 +102,7 @@
       "id": 103,
       "a": "4:T",
       "b": "1:T",
-      "pilot": false,
-      "route": [
-        [
-          435,
-          492
-        ],
-        [
-          140,
-          492
-        ],
-        [
-          140,
-          900
-        ],
-        [
-          500,
-          900
-        ],
-        [
-          500,
-          907
-        ]
-      ]
+      "pilot": false
     },
     {
       "id": 104,
@@ -135,5 +114,5 @@
   "bj": [],
   "bid": 104,
   "title": "SKT90S · Direção — conferência",
-  "notes": "Transcrição das fotos da direção. O conjunto 27 possui dois acumuladores; ponto exato de conexão ao bloco 26, ligações B/C à unidade 28, retorno/pilotagem do controle da bomba e ligações R/L às duas câmaras dos cilindros precisam ser conferidos no original. Os símbolos de cilindro são equivalentes gráficos, sem dimensões reais."
+  "notes": "Transcrição das fotos da direção. O conjunto 27 possui dois acumuladores; ponto exato de conexão ao bloco 26, ligações B/C à unidade 28, retorno/pilotagem do controle da bomba e ligações R/L às duas câmaras dos cilindros precisam ser conferidos no original. Os símbolos de cilindro são equivalentes gráficos, sem dimensões reais. Bomba variável, filtro e acumuladores usam os símbolos nativos; controle interno da bomba não reproduzido."
 }
