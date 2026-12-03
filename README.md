@@ -1,4 +1,4 @@
-# HidroLab — V0.15
+# HidroLab — V0.16
 
 Simulador didático independente de hidráulica e pneumática, em HTML/CSS/JavaScript. A entrada é `dist/index.html`.
 
@@ -13,3 +13,6 @@ Vercel vinculada a `vinisalves76-glitch/simuladorhidraulica`, preset Other, raiz
 
 ## Limitações
 Motor didático aproximado, não adequado a dimensionamento de circuitos reais. Componentes avançados e combinações não validados integralmente. Não há backend nem rede elétrica completa. Consulte `docs/HANDOFF.md`.
+
+## V0.16 — Atuadores
+Hidráulica: nove tipos, incluindo simples ação por carga, haste passante, tandem e telescópicos de 2/3/4 estágios. Pneumática: cinco tipos, incluindo haste passante e tandem. Propriedades individuais; telescópicos de simples ação com diâmetro e curso por estágio. Modelo idealizado, sem cálculo de estabilidade, geometria do basculamento ou proteção contra queda.
