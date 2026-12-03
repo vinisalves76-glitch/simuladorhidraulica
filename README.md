@@ -16,3 +16,6 @@ Motor didático aproximado, não adequado a dimensionamento de circuitos reais. 
 
 ## V0.16 — Atuadores
 Hidráulica: nove tipos, incluindo simples ação por carga, haste passante, tandem e telescópicos de 2/3/4 estágios. Pneumática: cinco tipos, incluindo haste passante e tandem. Propriedades individuais; telescópicos de simples ação com diâmetro e curso por estágio. Modelo idealizado, sem cálculo de estabilidade, geometria do basculamento ou proteção contra queda.
+
+## V1.0 — Estúdio de circuitos (preview)
+Interface compacta inspirada no fluxo de trabalho do FluidSIM: menus, barra de ícones, biblioteca recolhível com categorias, propriedades em abas, menu contextual e atalhos CAD. Seleção múltipla, movimentação em grupo, cópia de componentes e redes internas com junções, colagem com identificadores novos, alinhamento, exclusão em grupo e prévia de conexão. Motor e formato de projeto V0.20 preservados. Não é um clone nem simulador de engenharia validado.
