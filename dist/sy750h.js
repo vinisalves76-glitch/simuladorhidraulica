@@ -1,6 +1,6 @@
 /* Source-specific components and native project for the SY750H PRO, sheet 1. */
-const sy750ProjectUrl = '/projects/sy750h-pro-parcial.json';
-const sy750ProjectTitle = 'SANY SY750H PRO — Reconstrução parcial';
+const sy750ProjectUrl = '/projects/sy750h-pro.json';
+const sy750ProjectTitle = sy750SheetTitle;
 
 const sy750V0Type = 'sy750Spool';
 buildTypes[sy750V0Type] = {ports: {}};
@@ -69,8 +69,19 @@ openPart = function(n) {
 
 const sy750BaseValidate = validateFluidFile;
 validateFluidFile = function(m, sheet) {
- if (Array.isArray(sheet?.bn) && sheet.bn.some(n => n?.k === sy750V0Type && !sy750Definition(n))) {
+ if (Array.isArray(sheet?.bn) && sheet.bn.some(n =>
+   n?.sy750SheetSymbol ? !sy750SheetDefinition(n) : n?.k === sy750V0Type && !sy750Definition(n))) {
   throw Error('Símbolo SY750H PRO não reconhecido no projeto.');
+ }
+ if (Array.isArray(sheet?.be)) {
+  for (const edge of sheet.be) {
+   if (!Array.isArray(edge?.sy750Ink) && !edge?.sy750Join) continue;
+   const route = edge.route;
+   if (route !== undefined && (!Array.isArray(route) || route.length > 1000 ||
+       route.some(p => !Array.isArray(p) || p.length !== 2 || !p.every(Number.isFinite)))) {
+    throw Error('Coordenadas inválidas de uma linha da folha SY750H PRO.');
+   }
+  }
  }
  sy750BaseValidate(m, sheet);
 };
@@ -106,13 +117,15 @@ async function sy750OpenProject() {
  if (sy750ProjectLoading || multiRun || brun) return;
  sy750ProjectLoading = true;
  try {
-  const response = await fetch(sy750ProjectUrl);
+  bmsg('Abrindo a folha hidráulica da SY750H PRO…');
+  const [response] = await Promise.all([fetch(sy750ProjectUrl), loadSy750SheetCatalog()]);
   if (!response.ok) throw Error('arquivo indisponível');
   const project = await response.json();
   if (!reconLoad(project)) return;
   studioSelectedFrame = studioInsertionFrame = null;
   studioRefresh();
-  bmsg('SY750H PRO aberto · V0 parcial e C1–C4 · simulação da máquina em validação.');
+  palette();
+  bmsg('Folha original da SY750H PRO · ' + bn.length + ' símbolos · ' + be.length + ' ligações.');
  } catch (error) {
   bmsg('Não foi possível abrir a reconstrução da SY750H PRO: ' + error.message);
  } finally {
@@ -126,15 +139,16 @@ palette = function(...args) {
  if (medium !== 'hydraulic') return result;
  const query = $('partSearch').value.toLowerCase().trim();
  const searchMachine = /sy750|sany/.test(query);
- const parts = query && !searchMachine && Object.entries(sy750Symbols)
-  .filter(([code, def]) => (code + ' ' + def.name).toLowerCase().includes(query));
+ const parts = query && !searchMachine && Object.entries(sy750SheetCatalog || sy750Symbols)
+  .filter(([code, def]) => (code + ' ' + (def.title || def.name)).toLowerCase().includes(query));
  let buttons = !query || searchMachine
   ? '<button type="button" data-sy750-project>' + sy750ProjectTitle +
-    '<small>Comando V0 e atuadores C1–C4</small></button>'
+    '<small>Folha original editável</small></button>' + sy750SourceTools()
   : '';
  if (parts?.length) {
-  buttons += parts.map(([code, def]) => '<button type="button" data-sy750-symbol="' + code +
-   '">' + code + ' · ' + tagEscape(def.name) + '</button>').join('');
+  buttons += parts.slice(0, 50).map(([code, def]) => '<button type="button" ' +
+   (sy750SheetCatalog ? 'data-sy750-sheet-symbol' : 'data-sy750-symbol') + '="' + tagEscape(code) +
+   '">' + tagEscape((def.code || code) + ' · ' + (def.title || def.name)) + '</button>').join('');
  }
  if (buttons) $('buildPalette').insertAdjacentHTML('beforeend',
   (!query || searchMachine ? '' : '<div class="partGroup">SANY SY750H PRO</div>') + buttons);
@@ -144,11 +158,18 @@ $('partSearch').addEventListener('input', () => {
  if (!elVisible) palette();
 });
 $('buildPalette').addEventListener('click', event => {
- const button = event.target.closest('[data-sy750-project],[data-sy750-symbol]');
+ const button = event.target.closest('[data-sy750-project],[data-sy750-symbol],[data-sy750-sheet-symbol],[data-sy750-frame],[data-sy750-fit]');
  if (!button) return;
  event.preventDefault();
  event.stopImmediatePropagation();
  if (button.hasAttribute('data-sy750-project')) sy750OpenProject();
+ else if (button.hasAttribute('data-sy750-fit')) {
+  studioSelectedFrame = studioInsertionFrame = null;
+  studioRefresh();
+  camFit();
+ }
+ else if (button.dataset.sy750Frame) sy750ShowFrame(button.dataset.sy750Frame);
+ else if (button.dataset.sy750SheetSymbol) sy750InsertSheetSymbol(button.dataset.sy750SheetSymbol);
  else sy750InsertSymbol(button.dataset.sy750Symbol);
 }, true);
 palette();
