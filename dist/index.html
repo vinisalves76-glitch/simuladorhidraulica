@@ -436,7 +436,7 @@ const baseAdd=badd;badd=function(k,x,y){if(!allowed(k))return;let id=baseAdd(k,x
 const modeBar=document.createElement('div');modeBar.className='buttons';modeBar.style.cssText='margin:0 0 14px;gap:8px;flex-wrap:wrap';modeBar.innerHTML='<button class="btn dark" id="modeHyd">Hidráulica · óleo</button><button class="btn" id="modeAir">Pneumática · ar comprimido</button><span class="small muted" style="align-self:center">Montagens independentes — alterne sem perder o circuito.</span>';document.querySelector('.builderShell').before(modeBar);
 const snapshot=()=>({bn,be,bj,bid,defaults:{...defaults}});
 const blank=()=>({bn:[],be:[],bj:[],bid:0,defaults:{...(medium==='pneumatic'?airDefaults:hydDefaults)}});
-function refreshMedium(){let air=medium==='pneumatic';$('modeHyd').classList.toggle('dark',!air);$('modeAir').classList.toggle('dark',air);document.querySelector('.headtitle').innerHTML='Simulador de fluidos<small>Hidráulica e pneumática · montagem livre</small>';document.querySelector('.workspace-help').textContent='V1.3.6-beta · '+(air?'Pneumática':'Hidráulica');document.querySelector('#builder .intro .eyebrow').textContent='Editor de circuitos '+(air?'pneumáticos':'hidráulicos');document.title='HidroLab — Simulador Hidráulico e Pneumático Online Grátis';
+function refreshMedium(){let air=medium==='pneumatic';$('modeHyd').classList.toggle('dark',!air);$('modeAir').classList.toggle('dark',air);document.querySelector('.headtitle').innerHTML='Simulador de fluidos<small>Hidráulica e pneumática · montagem livre</small>';document.querySelector('.workspace-help').textContent='V1.3.7-beta · '+(air?'Pneumática':'Hidráulica');document.querySelector('#builder .intro .eyebrow').textContent='Editor de circuitos '+(air?'pneumáticos':'hidráulicos');document.title='HidroLab — Simulador Hidráulico e Pneumático Online Grátis';
 for(let [k,v] of Object.entries(hydNames))byId[k]=v.slice();if(air){byId.motor=['motor','Motor pneumático','Atuadores'];byId.tandem=['tandem','Direcional 5/2','Direcionais'];byId.closed=['closed','Direcional 5/3 centro fechado','Direcionais'];byId.open=['open','Direcional 5/3 centro aberto','Direcionais'];byId.float=['float','Direcional 5/3 centro em escape','Direcionais'];}
 for(let k of Object.keys(propsFor))delete propsFor[k];Object.assign(propsFor,air?airProps:hydProps);
 actuations.pilot=air?'Piloto pneumático (pressão de ar)':'Piloto hidráulico (óleo sob pressão)';for(let id of ['vedPilot','vedPilotY']){$(id).min=air?.1:1;$(id).max=air?10:250;$(id).step=air?.1:1;}
@@ -594,8 +594,8 @@ function cadSelected(){let ids=[...cadMulti].filter(id=>bnode(id));return ids.le
 function cadClearSelection(){cadMulti.clear();bsel=null;}
 function cadCloseMenus(){for(let d of $('cadMenu').querySelectorAll('details[open]'))d.open=false;$('cadContext').hidden=true;}
 function cadDisable(a){if(['library','guide','closeGuide','fit','in','out','percent','home','hand','full','run','hyd','air'].includes(a))return false;if(a==='simPanel'||a==='power'||a==='edit')return !brun;if(brun)return true;if(a==='copy'||a==='duplicate')return !cadSelected().length;if(a==='paste')return !cadClipboard||cadClipboard.medium!==medium;if(a==='delete')return !bsel&&!cadSelected().length;if(a==='alignX'||a==='alignY')return cadSelected().length<2;if(a==='props'||a==='rotate'||a==='rotateCCW')return !cadSelected().length;if(a==='undo'||a==='redo'||a==='resetRoute'||a==='cancel')return $(cadActionIds[a]).disabled;if(a==='all')return !bn.length;return false;}
-function cadSync(){let layout=document.querySelector('.builderLayout');layout.classList.toggle('cadHideLibrary',cadLibHidden);layout.classList.toggle('cadHideSim',cadSimHidden);document.querySelector('.headtitle').textContent='HidroLab';document.querySelector('.workspace-help').textContent='V1.3.6-beta · Estúdio integrado';$('cadDocument').textContent=cadNames[medium];let ids=cadSelected();$('cadSelection').textContent=ids.length>1?ids.length+' componentes selecionados':ids.length?('Selecionado: '+(buildValve(bnode(ids[0]).k)?tagValue(bnode(ids[0]),'valveTag'):byId[bnode(ids[0]).k][1])):bsel?.edge?'Linha selecionada':bsel?.junction?'Junção selecionada':bn.length+' componentes · '+be.length+' conexões';$('cadState').textContent=brun?'● Simulação':'● Edição';$('cadState').classList.toggle('running',brun);$('cadToolHint').textContent=brun?'Simulação ativa · clique no símbolo da válvula':bpending?'Conecte à porta, junção ou linha de destino':bjmode?'Clique para inserir uma junção':camHand?'Mover área de trabalho':linePilot?'Linha piloto · tracejada':'Duplo clique para propriedades';
- for(let el of document.querySelectorAll('[data-cad]')){let a=el.dataset.cad;el.disabled=cadDisable(a);if(el.classList.contains('cadTool')){el.classList.toggle('active',a==='run'&&brun||a==='hyd'&&medium==='hydraulic'||a==='air'&&medium==='pneumatic'||a==='hand'&&camHand||a==='junction'&&bjmode||a==='line'&&linePilot||a==='library'&&!cadLibHidden&&!brun||a==='select'&&!camHand&&!bjmode&&!bpending);if(a==='run')el.innerHTML=cadIcon(brun?'stop':'run')+'<span>'+(brun?'Parar':'Simular')+'</span>';if(a==='percent')el.textContent=$('camPercent').textContent;if(a==='line'){let e=bsel?.edge&&be.find(e=>e.id===bsel.edge);el.innerHTML=cadIcon('line')+'<span>'+(e?e.pilot?'Piloto':'Linha':linePilot?'Piloto':'Linha')+'</span>';}}}
+function cadSync(){let layout=document.querySelector('.builderLayout');layout.classList.toggle('cadHideLibrary',cadLibHidden);layout.classList.toggle('cadHideSim',cadSimHidden);document.querySelector('.headtitle').textContent='HidroLab';document.querySelector('.workspace-help').textContent='V1.3.7-beta · Estúdio integrado';$('cadDocument').textContent=cadNames[medium];let ids=cadSelected();$('cadSelection').textContent=ids.length>1?ids.length+' componentes selecionados':ids.length?('Selecionado: '+(buildValve(bnode(ids[0]).k)?tagValue(bnode(ids[0]),'valveTag'):byId[bnode(ids[0]).k][1])):bsel?.edge?'Linha selecionada':bsel?.junction?'Junção selecionada':bn.length+' componentes · '+be.length+' conexões';$('cadState').textContent=brun?'● Simulação':'● Edição';$('cadState').classList.toggle('running',brun);$('cadToolHint').textContent=brun?'Simulação ativa · clique no símbolo da válvula':bpending?'Conecte à porta, junção ou linha de destino':bjmode?'Clique para inserir uma junção':camHand?'Mover área de trabalho':linePilot?'Linha piloto · tracejada':'Duplo clique para propriedades';
+ for(let el of document.querySelectorAll('[data-cad]')){let a=el.dataset.cad;el.disabled=cadDisable(a);if(el.classList.contains('cadTool')){el.classList.toggle('active',a==='run'&&brun||a==='hyd'&&medium==='hydraulic'||a==='air'&&medium==='pneumatic'||a==='hand'&&camHand||a==='junction'&&bjmode||a==='line'&&linePilot||a==='library'&&!cadLibHidden&&!brun||a==='select'&&!camHand&&!bjmode&&!bpending);/* Run label is managed only by integratedSync; do not replace its click target during a tick. */if(a==='percent')el.textContent=$('camPercent').textContent;if(a==='line'){let e=bsel?.edge&&be.find(e=>e.id===bsel.edge);el.innerHTML=cadIcon('line')+'<span>'+(e?e.pilot?'Piloto':'Linha':linePilot?'Piloto':'Linha')+'</span>';}}}
  for(let id of cadMulti){let g=bc.querySelector('[data-node="'+id+'"]');if(g)g.classList.add('symbolSelected');}}
 
 function cadCopy(){
@@ -775,8 +775,17 @@ function integratedStart(){
  }catch(e){multiRun=false;runSheets={};runtimeLoad(current,original);$('runFeedback').textContent=e.message;$('runFeedback').hidden=false;bmsg(e.message);drawBuilder();}
 }
 function integratedStop(){
- if(!multiRun)return;let current=medium;if(runSheets[current])runSheets[current]=runtimeCapture();for(let m of fluids){let r=runSheets[m];if(r){for(let n of r.bn)if(buildValve(n.k)){n.coilL=n.coilR=false;n.manualCmd=null;n.cmd=rest(n);}if(m!==current)workspaces[m]={bn:r.bn,be:r.be,bj:r.bj,bid:r.bid,defaults:r.defaults};}}
- multiRun=false;runSheets={};elResult=null;for(let n of elNodes)n.pressed=false;elHeld=null;brun=false;btop=bgroups=bcalc=null;bpending=null;drawBuilder();elDraw();bmsg('Simulação integrada encerrada.');
+ if(!multiRun&&!brun)return;
+ let current=medium,wasIntegrated=multiRun;
+ if(wasIntegrated&&runSheets[current])runSheets[current]=runtimeCapture();
+ // Disable both simulation paths before refreshing the interface.
+ multiRun=false;brun=false;bpwr=false;elPower=false;elResult=null;btop=bgroups=bcalc=null;
+ for(let m of fluids){let r=runSheets[m],nodes=r?.bn||(m===current?bn:[]);for(let n of nodes)if(buildValve(n.k)){n.coilL=n.coilR=n.pilotL=n.pilotR=false;n.manualCmd=null;n.driveConflict=false;n.cmd=rest(n);}if(r&&m!==current)workspaces[m]={bn:r.bn,be:r.be,bj:r.bj,bid:r.bid,defaults:r.defaults};}
+ runSheets={};airP=new Map();airLast=bt=performance.now();bcmd='neutral';
+ for(let n of elNodes)n.pressed=false;elHeld=null;elPending=null;bpending=null;bjmode=false;
+ drawBuilder();elDraw();integratedSync();
+ if($('reconDialog').open){reconRender();reconMsg('Simulação parada.');}
+ bmsg('Simulação encerrada. Modo edição.');
 }
 function integratedTick(dt){
  if(!multiRun)return false;let current=medium;if(runSheets[current])runSheets[current]=runtimeCapture();
@@ -792,7 +801,7 @@ const oldIntegratedDisable=cadDisable;cadDisable=function(a){if(a==='saveSheet')
 function integratedSync(){
  let layout=document.querySelector('.builderLayout');layout.classList.toggle('elSheet',elVisible);$('elWorkspace').hidden=!elVisible;layout.classList.toggle('elPaletteHidden',cadLibHidden);if(elVisible){$('cadDocument').textContent='Projeto integrado · Comando elétrico';$('cadSelection').textContent=elSelected?.node?'Selecionado: '+elTag(elNode(elSelected.node)):elNodes.length+' componentes elétricos · '+elWires.length+' fios';$('cadToolHint').textContent=multiRun?'Comandos elétricos ativos':elPending?'Selecione o terminal de destino':'Comando elétrico 24 Vcc';}
  if(multiRun&&!elVisible&&!brun)$('cadToolHint').textContent='Folha vazia · simulação continua nas outras folhas';$('cadState').textContent=multiRun?'● Simulação integrada':'● Edição';$('cadState').classList.toggle('running',multiRun);
- for(let el of document.querySelectorAll('[data-cad]')){let a=el.dataset.cad;if(a==='electric'||a==='hyd'||a==='air')el.classList.toggle('active',a==='electric'?elVisible:!elVisible&&medium===(a==='hyd'?'hydraulic':'pneumatic'));if(a==='run'&&el.classList.contains('cadTool')){el.classList.toggle('active',multiRun);el.innerHTML=cadIcon(multiRun?'stop':'run')+'<span>'+(multiRun?'Parar':'Simular')+'</span>';}if(a==='percent'&&elVisible&&el.classList.contains('cadTool'))el.textContent=Math.round(elCam.z*100)+'%';el.disabled=cadDisable(a);}
+ for(let el of document.querySelectorAll('[data-cad]')){let a=el.dataset.cad;if(a==='electric'||a==='hyd'||a==='air')el.classList.toggle('active',a==='electric'?elVisible:!elVisible&&medium===(a==='hyd'?'hydraulic':'pneumatic'));if(a==='run'&&el.classList.contains('cadTool')){el.classList.toggle('active',multiRun);let state=multiRun?'stop':'run';if(el.dataset.runState!==state){el.dataset.runState=state;el.innerHTML=cadIcon(state)+'<span>'+(multiRun?'Parar':'Simular')+'</span>';}}if(a==='percent'&&elVisible&&el.classList.contains('cadTool'))el.textContent=Math.round(elCam.z*100)+'%';el.disabled=cadDisable(a);}
 }
 const oldIntegratedSync=cadSync;cadSync=function(){oldIntegratedSync();integratedSync();};
 const oldIntegratedAct=cadAct;cadAct=function(a){if(cadDisable(a))return;cadCloseMenus();if(a==='electric'){integratedView(true);return;}if(a==='hyd'||a==='air'){switchMedium(a==='hyd'?'hydraulic':'pneumatic');return;}if(a==='run'){integratedStart();return;}if(a==='edit'&&multiRun){integratedStop();return;}if(a==='save'){saveIntegrated();return;}if(a==='saveSheet'){if(reconFrames.some(f=>f.m===medium)){bmsg('Use Salvar projeto integrado para preservar os blocos personalizados.');return;}if(bn.some(n=>n.blockId||n.airPilotX||n.airPilotY||n.sourceDraft||reconDefs[n.k])){bmsg('Use Salvar projeto integrado para preservar os novos componentes e vínculos.');return;}if(bn.some(n=>n.k==='tank'&&Object.keys(tankPortMap(n)).length>1)){bmsg('O reservatório multiportas exige o formato integrado. Use Arquivo → Salvar projeto integrado.');return;}saveSingleSheet.call($('saveProject'));return;}if(a==='power'&&multiRun&&elVisible){elPower=!elPower;integratedTick(0);return;}if(!elVisible){oldIntegratedAct(a);return;}
@@ -892,6 +901,21 @@ function installStableProperties(){
  },true);
 }
 installStableProperties();
+
+// Stop on the initial press, without waiting for a click on a moving target.
+// Consume the matching pointer click so that the same gesture cannot start again.
+let stopGestureButton=null;
+function stopControl(e){return e.target?.closest?.('.cadTool[data-cad="run"],#buildRun,#reconRun')||null;}
+window.addEventListener('pointerdown',e=>{
+ stopGestureButton=null;let button=stopControl(e);if(!button||e.button!==0||(!multiRun&&!brun))return;
+ stopGestureButton=button;e.preventDefault();e.stopImmediatePropagation();integratedStop();
+},true);
+window.addEventListener('click',e=>{
+ let button=stopControl(e);if(!stopGestureButton||button!==stopGestureButton)return;
+ stopGestureButton=null;if(e.detail===0)return;e.preventDefault();e.stopImmediatePropagation();
+},true);
+window.addEventListener('pointercancel',()=>{stopGestureButton=null;},true);
+
 
 
 elPalette();drawBuilder();integratedSync();
