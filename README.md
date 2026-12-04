@@ -22,3 +22,6 @@ Interface compacta inspirada no fluxo de trabalho do FluidSIM: menus, barra de �
 
 ## V1.1 — Estúdio integrado (preview)
 Três folhas (hidráulica, pneumática e elétrica) no mesmo projeto, simulação simultânea e associação de bobinas e fins de curso por ID estável. Comando ideal em 24 Vcc: fonte, interruptores/pulsadores NA/NF, relés/contatos NA/NF, bobinas, lâmpadas e fins de curso. Exemplo integrado sequencial. JSON v14 integrado; abre e exporta folhas legadas v13. Conexões com aproximação magnética, dobras manuais e roteamento ortogonal; identificações em camada superior sem rotação. Limites: cargas ideais entre os dois trilhos, sem cálculo elétrico analógico, sem mistura direta ar/óleo, sem dimensionamento de segurança. Preview, não publicada.
+
+## V1.1.4 — Ajuda (preview)
+Central em `dist/help.js`, `dist/help.css`, `dist/help-knowledge.js`; funciona sem backend por consulta ao guia. IA local opcional via APIs do navegador; adaptador `api/help.js` privado e desativado por padrão, somente preview. Consulte HANDOFF para condições antes de ativar IA em nuvem. Não há dependências novas.
