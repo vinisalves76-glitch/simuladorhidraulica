@@ -43,7 +43,7 @@ O script [rebuild-sy750h.py](../tools/rebuild-sy750h.py) recorta diretamente os 
 
 ## Folha hidráulica inteira na bancada
 
-A URL com `?projeto=sy750h-pro` abre a folha inteira. O [JSON v14](../dist/projects/sy750h-pro.json) contém 218 símbolos, 1.334 ligações, 1.295 pontos de junção e 26 grupos. As 44 referências de continuidade ligam as terminações homônimas da folha: alimentações, piloto, cilindros, giro, translação e drenos. A prévia anterior de 32 símbolos permanece no seu próprio JSON.
+A URL com `?projeto=sy750h-pro` abre a folha inteira. O [JSON v14](../dist/projects/sy750h-pro.json) contém 218 símbolos, 1.334 ligações, 1.295 pontos de junção e 26 grupos. As 44 referências de continuidade ligam as terminações homônimas da folha. Seus terminais estão disponíveis no painel de portas dos grupos de alimentação, piloto, trabalho, giro, translação e dreno. A prévia anterior de 32 símbolos permanece no seu próprio JSON.
 
 A montagem inclui GP e GP0 com os reguladores, o tanque CM, os filtros, a união giratória, joysticks, pedais, coletores, V1 e acumulador PPC, V0, AL2/AL3, AL4/AL5 e os cilindros C1–C4. A geometria é traçada dos vetores do PDF. As ligações e os símbolos podem ser selecionados e editados. As legendas, contornos de referência e textos da folha permanecem na posição impressa para comparação.
 

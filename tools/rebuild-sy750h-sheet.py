@@ -583,6 +583,39 @@ def frame_data():
     return frames
 
 
+def block_reference_ports(references):
+    """Give the two ends of named continuities their original block owners."""
+    pairs = {}
+    for names, group in [
+        ("P1 P2", "GP"), ("Bc Ac Bb Ab Ba1 Aa", "C"),
+        ("Atr Btr AtL BtL", "QN"), ("XBs XAs XAa1 XAa2 XBa1 XBa2 PaL Pna1", "K3"),
+        ("XAc XBc XBb1 XAb1 XBb2 PbL Pna2 XBp2", "K4"),
+        ("XAtR XAtL", "PED"), ("XBtR XBtL", "K6"), ("Md2 Md5", "CM"),
+        ("RS1", "AL2"), ("RS2", "AL3")
+    ]:
+        pairs.update({name: ("V0", group) for name in names.split()})
+    pairs.update(As=("V0", None), Bs=("V0", None), Pv1=("V1", "K4"), Pv2=("V1", "K4"),
+                 Md3=("V1", "CM"), Sd1=("AL3", "F2"), Sd2=("AL2", "F2"), Sd3=("QN", "F2"))
+
+    ports = {}
+    for name, anchor_pair in references.items():
+        role = "custom"
+        if name in {"P1", "P2"}:
+            role = "P"
+        elif name.startswith("RS"):
+            role = "T"
+        elif name.startswith(("Md", "Sd")):
+            role = "D"
+        elif name.startswith(("X", "Pv", "Pna")) or name in {"PaL", "PbL"}:
+            role = "X"
+        elif name.startswith(("A", "B")):
+            role = name[0]
+        for v, group in zip(anchor_pair, pairs[name]):
+            if group is not None:
+                ports.setdefault(v, dict(id="SY750-" + group, name=name, role=role))
+    return ports
+
+
 def graph_project(net, layout, references, terminals):
     catalog = {}
     nodes, edges, joints = [], [], []
@@ -645,6 +678,8 @@ def graph_project(net, layout, references, terminals):
         for v in vertices:
             named[v].append(name)
 
+    block_ports = block_reference_ports(references)
+
     def key_for(v):
         if v not in bindings:
             x, y = canvas(net.vertices[v][0])
@@ -654,6 +689,8 @@ def graph_project(net, layout, references, terminals):
                 j["sourceEnd"] = True
             if v in named:
                 j["sourceLabel"] = " / ".join(named[v])
+            if v in block_ports:
+                j["blockPort"] = block_ports[v]
             joints.append(j)
             bindings[v] = key
         return bindings[v]
