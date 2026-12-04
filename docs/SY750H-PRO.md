@@ -1,0 +1,36 @@
+# SANY SY750H PRO | Reconstrução hidráulica
+
+A bancada abre **SANY SY750H PRO — Reconstrução parcial** pela biblioteca hidráulica. O arquivo [sy750h-pro-parcial.json](../dist/projects/sy750h-pro-parcial.json) também abre pelo menu Arquivo. Os carretéis, componentes de proteção, cilindros, rotas e portas são objetos da bancada integrados ao formato v14.
+
+## Grupos montados
+
+| Grupo | Conteúdo conferido |
+| --- | --- |
+| Comando V0 | TRAVEL STRAIGHT QN15, TRAVEL RIGHT QN16, TRAVEL LEFT QN21, SWING QN23, BOOM 1 QN28, BOOM 2 QN29, BUCKET QN34, OPTION QN35, ARM 2 QN43 e ARM 1 QN44. Foram incluídos os vetores do símbolo original, as posições gráficas das portas, as linhas externas selecionadas e as seções auxiliares QN31 e QN47. |
+| Proteção | QN30, QN36, QN37, QN45 e QN46 com o ajuste anotado de 39 MPa, equivalente a 390 bar. Ligações selecionadas aos pares de retenção RM18, RM23, RM25, RM29 e RM30. As galerias de retorno que passam dos trechos montados terminam em pontos de continuidade. |
+| Atuadores | C1 com Bc na câmara plena e Ac na câmara de haste. C2/C3 em paralelo, com Ab na câmara plena e Bb na câmara de haste. C4 com Ba1 na câmara plena e Aa na câmara de haste. O detalhe adicional do pistão está desenhado. |
+| Continuidade | Os seis pares de referências entre V0 e os atuadores têm arestas próprias no grafo, marcadas com anéis vermelhos nas duas extremidades. Os cruzamentos entre linhas com redes distintas não criam junção. |
+
+Os códigos U, L e G seguidos de número identificam pontos geométricos sem código legível junto ao símbolo no PDF. X e Y identificam os acionamentos no editor. Os circuitos de referência preservam os nomes dos terminais confirmados na folha. A biblioteca permite buscar códigos como QN34 e RM23 e inserir os componentes individualmente.
+
+O script [rebuild-sy750h.py](../tools/rebuild-sy750h.py) recorta diretamente os vetores pretos da folha, sem rasterizar os símbolos, e gera o catálogo e o projeto. Execute a partir da raiz do repositório com PyMuPDF. A moldura usa o formato retangular editável padrão do HidroLab. Os pontos de cruzamento ficam separados topologicamente, com a marca de junção apenas onde há conexão.
+
+## Fontes e conferências
+
+- [Diagrama SY750H PRO, folha 1](../dist/sy750h.pdf), idêntico byte a byte ao PDF fornecido. SHA-256 `e15b70ed419c389e44adcf88745f63c6e4e5161ce5cb2ae01ef3371e1d8856ea`.
+- **SY750H Service Manual**, edição 03-2017, documento de oficina em inglês. Consultei as páginas 4-23 a 4-24 sobre o conjunto das bombas, 4-58 a 4-59 sobre a circulação em neutro e 4-75 sobre translação reta.
+- **SY750H Manual de Serviço — Teste e Ajuste**, edição 03-2017, em português. Consultei as seções de pressão de trabalho/giro/translação e da pilotagem das solenoides. As referências de 2017 auxiliam a interpretação. Os valores e códigos de um equipamento dessa edição dependem de confirmação no conjunto PRO representado no PDF.
+
+## Testes executados
+
+- Geração dos vetores e do projeto a partir da mesma fonte e verificação de sintaxe JavaScript.
+- Carregamento e serialização do JSON em JavaScript com DOM simulado. Conferência de 26 componentes, 87 ligações e 63 junções nas duas molduras.
+- Verificação de continuidade de C1 para QN34, de C2/C3 para QN28 pelo terminal Bb, e de C4 para QN43/QN44 pelo terminal Ba1. As duas câmaras da lança permaneceram em redes distintas.
+- Bloqueio de simulação para o circuito parcial. Em ensaio isolado do solver com a QN36 ajustada a 390 bar, o modelo retornou 390,76 bar e 30,24 L/min no alívio com a fonte de teste nominal de 30 L/min. As flags de simulação foram desativadas no comando de parada. O ensaio é numérico e didático.
+
+## Pendências
+
+- Traçar as galerias restantes do V0, os módulos auxiliares e os pontos de cruzamento ainda ausentes. Há conexões confirmadas no trecho do braço e da lança que terminam em símbolos auxiliares com lógica pendente.
+- Transcrever a rede de bombas e seus reguladores, os joysticks e pedais, o PPC e demais elementos piloto, e os conjuntos de giro e translação. Conferir revisões e códigos com o esquema PRO.
+- Implementar o deslocamento dos carretéis com os caminhos por posição, incluindo retenção, estrangulamento, pilotagem diferencial e compensação quando presentes. A geometria extraída não é usada como regra de escoamento. O modelo atual das válvulas de alívio e retenção usa o solver didático já existente com pressão diferencial e condutância aproximada.
+- Confirmar a função do detalhe acima do pistão de C4 e as dimensões e cargas dos atuadores. As funções da máquina, os movimentos combinados, os controles de prioridade e a confluência aguardam validação das redes completas.
