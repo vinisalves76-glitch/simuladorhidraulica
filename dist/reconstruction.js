@@ -146,6 +146,45 @@ function studioFrameTarget(e){let t=e.target;if(!t?.closest)return null;let canv
 
 function studioPoint(m,e){return m==='electrical'?elPoint(e):bpoint(e);}
 function studioFrameDragData(f,e){let s=reconSheet(f.m),ns=s.nodes.filter(n=>n.blockId===f.id),inside=k=>{let p=reconCoord(f.m,k);return p&&studioContains(f,p[0],p[1]);},js=s.junctions.filter(j=>j.blockPort?.id===f.id||(!j.blockPort&&studioContains(f,j.x,j.y)&&s.edges.some(x=>(x.a===j.key||x.b===j.key)&&inside(x.a===j.key?x.b:x.a)))),keys=new Set(js.map(j=>j.key)),ids=new Set(ns.map(n=>n.id)),owned=k=>keys.has(k)||(!k.startsWith('j:')&&ids.has(+k.split(':')[0])),p=studioPoint(f.m,e);return {m:f.m,id:f.id,pointer:e.pointerId,x:e.clientX,y:e.clientY,fx:f.x,fy:f.y,p,original:[...ns,...js].map(n=>({n,x:n.x,y:n.y})),edges:s.edges.filter(x=>owned(x.a)||owned(x.b)),before:f.m==='electrical'?elSnapshot():historyBegin(),moved:false};}
+
+/* Direct resize handles on the selected Studio block. */
+const studioResizeMarkupBase=studioFrameMarkup;
+studioFrameMarkup=function(m){
+ let markup=studioResizeMarkupBase(m),f=studioFrameSelected();
+ if(!f||f.m!==m||multiRun||brun)return markup;
+ let handles=[['nw',0,0],['n',.5,0],['ne',1,0],['e',1,.5],['se',1,1],['s',.5,1],['sw',0,1],['w',0,.5]];
+ return markup+handles.map(([dir,x,y])=>'<circle data-studio-resize="'+dir+'" cx="'+(f.x+f.w*x)+'" cy="'+(f.y+f.h*y)+'" r="7" fill="white" stroke="#2874c9" stroke-width="2.5" pointer-events="all" style="cursor:'+dir+'-resize;touch-action:none"><title>Arraste para redimensionar o bloco</title></circle>').join('');
+};
+let studioResizeDrag=null;
+function studioResizeStart(e){
+ let hit=e.target.closest?.('[data-studio-resize]'),f=studioFrameSelected();
+ if(!hit||!f||multiRun||brun||e.button!==0)return;
+ e.preventDefault();e.stopImmediatePropagation();
+ let s=reconSheet(f.m),p=studioPoint(f.m,e);
+ let ports=studioPortRows(f).map(j=>{let side=studioPortSide(f,j);return {j,side,pct:100*(['top','bottom'].includes(side)?(j.x-f.x)/f.w:(j.y-f.y)/f.h)};});
+ studioResizeDrag={f,dir:hit.dataset.studioResize,p,pointer:e.pointerId,x:f.x,y:f.y,w:f.w,h:f.h,ports,bounds:reconBounds(f.m,s.nodes.filter(n=>n.blockId===f.id)),before:f.m==='electrical'?elSnapshot():historyBegin(),moved:false};
+ studioFrameDown=studioFrameLast=null;
+ try{(f.m==='electrical'?elSvg:bc).setPointerCapture(e.pointerId);}catch{}
+}
+window.addEventListener('pointerdown',studioResizeStart,true);
+window.addEventListener('pointermove',e=>{
+ let d=studioResizeDrag;if(!d||d.pointer!==e.pointerId||multiRun||brun)return;
+ e.preventDefault();e.stopImmediatePropagation();
+ let f=d.f,p=studioPoint(f.m,e),dx=Math.round((p.x-d.p.x)/5)*5,dy=Math.round((p.y-d.p.y)/5)*5;
+ let l=d.x,r=d.x+d.w,t=d.y,b=d.y+d.h,q=d.bounds;
+ if(d.dir.includes('w'))l=clamp(d.x+dx,r-5000,Math.min(r-160,q? q.l:d.x+d.w));
+ if(d.dir.includes('e'))r=clamp(d.x+d.w+dx,Math.max(l+160,q?q.r:l),l+5000);
+ if(d.dir.includes('n'))t=clamp(d.y+dy,b-5000,Math.min(b-120,q?q.t:d.y+d.h));
+ if(d.dir.includes('s'))b=clamp(d.y+d.h+dy,Math.max(t+120,q?q.b:t),t+5000);
+ if(l===f.x&&t===f.y&&r-l===f.w&&b-t===f.h)return;
+ d.moved=true;Object.assign(f,{x:l,y:t,w:r-l,h:b-t});
+ let s=reconSheet(f.m);
+ for(let {j,side,pct} of d.ports){[j.x,j.y]=studioPortPos(f,side,pct);for(let edge of s.edges)if(edge.a===j.key||edge.b===j.key)delete edge.route;}
+ $('sbWidth').value=f.w;$('sbHeight').value=f.h;studioRefresh();
+},true);
+function studioResizeEnd(e){let d=studioResizeDrag;if(!d||(e.pointerId!=null&&e.pointerId!==d.pointer))return;studioResizeDrag=null;if(d.moved){if(d.f.m==='electrical')elRecord(d.before);else historyCommit(d.before);studioRefresh();studioMsg('Bloco redimensionado. Conexões preservadas.');}}
+for(let type of ['pointerup','pointercancel','blur'])window.addEventListener(type,studioResizeEnd,true);
+
 window.addEventListener('pointerdown',e=>{let t=studioFrameTarget(e);if(!t||multiRun||brun||e.button!==0||reconDialog.open)return;studioFrameDown=null;studioNodeDrag=null;if(camHand||camSpace||(t.m==='electrical'?elPending:bpending||bjmode)){studioFrameLast=null;return;}let port=e.target.closest(t.m==='electrical'?'[data-el-junction]':'[data-junction]'),key=port?.dataset[t.m==='electrical'?'elJunction':'junction'];if(key&&reconSheet(t.m).junctions.some(j=>j.key===key&&j.blockPort)){studioFrameLast=null;e.preventDefault();e.stopImmediatePropagation();studioSelectedFrame=null;if(t.m==='electrical')elPick(key);else{let before=historyBegin();bpick(key);historyCommit(before);}studioPanelSync();return;}if(!t.id){let node=e.target.closest(t.m==='electrical'?'[data-el-node]':'[data-node]');if(node)studioNodeDrag={m:t.m,id:+node.dataset[t.m==='electrical'?'elNode':'node'],x:e.clientX,y:e.clientY,pointer:e.pointerId};else if(!port&&!e.target.closest('[data-port],[data-el-port],[data-edge],[data-el-wire]')){studioInsertionFrame=null;}studioSelectedFrame=null;studioFrameLast=null;studioPanelSync();return;}e.preventDefault();e.stopImmediatePropagation();if(!studioSelectFrame(t.m,t.id))return;studioFrameDown=studioFrameDragData(studioFrameSelected(),e);try{t.canvas.setPointerCapture(e.pointerId);}catch{}},true);
 window.addEventListener('pointermove',e=>{let d=studioFrameDown;if(!d||d.pointer!==e.pointerId||multiRun||brun)return;let f=studioFrameSelected();if(!f||f.id!==d.id)return;if(!d.moved&&Math.hypot(e.clientX-d.x,e.clientY-d.y)<=5)return;let p=studioPoint(d.m,e),dx=Math.round((p.x-d.p.x)/5)*5,dy=Math.round((p.y-d.p.y)/5)*5;d.moved=true;f.x=d.fx+dx;f.y=d.fy+dy;for(let a of d.original){a.n.x=a.x+dx;a.n.y=a.y+dy;}for(let edge of d.edges)delete edge.route;drawBuilder();elDraw();},true);
 window.addEventListener('pointerup',e=>{let nd=studioNodeDrag;studioNodeDrag=null;if(nd&&nd.pointer===e.pointerId&&Math.hypot(e.clientX-nd.x,e.clientY-nd.y)>5&&!multiRun&&!brun&&studioCurrentMedium()===nd.m){let s=reconSheet(nd.m),ids=nd.m==='electrical'?[nd.id]:[...new Set([nd.id,...cadMulti])];for(let n of s.nodes.filter(n=>ids.includes(n.id)))studioAssign(n,nd.m);}
