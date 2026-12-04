@@ -33,6 +33,8 @@ SPOOLS = {
              {"U1": (531, 1357), "U2": (544, 1357), "U3": (557, 1357), "Ba": (531, 1400), "L2": (544, 1400), "L3": (557, 1400), "X": (443, 1379), "Y": (652, 1379), "R1": (472, 1391), "R2": (624, 1391)}),
     "QN44": ("ARM 1", (1058, 1355, 1299, 1402),
              {"U1": (1158, 1357), "U2": (1172, 1357), "U3": (1185, 1357), "U4": (1192, 1357), "U5": (1198, 1357), "L1": (1158, 1400), "L2": (1172, 1400), "L3": (1185, 1400), "Ba1": (1198, 1400), "X": (1059, 1378), "Y": (1297, 1378), "R1": (1088, 1391), "R2": (1269, 1391)}),
+    "QN14": ("Alívio principal com pilotagem", (396, 147, 435, 232),
+             {"G1": (433, 167), "R": (398, 167), "X": (410, 230)}),
     "QN31": ("Seção da lança", (440, 846, 505, 884),
              {"G1": (475, 846), "G2": (503, 865), "G3": (475, 882), "X": (440, 865)}),
     "QN47": ("Seção do braço", (1213, 1567, 1278, 1605),
@@ -47,7 +49,14 @@ RELIEFS = {
     "QN45": ((685, 1458, 723, 1509), (686, 1480), (722, 1480), 390),
     "QN46": ((1274, 1459, 1313, 1509), (1275, 1480), (1311, 1480), 390),
 }
+ORIFICES = {
+    "RN3": ((1328, 100, 1346, 129), (1336, 100), (1336, 128)),
+    "RN4": ((948, 121, 964, 151), (955, 121), (955, 150)),
+    "RN5": ((887, 121, 906, 151), (897, 121), (897, 150)),
+}
 CHECKS = {
+    "RM10": ((502, 158, 523, 178), (521, 167), (506, 167)),
+    "RM11": ((502, 188, 524, 207), (521, 197), (506, 197)),
     "RM18": ((697, 792, 718, 807), (717, 800), (698, 800)),
     "RM23": ((399, 1102, 420, 1119), (400, 1111), (420, 1111)),
     "RM25": ((649, 1172, 671, 1190), (670, 1181), (650, 1181)),
@@ -165,15 +174,15 @@ def build():
         origin = (round((l + r) / 2), round((t + b) / 2))
         crop = fitz.Rect(l - 0.65, t - 0.65, r + 0.65, b + 0.65)
         page_crop = fitz.Rect(289 + crop.x0 / 7, 60 + crop.y0 / 7, 289 + crop.x1 / 7, 60 + crop.y1 / 7)
-        catalog[code] = dict(name=name, kind=kind,
-                             **({"setting": properties["props"]["set"]} if kind == "relief" else {}),
+        catalog[code] = dict(name=name, kind=kind, props=properties.get("props", {}),
                              ports={key: [point[0] - origin[0], point[1] - origin[1]]
                                     for key, point in ports.items()},
                              paths=[path for drawing, area in black if area.intersects(page_crop) or page_crop.contains(area)
                                     for path in contour(drawing, matrix, crop, origin)])
         if not catalog[code]["paths"]:
             raise ValueError(f"Símbolo vazio no PDF: {code}")
-        project.node(kind, code, origin, ports, v0, sy750Symbol=code, **properties)
+        project.node(kind, code, origin, ports, v0, sy750Symbol=code,
+                     partCaption=name if code in SPOOLS else "", **properties)
 
     for code, (name, bounds, ports) in SPOOLS.items():
         add_symbol(code, name, "sy750Spool", bounds, ports, sourceDraft=True)
@@ -184,7 +193,12 @@ def build():
     for code, (bounds, inlet, outlet) in CHECKS.items():
         add_symbol(code, "Retenção", "check", bounds, {"P": inlet, "A": outlet})
 
+    for code, (bounds, end_a, end_b) in ORIFICES.items():
+        add_symbol(code, "Orifício fixo Ø 0,7 mm", "fixedOrifice", bounds, {"P": end_a, "A": end_b},
+                   props={"diameter": .7}, sourceDraft=True)
+
     add_v0_routes(project, v0)
+    add_v0_inlets(project, v0)
     add_cylinders(project)
     for terminal in ("Bc", "Ac", "Bb", "Ab", "Ba1", "Aa"):
         a, _ = project.points[terminal]
@@ -307,6 +321,69 @@ def add_v0_routes(p, f):
         else:
             port(name, x, y)
         line(code + ":" + side, name, *bends, color="pilot")
+
+
+def add_v0_inlets(p, frame):
+    def border(key, x, y):
+        p.junction(key, (x, y), frame)
+
+    def junction(key, x, y):
+        p.junction(key, (x, y))
+
+    line = p.edge
+    for key, x, y in [
+        ("P1", 557, 91), ("P2", 1172, 91), ("PG", 897, 91), ("PH", 1336, 91),
+        ("Pz", 303, 250), ("PTa", 303, 273), ("Py", 1403, 144),
+        ("Atr", 1403, 314), ("Btr", 1403, 344), ("BtL", 303, 508), ("AtL", 303, 543)
+    ]:
+        border(key, x, y)
+
+    for key, x, y in [
+        ("P1-QN14", 557, 197), ("P1-RM12", 557, 221), ("P1-feed-extension", 610, 221),
+        ("QN14-selector", 481, 167), ("QN14-return-extension", 372, 215),
+        ("QN15-G1-QN16", 570, 197), ("QN15-G2-QN21", 557, 414),
+        ("QN15-G3-extension", 964, 338), ("QN16-L2-extension", 1076, 338),
+        ("PG-fork", 897, 114), ("RN5-extension", 897, 167),
+        ("RN4-extension", 955, 157), ("RN3-Py", 1336, 144), ("Py-extension", 1057, 242)
+    ]:
+        junction(key, x, y)
+
+    # Red working feeds and the two checks feeding QN14's inlet.
+    line("P1", "P1-QN14")
+    line("P1-QN14", "P1-RM12")
+    line("P1-RM12", "QN15:P1")
+    line("P1-RM12", "P1-feed-extension")
+    line("P1-QN14", "RM11:P")
+    line("P2", "QN16:U2")
+    line("QN14:G1", "QN14-selector")
+    line("QN14-selector", "RM10:A")
+    line("QN14-selector", "RM11:A", (481, 197))
+    line("RM10:P", "QN15-G1-QN16", (570, 167))
+    line("QN15-G1-QN16", "QN15:G1")
+    line("QN15-G1-QN16", "QN16:U3", (1184, 197))
+    line("QN15:G2", "QN15-G2-QN21")
+    line("QN15-G2-QN21", "QN21:U3")
+    line("QN15-G2-QN21", "QN21:U2", (544, 414))
+    line("QN15:G3", "QN15-G3-extension", (570, 338))
+    line("QN16:L2", "QN16-L2-extension", (1172, 338))
+
+    line("QN14:R", "QN14-return-extension", (372, 167), color="return")
+    line("QN14:X", "Pz", (410, 250), color="return")
+    line("QN15:R", "PTa", color="return")
+    line("QN16:L4", "Atr", (1197, 314), color="return")
+    line("QN16:L3", "Btr", (1184, 344), color="return")
+    line("QN21:L1", "BtL", (532, 508), color="return")
+    line("QN21:L2", "AtL", (544, 543), color="return")
+
+    line("PG", "PG-fork", color="pilot")
+    line("PG-fork", "RN5:P", color="pilot")
+    line("PG-fork", "RN4:P", (955, 114), color="pilot")
+    line("RN5:A", "RN5-extension", color="pilot")
+    line("RN4:A", "RN4-extension", color="pilot")
+    line("PH", "RN3:P", color="pilot")
+    line("RN3:A", "RN3-Py", color="pilot")
+    line("RN3-Py", "Py", color="pilot")
+    line("RN3-Py", "Py-extension", (1057, 144), color="pilot")
 
 
 def add_cylinders(p):

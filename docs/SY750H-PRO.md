@@ -6,8 +6,9 @@ A bancada abre **SANY SY750H PRO — Reconstrução parcial** pela biblioteca hi
 
 | Grupo | Conteúdo conferido |
 | --- | --- |
-| Comando V0 | TRAVEL STRAIGHT QN15, TRAVEL RIGHT QN16, TRAVEL LEFT QN21, SWING QN23, BOOM 1 QN28, BOOM 2 QN29, BUCKET QN34, OPTION QN35, ARM 2 QN43 e ARM 1 QN44. Foram incluídos os vetores do símbolo original, as posições gráficas das portas, as linhas externas selecionadas e as seções auxiliares QN31 e QN47. |
+| Comando V0 | TRAVEL STRAIGHT QN15, TRAVEL RIGHT QN16, TRAVEL LEFT QN21, SWING QN23, BOOM 1 QN28, BOOM 2 QN29, BUCKET QN34, OPTION QN35, ARM 2 QN43 e ARM 1 QN44. Foram incluídos os vetores do símbolo original, as posições gráficas das portas, as linhas externas selecionadas e as seções auxiliares QN31 e QN47. Entradas P1/P2, trecho de alimentação de translação e saídas Atr, Btr, AtL e BtL. |
 | Proteção | QN30, QN36, QN37, QN45 e QN46 com o ajuste anotado de 39 MPa, equivalente a 390 bar. Ligações selecionadas aos pares de retenção RM18, RM23, RM25, RM29 e RM30. As galerias de retorno que passam dos trechos montados terminam em pontos de continuidade. |
+| Alimentação e piloto do V0 | QN14, incluindo as portas de pilotagem e as retenções RM10 e RM11 da galeria de alimentação. RN3, RN4 e RN5 com o diâmetro de 0,7 mm transcrito do PDF. Os coeficientes e a densidade de trabalho do equipamento ficam pendentes. |
 | Atuadores | C1 com Bc na câmara plena e Ac na câmara de haste. C2/C3 em paralelo, com Ab na câmara plena e Bb na câmara de haste. C4 com Ba1 na câmara plena e Aa na câmara de haste. O detalhe adicional do pistão está desenhado. |
 | Continuidade | Os seis pares de referências entre V0 e os atuadores têm arestas próprias no grafo, marcadas com anéis vermelhos nas duas extremidades. Os cruzamentos entre linhas com redes distintas não criam junção. |
 
@@ -24,8 +25,10 @@ O script [rebuild-sy750h.py](../tools/rebuild-sy750h.py) recorta diretamente os 
 ## Testes executados
 
 - Geração dos vetores e do projeto a partir da mesma fonte e verificação de sintaxe JavaScript.
-- Carregamento e serialização do JSON em JavaScript com DOM simulado. Conferência de 26 componentes, 87 ligações e 63 junções nas duas molduras.
+- Carregamento e serialização do JSON em JavaScript com DOM simulado. Conferência de 32 componentes, 120 ligações e 88 junções nas duas molduras.
 - Verificação de continuidade de C1 para QN34, de C2/C3 para QN28 pelo terminal Bb, e de C4 para QN43/QN44 pelo terminal Ba1. As duas câmaras da lança permaneceram em redes distintas.
+- Na primeira prévia da branch, exportei e reabri o arquivo pelo navegador em nuvem. O editor manteve 26 componentes e 87 ligações e exibiu o bloqueio de simulação no comando QN15.
+- No ensaio isolado de orifício fixo com Ø 0,7 mm, densidade de 850 kg/m³ e coeficiente de descarga de 0,65 usados apenas no ensaio, 1 L/min resultou em 18,82 bar de pressão diferencial em ambos os sentidos. A vazão na linha de retorno foi cerca de 0,9998 L/min. O modelo usa a [equação de descarga de um orifício fixo](https://it.mathworks.com/help/pdf_doc/hydro/hydro_ref.pdf#page=1468), com regularização numérica próxima de zero.
 - Bloqueio de simulação para o circuito parcial. Em ensaio isolado do solver com a QN36 ajustada a 390 bar, o modelo retornou 390,76 bar e 30,24 L/min no alívio com a fonte de teste nominal de 30 L/min. As flags de simulação foram desativadas no comando de parada. O ensaio é numérico e didático.
 
 ## Pendências

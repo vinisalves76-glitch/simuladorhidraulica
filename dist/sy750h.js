@@ -52,6 +52,14 @@ openPart = function(n) {
  const def = sy750Definition(n);
  if (!def) return;
  $('partTitle').textContent = n.sy750Symbol + ' · ' + def.name;
+ if (n.k === 'fixedOrifice' && n.sourceDraft) {
+  for (const field of $('partFields').querySelectorAll('[data-property="discharge"],[data-property="density"]')) {
+   field.value = '';
+   field.placeholder = 'A confirmar no equipamento';
+   field.disabled = true;
+   field.removeAttribute('data-property');
+  }
+ }
  if (n.k === sy750V0Type) {
   $('partFields').insertAdjacentHTML('beforeend',
    '<p class="small muted">Folha 1 do esquema SY750H PRO. Portas U/L e G identificam posições de edição. ' +
@@ -85,8 +93,9 @@ function sy750InsertSymbol(code) {
  const node = bnode(id);
  if (!node) return;
  Object.assign(node, {partName: code, sy750Symbol: code});
- if (def.kind === sy750V0Type) node.sourceDraft = true;
- if (def.kind === 'relief') node.props = {set: def.setting};
+ if (def.kind === sy750V0Type) node.partCaption = def.name;
+ if (def.kind !== 'relief' && def.kind !== 'check') node.sourceDraft = true;
+ if (Object.keys(def.props).length) node.props = {...def.props};
  historyCommit(before);
  drawBuilder();
  bmsg(code + ' · ' + def.name + (node.sourceDraft ? ' · simulação em validação' : ''));
@@ -101,6 +110,8 @@ async function sy750OpenProject() {
   if (!response.ok) throw Error('arquivo indisponível');
   const project = await response.json();
   if (!reconLoad(project)) return;
+  studioSelectedFrame = studioInsertionFrame = null;
+  studioRefresh();
   bmsg('SY750H PRO aberto · V0 parcial e C1–C4 · simulação da máquina em validação.');
  } catch (error) {
   bmsg('Não foi possível abrir a reconstrução da SY750H PRO: ' + error.message);
@@ -141,3 +152,4 @@ $('buildPalette').addEventListener('click', event => {
  else sy750InsertSymbol(button.dataset.sy750Symbol);
 }, true);
 palette();
+if (new URLSearchParams(location.search).get('projeto') === 'sy750h-pro') sy750OpenProject();

@@ -71,3 +71,5 @@ Botão da toolbar mantinha o conteúdo sendo recriado a cada tick por cadSync e 
 ## 04/12/2026 — SY750H PRO, comando V0 e atuadores
 
 Base `fcad2b3` da `feature/resize-custom-block`. A biblioteca hidráulica abre um projeto parcial v14 com o V0 e os quatro atuadores. Símbolos vetoriais extraídos do PDF, terminais editáveis, ligações e referências como arestas do grafo. As válvulas de alívio retratadas reutilizam o solver hidráulico com a pressão de abertura de 390 bar. Os carretéis e atuadores sem parâmetros OEM confirmados mantêm a simulação integral bloqueada. Consulte [SY750H-PRO.md](SY750H-PRO.md) para arquivos, topologia coberta, ensaios e pendências. Produção preservada.
+
+A prévia inclui os terminais P1/P2 e de translação do V0, o conjunto QN14/RM10/RM11 e RN3–RN5. A biblioteca Vazão acrescenta o orifício fixo hidráulico bidirecional com diâmetro, coeficiente de descarga e densidade editáveis. No projeto SY750H PRO, mantém-se apenas o diâmetro OEM confirmado e a restrição de simulação. O endereço com `?projeto=sy750h-pro` carrega o JSON na bancada.
