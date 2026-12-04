@@ -188,8 +188,15 @@ def read_layout():
     for code, (raw, _, _) in LEGACY["ORIFICES"].items():
         out[f"V0-{code}"] = dict(group="V0", code=code, name="Orifício fixo Ø 0,7 mm", box=legacy_bounds(raw),
                                  kind="fixedOrifice", props={"diameter": .7})
-    for i in range(1, 5):
-        out[f"C-C{i}"]["kind"] = "cylinder"
+    kind_by_symbol = {
+        "GP-GP1": "variable", "GP-GP2": "variable", "GP-GP3": "pump",
+        "GP0-GP4": "variable", "PPC-PPC": "accumulator",
+        "AL2-MM2": "motor", "AL3-MM3": "motor",
+        "AL4-MM5": "motor", "AL5-MM4": "motor", "EP-MM1": "motor"
+    }
+    kind_by_symbol.update({f"C-C{i}": "cylinder" for i in range(1, 5)})
+    for key, kind in kind_by_symbol.items():
+        out[key]["kind"] = kind
     return out
 
 
@@ -523,6 +530,17 @@ def contour_segments(commands):
             previous = p
 
 
+# The K3V circles have two tangential contacts on the lower half. A colored
+# suction or drain run can approach at a position missed by a contour test.
+PUMP_TERMINALS = {
+    "GP-GP1": {"P": ((143.7, 456.0), "work"), "S": ((143.7, 463.9), "suction"),
+               "D": ((141.4, 463.2), "drain")},
+    "GP-GP2": {"P": ((172.6, 456.0), "work"), "S": ((172.6, 463.9), "suction"),
+               "D": ((174.8, 463.2), "drain")},
+    "GP-GP3": {"P": ((184.8, 457.3), "pilot"), "S": ((184.8, 462.5), "suction")},
+}
+
+
 def terminal_points(net, layout, references):
     outlines = {key: list(contour_segments(item.get("parts", []))) for key, item in layout.items()}
     blocked = {v for pair in references.values() for v in pair}
@@ -539,6 +557,19 @@ def terminal_points(net, layout, references):
                 options.append((gap, key))
         if options:
             by_symbol[min(options)[1]].append(v)
+    for key, nameds in PUMP_TERMINALS.items():
+        for point_name, (point_xy, medium) in nameds.items():
+            candidates = [(distance(p, point_xy), v) for v, (p, tone) in enumerate(net.vertices)
+                          if (tone == medium or tone == "signal" and medium == "work")
+                          and len(net.adjacent[v]) == 1 and v not in blocked]
+            gap, v = min(candidates)
+            if gap > .82:
+                raise ValueError(f"Contato {key}:{point_name} não localizado a {gap:.2f} pt")
+            if v not in by_symbol[key]:
+                for previous in by_symbol.values():
+                    if v in previous:
+                        previous.remove(v)
+                by_symbol[key].append(v)
     return by_symbol
 
 
@@ -576,6 +607,8 @@ def graph_project(net, layout, references, terminals):
             if group == "V0" and code in LEGACY[group_spec]:
                 spec = LEGACY[group_spec][code]
                 known = {n: legacy_bounds((*p, *p))[:2] for n, p in zip(names, spec[1:3])}
+        if key in PUMP_TERMINALS:
+            known = {name: p for name, (p, _) in PUMP_TERMINALS[key].items()}
         if group == "C":
             ordered = sorted(contact_points, key=lambda v: net.vertices[v][0][1])
             for name, v in zip(("A", "B"), ordered):
