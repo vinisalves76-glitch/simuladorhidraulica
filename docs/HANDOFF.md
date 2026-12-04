@@ -55,3 +55,6 @@ Correção relatada pelo usuário: Bloco virgem estava disponível somente em Re
 
 ## V1.3.3-beta — Seleção e edição do bloco no Studio
 Moldura selecionável pela borda (stroke transparente de 15 px, sem captura do interior) e pelo título; destaque azul, estado de seleção separado dos componentes físicos. Captura no window antes do pan da bancada; reconhecimento do duplo clique por ID estável, 600 ms e tolerância de movimento, não depende de nó SVG permanecer após renderização. Enter/Propriedades abre editor do mesmo bloco; Delete/lixeira exclui após confirmação, incluindo seus componentes internos e portas/linhas incidentes; menu contextual oferece edição, duplicação e exclusão. Ações desativadas em simulação. Testes DOM simulado nas três redes: seleção, duplo clique, clique em fundo sem interceptação, rejeição de arraste como duplo clique, menu contextual, propriedades, exclusão e preservação de componentes externos, regressão do exemplo integrado. Sem teste visual de hit testing em navegador real; produção V1.1.5 intacta.
+
+## V1.3.4-beta — Barra superior
+Removido botão Reconstrução e sua associação de evento. Editor permanece acessível ao criar ou editar bloco personalizado na biblioteca/bancada principal. Verificação estática de sintaxe e pontos de entrada; sem alteração do motor ou produção.
