@@ -230,3 +230,57 @@ $('sbApply').onclick=studioApplyProps;$('sbPortSave').onclick=studioSavePort;$('
 $('sbDuplicate').onclick=()=>cadAct('duplicate');$('sbDelete').onclick=studioDeleteFrame;$('sbUngroup').onclick=()=>{let f=studioFrameSelected();if(!f||!confirm('Remover apenas a moldura, mantendo componentes e ligações?'))return;reconSelectFrame(f.m,f.id);reconUngroup();studioSelectedFrame=studioInsertionFrame=null;studioRefresh();};
 
 refreshMedium();elPalette();reconPalette();drawBuilder();elDraw();
+
+
+/* SY750H PRO — source-specific reconstruction, sheet 1.
+   Only the verified actuator topology is inserted. No OEM parameters inferred.
+   C4 has a distinct piston-head detail; its physical function is not inferred. */
+const sy750ActuatorPortsBase=bports;
+bports=function(n){return n.sy750Cylinder?{A:[26,-55],B:[26,55]}:sy750ActuatorPortsBase(n);};
+const sy750ActuatorShapeBase=bshape;
+bshape=function(n){
+ if(!n.sy750Cylinder)return sy750ActuatorShapeBase(n);
+ let p=-22+clamp(n.stroke??.25,0,1)*48;
+ return '<rect x="-26" y="-70" width="52" height="140" fill="white"/>'+
+ '<rect x="-26" y="'+p+'" width="52" height="10" fill="white"/>'+
+ '<rect x="-9" y="'+(p+10)+'" width="18" height="'+(94-p-10)+'" fill="white"/>'+
+ (n.sy750Cylinder==='C4'?'<rect x="-15" y="'+(p-19)+'" width="30" height="19" fill="white"/>':'')+
+ '<path d="M26 -55H35 M26 55H35" stroke="currentColor" fill="none"/>';
+};
+function sy750InsertActuators(){
+ if(multiRun||brun||elVisible||medium!=='hydraulic')return;
+ if(bn.length+4>100||bj.length+8>400||be.length+10>400||reconFrames.length>=100){bmsg('Limite do projeto atingido.');return;}
+ let before=historyBegin(),existing=reconFrames.filter(f=>f.m==='hydraulic'),x=bn.length||existing.length?Math.ceil((Math.max(0,...bn.map(n=>n.x+180),...existing.map(f=>f.x+f.w))+100)/5)*5:0,y=0;
+ let f={m:'hydraulic',id:'SY750-C-'+Date.now().toString(36)+'-'+(++reconNextBlock),name:'SY750H PRO · C1–C4',x,y,w:1100,h:420};
+ let at=(a,b)=>[x+a,y+b],nodes={};
+ for(let [name,cx] of [['C1',120],['C2',410],['C3',600],['C4',850]]){
+  let [nx,ny]=at(cx,235),n={id:++bid,k:'cylinder',x:nx,y:ny,stroke:.25,partName:name,blockId:f.id,blockName:f.name,sy750Cylinder:name,sourceDraft:true};
+  bn.push(n);nodes[name]=n;
+ }
+ let ports={};
+ for(let [name,px] of [['Bc',200],['Ac',295],['Bb',465],['Ab',560],['Ba1',925],['Aa',1020]]){
+  let [jx,jy]=at(px,0),key=bnewJunction(jx,jy),j=bj.find(j=>j.key===key);
+  j.blockPort={id:f.id,name,role:'custom'};ports[name]=key;
+ }
+ let jAb=bnewJunction(...at(560,180)),jBb=bnewJunction(...at(465,290));
+ function edge(a,b,via=[]){let p=bport(a),q=bport(b);if(!p||!q)throw Error('Terminal SY750 inválido');be.push({id:++bid,a,b,pilot:false,route:cleanRoute([p,...via.map(([xx,yy])=>at(xx,yy)),q])});}
+ let k=(name,p)=>bkey(nodes[name].id,p);
+ // Original drawing: C1 cap Bc / rod Ac; C2+C3 cap Ab / rod Bb; C4 cap Ba1 / rod Aa.
+ edge(k('C1','A'),ports.Bc,[[200,180]]);
+ edge(k('C1','B'),ports.Ac,[[295,290]]);
+ edge(k('C2','A'),jAb);
+ edge(jAb,k('C3','A'));
+ edge(jAb,ports.Ab);
+ edge(k('C2','B'),jBb);
+ edge(jBb,k('C3','B'));
+ edge(jBb,ports.Bb);
+ edge(k('C4','A'),ports.Ba1,[[925,180]]);
+ edge(k('C4','B'),ports.Aa,[[1020,290]]);
+ reconFrames.push(f);historyCommit(before);studioSelectFrame(f.m,f.id);camFit();
+ studioMsg('Topologia C1–C4 da folha original. Parâmetros OEM e função especial de C4 não validados; simulação bloqueada.');
+ bmsg('SY750H PRO: grupo C1–C4 inserido com seis terminais originais. Reconstrução parcial, não validada para simulação.');
+}
+const sy750PaletteBase=palette;
+palette=function(...args){let result=sy750PaletteBase(...args);if(medium==='hydraulic'&&(!($('partSearch').value||'').trim()||/sy750|sany|cilindro/i.test($('partSearch').value))){$('buildPalette').insertAdjacentHTML('beforeend','<div class="partGroup">SANY · reconstrução de referência</div><button type="button" data-sy750-actuators><span>SY750H PRO · C1–C4<small>Topologia original de atuadores · parcial</small></span></button>');}return result;};
+$('buildPalette').addEventListener('click',e=>{if(!e.target.closest('[data-sy750-actuators]'))return;e.preventDefault();e.stopImmediatePropagation();sy750InsertActuators();},true);
+palette();
