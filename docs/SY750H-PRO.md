@@ -19,6 +19,7 @@ O script [rebuild-sy750h.py](../tools/rebuild-sy750h.py) recorta diretamente os 
 ## Fontes e conferências
 
 - [Diagrama SY750H PRO, folha 1](../dist/sy750h.pdf), idêntico byte a byte ao PDF fornecido. SHA-256 `e15b70ed419c389e44adcf88745f63c6e4e5161ce5cb2ae01ef3371e1d8856ea`.
+- **Treinamento de manutenção SY750H PRO**, seções Bomba hidráulica, Comando de válvulas e Angulação da placa. O treinamento identifica a K3V280, o comando KMX36NA e o controle eletrônico proporcional de fluxo positivo. A documentação consultada descreve os sinais e o funcionamento geral. As curvas completas dos reguladores da versão PRO continuam pendentes.
 - **SY750H Service Manual**, edição 03-2017, documento de oficina em inglês. Consultei as páginas 4-23 a 4-24 sobre o conjunto das bombas, 4-58 a 4-59 sobre a circulação em neutro e 4-75 sobre translação reta.
 - **SY750H Manual de Serviço — Teste e Ajuste**, edição 03-2017, em português. Consultei as seções de pressão de trabalho/giro/translação e da pilotagem das solenoides. As referências de 2017 auxiliam a interpretação. Os valores e códigos de um equipamento dessa edição dependem de confirmação no conjunto PRO representado no PDF.
 
@@ -28,12 +29,14 @@ O script [rebuild-sy750h.py](../tools/rebuild-sy750h.py) recorta diretamente os 
 - Carregamento e serialização do JSON em JavaScript com DOM simulado. Conferência de 32 componentes, 120 ligações e 88 junções nas duas molduras.
 - Verificação de continuidade de C1 para QN34, de C2/C3 para QN28 pelo terminal Bb, e de C4 para QN43/QN44 pelo terminal Ba1. As duas câmaras da lança permaneceram em redes distintas.
 - Na primeira prévia da branch, exportei e reabri o arquivo pelo navegador em nuvem. O editor manteve 26 componentes e 87 ligações e exibiu o bloqueio de simulação no comando QN15.
+- Na prévia com 32 componentes e 120 ligações, conferi a abertura direta, a inserção do RN3 pela pesquisa da biblioteca, o campo de diâmetro com 0,7 mm, os dois campos sem valores OEM, a restauração da bancada via Desfazer e o bloqueio da simulação no QN15.
+- Teste de regressão na mesma prévia, com o exemplo hidráulico da bancada. O comando Simular ativou o motor integrado. O primeiro clique em Parar voltou ao modo de edição.
 - No ensaio isolado de orifício fixo com Ø 0,7 mm, densidade de 850 kg/m³ e coeficiente de descarga de 0,65 usados apenas no ensaio, 1 L/min resultou em 18,82 bar de pressão diferencial em ambos os sentidos. A vazão na linha de retorno foi cerca de 0,9998 L/min. O modelo usa a [equação de descarga de um orifício fixo](https://it.mathworks.com/help/pdf_doc/hydro/hydro_ref.pdf#page=1468), com regularização numérica próxima de zero.
 - Bloqueio de simulação para o circuito parcial. Em ensaio isolado do solver com a QN36 ajustada a 390 bar, o modelo retornou 390,76 bar e 30,24 L/min no alívio com a fonte de teste nominal de 30 L/min. As flags de simulação foram desativadas no comando de parada. O ensaio é numérico e didático.
 
 ## Pendências
 
 - Traçar as galerias restantes do V0, os módulos auxiliares e os pontos de cruzamento ainda ausentes. Há conexões confirmadas no trecho do braço e da lança que terminam em símbolos auxiliares com lógica pendente.
-- Transcrever a rede de bombas e seus reguladores, os joysticks e pedais, o PPC e demais elementos piloto, e os conjuntos de giro e translação. Conferir revisões e códigos com o esquema PRO.
+- Transcrever a rede de bombas e seus reguladores, usando as curvas de comando, pressão, deslocamento e limitação de potência da revisão PRO, além dos joysticks e pedais, o PPC e demais elementos piloto, e os conjuntos de giro e translação. Conferir revisões e códigos com o esquema PRO.
 - Implementar o deslocamento dos carretéis com os caminhos por posição, incluindo retenção, estrangulamento, pilotagem diferencial e compensação quando presentes. A geometria extraída não é usada como regra de escoamento. O modelo atual das válvulas de alívio e retenção usa o solver didático já existente com pressão diferencial e condutância aproximada.
 - Confirmar a função do detalhe acima do pistão de C4 e as dimensões e cargas dos atuadores. As funções da máquina, os movimentos combinados, os controles de prioridade e a confluência aguardam validação das redes completas.
