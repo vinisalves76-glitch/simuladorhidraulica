@@ -25,3 +25,6 @@ Três folhas (hidráulica, pneumática e elétrica) no mesmo projeto, simulaçã
 
 ## V1.1.4 — Ajuda (preview)
 Central em `dist/help.js`, `dist/help.css`, `dist/help-knowledge.js`; funciona sem backend por consulta ao guia. IA local opcional via APIs do navegador; adaptador `api/help.js` privado e desativado por padrão, somente preview. Consulte HANDOFF para condições antes de ativar IA em nuvem. Não há dependências novas.
+
+## V1.3-beta — Reconstrução (preview)
+Base V1.1.5. Ambiente unificado, blocos de componentes reais do editor, fundo local de imagem e comando pneumático virtual de direcional hidráulica. Símbolos e desenho do basculamento de referência ainda não validados e bloqueados para simulação. Leia HANDOFF antes de evoluir. Sem dependências novas.
