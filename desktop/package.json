@@ -1,0 +1,66 @@
+{
+  "name": "hidrolab-desktop",
+  "productName": "HidroLab",
+  "version": "1.3.7",
+  "description": "Simulador de circuitos hidráulicos, pneumáticos e elétricos",
+  "author": "CONTREM",
+  "private": true,
+  "main": "main.cjs",
+  "scripts": {
+    "start": "electron .",
+    "build": "electron-builder --win nsis --x64 --publish never"
+  },
+  "dependencies": {
+    "electron-updater": "6.8.11"
+  },
+  "devDependencies": {
+    "electron": "45.6.1",
+    "electron-builder": "26.18.0"
+  },
+  "build": {
+    "appId": "br.contrem.hidrolab",
+    "productName": "HidroLab",
+    "directories": {
+      "output": "out"
+    },
+    "files": [
+      "main.cjs",
+      "package.json",
+      "web/**/*"
+    ],
+    "publish": [
+      {
+        "provider": "github",
+        "owner": "vinisalves76-glitch",
+        "repo": "simuladorhidraulica",
+        "releaseType": "release"
+      }
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "artifactName": "HidroLab-Setup-${version}-x64.exe"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowElevation": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "HidroLab",
+      "uninstallDisplayName": "HidroLab",
+      "installerLanguages": [
+        "pt_BR",
+        "en_US"
+      ],
+      "deleteAppDataOnUninstall": false
+    }
+  }
+}

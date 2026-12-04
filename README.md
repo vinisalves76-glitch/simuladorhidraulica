@@ -28,3 +28,6 @@ Central em `dist/help.js`, `dist/help.css`, `dist/help-knowledge.js`; funciona s
 
 ## V1.3-beta — Reconstrução (preview)
 Base V1.1.5. Ambiente unificado, blocos de componentes reais do editor, fundo local de imagem e comando pneumático virtual de direcional hidráulica. Símbolos e desenho do basculamento de referência ainda não validados e bloqueados para simulação. Leia HANDOFF antes de evoluir. Sem dependências novas.
+
+## Desktop Windows 1.3.7 (em validação)
+Electron + NSIS x64 por usuário, arquivos locais da mesma dist de produção. Workflow Windows testa carregamento empacotado e guia offline, gera EXE, SHA256 e latest.yml para GitHub Releases. AutoUpdater verifica a abertura e a cada 6h, baixa atualização estável, notifica, instala ao fechar (sem reiniciar simulação ativa); recusa downgrade. Sem assinatura Authenticode, atualização real entre versões ainda precisa teste, versão web não alterada. Não inserir link público antes de verificar a existência do EXE. Sem IA remota offline.
