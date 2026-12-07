@@ -2,6 +2,7 @@
 const sy750RunPanel = $('sy750RunPanel');
 const sy750RunCommands = $('sy750RunCommands');
 const sy750RunStatus = $('sy750RunStatus');
+const sy750Course = $('sy750Course');
 let sy750Run = null;
 
 const sy750Groups = new Map();
@@ -13,6 +14,7 @@ const sy750CommandValves = {
  Caçamba: ['V0-QN34'], Lança: ['V0-QN28', 'V0-QN29'], Braço: ['V0-QN43', 'V0-QN44'],
  Giro: ['V0-QN23'], 'Esteira esquerda': ['V0-QN21'], 'Esteira direita': ['V0-QN16']
 };
+const sy750OperatorNames = {LE: 'Joystick esquerdo', LD: 'Joystick direito', PED: 'Pedal'};
 
 sy750RunCommands.innerHTML = [...sy750Groups].map(([group, movements]) =>
  '<div class="sy750RunGroup" role="group" aria-label="' + tagEscape(group) + '"><strong>' + tagEscape(group) +
@@ -29,7 +31,14 @@ function sy750StartSimulation() {
   bmsg(message);
   return;
  }
- sy750Run = {results, motion: new Map(), movement: null, lastMovement: null, route: null, frame: null, time: 0, elements: []};
+ const motion = new Map();
+ for (const {work} of sy750SimulationModel.movements) {
+  for (const part of work) {
+   if (part.type === 'cylinder' && graph.parts.get(part.key)) motion.set(part.key, .22);
+  }
+ }
+ sy750Run = {results, parts: graph.parts, motion, movement: null, lastMovement: null,
+  route: null, frame: null, time: 0, elements: [], meters: []};
  for (const button of sy750RunCommands.querySelectorAll('[data-sy750-command]')) {
   const result = results.get(button.dataset.sy750Command);
   button.classList.toggle('sy750Unavailable', !!result.error);
@@ -44,7 +53,7 @@ function sy750StartSimulation() {
  $('runFeedback').hidden = true;
  bc.classList.add('sy750RunView');
  sy750RunPanel.hidden = false;
- sy750Neutral('Neutro · selecione um movimento.');
+ sy750Neutral('Neutro · clique em uma válvula do joystick, em um pedal ou use os botões.');
  cadSync();
  camApply();
  $('sy750Neutral').focus({preventScroll: true});
@@ -54,6 +63,8 @@ function sy750StopSimulation() {
  if (!sy750Run) return;
  if (sy750Run.frame !== null) cancelAnimationFrame(sy750Run.frame);
  sy750Run = null;
+ sy750Course.replaceChildren();
+ sy750Course.hidden = true;
  bc.classList.remove('sy750RunView');
  sy750RunPanel.hidden = true;
  $('buildPalette').inert = $('partSearch').inert = false;
@@ -90,9 +101,6 @@ function sy750Command(id) {
   return;
  }
  if (sy750Run.frame !== null) cancelAnimationFrame(sy750Run.frame);
- for (const part of movement.work) {
-  if (part.type === 'cylinder' && !sy750Run.motion.has(part.key)) sy750Run.motion.set(part.key, .22);
- }
  sy750Run.movement = sy750Run.lastMovement = movement;
  sy750Run.route = route;
  sy750Run.time = 0;
@@ -102,7 +110,10 @@ function sy750Command(id) {
  }
  $('sy750Neutral').setAttribute('aria-pressed', 'false');
  $('sy750FocusActuator').disabled = false;
- sy750RunStatus.textContent = movement.group + ' · ' + movement.label + ' · Comando ' + movement.pilot;
+ const operator = sy750Run.parts.get(movement.operator);
+ sy750RunStatus.textContent = movement.group + ' · ' + movement.label + ' · ' +
+  (operator ? sy750SheetDefinition(operator).code + ' → ' : '') + movement.pilot;
+ sy750ShowCourse(movement);
  sy750DrawSimulation();
  if (movement.work.some(part => part.type === 'cylinder')) sy750Run.frame = requestAnimationFrame(sy750Advance);
 }
@@ -129,9 +140,31 @@ function sy750Advance(time) {
 }
 
 function sy750MovePistons() {
- for (const {key, piston} of sy750Run.elements) {
-  piston.setAttribute('transform', 'translate(0 ' + (-191 + 249 * sy750Run.motion.get(key)) + ')');
+ for (const {key, piston, head, rod} of sy750Run.elements) {
+  const y = -191 + 249 * sy750Run.motion.get(key);
+  piston.setAttribute('transform', 'translate(0 ' + y + ')');
+  head.setAttribute('height', y + 231);
+  rod.setAttribute('y', y + 29.7);
+  rod.setAttribute('height', 127 - y - 29.7);
  }
+ for (const {key, meter, value} of sy750Run.meters) {
+  const percent = Math.round(100 * sy750Run.motion.get(key));
+  if (meter.value === percent) continue;
+  meter.value = percent;
+  value.textContent = percent + '%';
+ }
+}
+
+function sy750ShowCourse(movement) {
+ const linear = movement.work.filter(part => part.type === 'cylinder');
+ sy750Course.hidden = !linear.length;
+ sy750Course.innerHTML = linear.map(({key}) => {
+  const code = sy750SheetDefinition(sy750Run.parts.get(key)).code;
+  return '<span class="sy750CourseMeter" data-sy750-course="' + key + '"><strong>' + code +
+   '</strong><progress max="100" aria-label="Curso ilustrativo ' + code + '"></progress><span></span></span>';
+ }).join('');
+ sy750Run.meters = [...sy750Course.querySelectorAll('[data-sy750-course]')].map(el =>
+  ({key: el.dataset.sy750Course, meter: el.querySelector('progress'), value: el.lastElementChild}));
 }
 
 function sy750CylinderView(node) {
@@ -139,10 +172,35 @@ function sy750CylinderView(node) {
  const offset = id === 'C-C3' ? -.8 : 1.2;
  // The source uses the same vertical ISO symbol for C1–C4 with mirrored ports on C3.
  return '<g stroke="#171c25" fill="#fff" stroke-width="3.5" transform="translate(' + offset + ' 0)">' +
+  '<rect x="-54" y="-231" width="108" height="0" data-sy750-chamber="A" stroke="none"/>' +
+  '<rect x="-54" y="0" width="108" height="0" data-sy750-chamber="B" stroke="none"/>' +
   '<path d="M-19 128H-55V-232H55V128H19" fill="none"/>' +
   '<g data-sy750-piston><path d="M-19 29.7V370H19V29.7Z"/>' +
   '<rect x="-55" y="0" width="110" height="29.7"/><rect x="-30" y="29.7" width="60" height="37"/>' +
   (id === 'C-C4' ? '<rect x="-30" y="-37" width="60" height="37"/>' : '') + '</g></g>';
+}
+
+function sy750DrawOperators(run) {
+ if (!bc.querySelector('.sy750Operators')) {
+  const controls = sy750SimulationModel.movements.map(movement => {
+   const node = run.parts.get(movement.operator);
+   const symbol = sy750SheetDefinition(node);
+   if (!symbol) return '';
+   const [left, top, right, bottom] = symbol.bounds;
+   const label = sy750OperatorNames[movement.operator.split('-')[0]] + ' ' + symbol.code +
+    ' · ' + movement.group + ' · ' + movement.label;
+   return '<g role="button" tabindex="0" class="sy750Operator" aria-label="' + tagEscape(label) +
+    '" data-sy750-operator="' + tagEscape(movement.id) + '" transform="translate(' + node.x + ' ' + node.y +
+    ') rotate(' + (node.rot || 0) + ')"><title>' + tagEscape(label) + '</title><rect x="' + (left - 3) + '" y="' +
+    (top - 3) + '" width="' + (right - left + 6) + '" height="' + (bottom - top + 6) +
+    '" rx="6" vector-effect="non-scaling-stroke"/></g>';
+  }).join('');
+  bc.insertAdjacentHTML('beforeend', '<g class="sy750Operators">' + controls + '</g>');
+ }
+ for (const button of bc.querySelectorAll('[data-sy750-operator]')) {
+  const id = button.dataset.sy750Operator;
+  button.setAttribute('aria-pressed', String(run.movement?.id === id));
+ }
 }
 
 function sy750DrawSimulation() {
@@ -150,15 +208,23 @@ function sy750DrawSimulation() {
  if (!run || elVisible || medium !== 'hydraulic') return;
  bc.querySelector('.sy750RunOverlay')?.remove();
  run.elements = [];
+ const activeParts = new Map(run.movement?.work.map(part => [part.key, part.inlet]));
  for (const [key] of run.motion) {
-  const node = bn.find(item => item.sy750SheetSymbol === key);
+  const node = run.parts.get(key);
   const shape = node && bc.querySelector('[data-node="' + node.id + '"] .sym');
   if (!shape) continue;
   if (!shape.querySelector('[data-sy750-piston]')) shape.innerHTML = sy750CylinderView(node);
   const piston = shape.querySelector('[data-sy750-piston]');
-  if (piston) run.elements.push({key, piston});
+  const head = shape.querySelector('[data-sy750-chamber="A"]');
+  const rod = shape.querySelector('[data-sy750-chamber="B"]');
+  if (!piston || !head || !rod) continue;
+  const inlet = activeParts.get(key);
+  head.setAttribute('class', inlet === 'A' ? 'sy750ChamberFeed' : inlet ? 'sy750ChamberReturn' : '');
+  rod.setAttribute('class', inlet === 'B' ? 'sy750ChamberFeed' : inlet ? 'sy750ChamberReturn' : '');
+  run.elements.push({key, piston, head, rod});
  }
  sy750MovePistons();
+ sy750DrawOperators(run);
  if (!run.route) return;
  const paths = [];
  for (const [role, steps] of [['feed', run.route.supply], ['return', run.route.exhaust]]) {
@@ -199,6 +265,14 @@ sy750RunCommands.addEventListener('click', event => {
 });
 $('sy750Neutral').onclick = () => sy750Neutral();
 $('sy750Stop').onclick = sy750StopSimulation;
+function sy750FocusOperators(groups) {
+ const frames = reconFrames.filter(frame => groups.includes(frame.id));
+ if (!frames.length) return;
+ sy750BoundsZoom(Math.min(...frames.map(f => f.x)), Math.min(...frames.map(f => f.y)),
+  Math.max(...frames.map(f => f.x + f.w)), Math.max(...frames.map(f => f.y + f.h)));
+}
+$('sy750FocusJoysticks').onclick = () => sy750FocusOperators(['SY750-LE', 'SY750-LD']);
+$('sy750FocusPedals').onclick = () => sy750FocusOperators(['SY750-PED']);
 $('sy750FocusActuator').onclick = () => {
  const parts = new Set(sy750Run?.lastMovement?.work.map(part => part.key));
  const targets = bn.filter(node => parts.has(node.sy750SheetSymbol));
@@ -247,7 +321,7 @@ integratedSync = function() {
  if (!sy750Run) return;
  $('cadState').textContent = '● Simulação SY750H PRO';
  $('cadState').classList.add('running');
- $('cadToolHint').textContent = 'Use os comandos de movimento · Esc: neutro';
+ $('cadToolHint').textContent = 'Clique na válvula do joystick ou no pedal · Esc: neutro';
  const button = $('cadToolbar').querySelector('[data-cad="run"]');
  if (button) {
   button.dataset.runState = 'stop';
@@ -262,15 +336,38 @@ cadSync = function() {
 };
 
 // Keep panning and zooming while preventing edits on the simulated sheet.
+let sy750OperatorPress = null;
 bc.addEventListener('pointerdown', event => {
  if (!sy750Run || (event.button !== 0 && event.button !== 1)) return;
- event.preventDefault();
  event.stopImmediatePropagation();
  gestureHistory = cadGhost = null;
+ sy750OperatorPress = null;
+ const control = event.target.closest('[data-sy750-operator]');
+ if (control && event.button === 0 && !camHand && !camSpace) {
+  sy750OperatorPress = {control, x: event.clientX, y: event.clientY};
+  return;
+ }
+ event.preventDefault();
  camPan = {id: event.pointerId, x: event.clientX, y: event.clientY, cx: cam.x, cy: cam.y,
   scale: camSize().base * cam.z, blank: false};
  bc.classList.add('camPanning');
  bc.setPointerCapture(event.pointerId);
+}, true);
+bc.addEventListener('click', event => {
+ const press = sy750OperatorPress;
+ sy750OperatorPress = null;
+ const control = event.target.closest('[data-sy750-operator]');
+ if (!sy750Run || !control || press?.control !== control ||
+     Math.hypot(event.clientX - press.x, event.clientY - press.y) > 8) return;
+ sy750Command(control.dataset.sy750Operator);
+}, true);
+bc.addEventListener('pointercancel', () => { sy750OperatorPress = null; }, true);
+bc.addEventListener('keydown', event => {
+ const control = event.target.closest('[data-sy750-operator]');
+ if (!sy750Run || !control || !['Enter', ' '].includes(event.key)) return;
+ event.preventDefault();
+ event.stopImmediatePropagation();
+ if (!event.repeat) sy750Command(control.dataset.sy750Operator);
 }, true);
 for (const type of ['dblclick', 'contextmenu', 'drop']) bc.addEventListener(type, event => {
  if (!sy750Run) return;

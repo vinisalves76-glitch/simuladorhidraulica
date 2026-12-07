@@ -11,7 +11,7 @@
  overflow: auto;
 }
 .sy750RunPanel[hidden] { display: none; }
-.sy750RunHead, .sy750RunControls, .sy750RunLegend, .sy750RunGroup > div, .sy750RunActions {
+.sy750RunHead, .sy750RunControls, .sy750RunLegend, .sy750RunGroup > div, .sy750RunActions, .sy750RunReadout {
  display: flex;
  align-items: center;
  flex-wrap: wrap;
@@ -35,6 +35,12 @@
 .sy750RunPanel button:disabled { opacity: .48; }
 .sy750RunPanel #sy750Stop { background: #a82339; border-color: #a82339; color: #fff; font-weight: 700; }
 .sy750RunPanel p { margin: 0; min-height: 1.45em; }
+.sy750RunReadout { gap: 4px 14px; }
+#sy750Course { display: flex; flex-wrap: wrap; gap: 5px 12px; }
+#sy750Course[hidden] { display: none; }
+.sy750CourseMeter { display: inline-flex; align-items: center; gap: 5px; font-variant-numeric: tabular-nums; }
+.sy750CourseMeter progress { width: 62px; height: 9px; accent-color: #315a87; }
+.sy750CourseMeter span { min-width: 4ch; text-align: end; }
 .sy750RunLegend i { display: inline-block; width: 16px; height: 4px; border-radius: 4px; vertical-align: middle; }
 .sy750RunLegend .feed { background: #c9333d; }
 .sy750RunLegend .return { background: #187bb9; }
@@ -51,6 +57,17 @@
 .sy750RunView .route-seg { pointer-events: none; }
 .sy750Wire.sy750WireSelected { stroke: #315a87; stroke-width: 2.5px; }
 .sy750RunOverlay { pointer-events: none; }
+.sy750Operator { cursor: pointer; }
+.sy750Operator rect {
+ fill: #315a870f;
+ stroke: #315a87;
+ stroke-width: 1.25px;
+ pointer-events: all;
+}
+.sy750Operator:hover rect, .sy750Operator:focus-visible rect { fill: #315a8733; stroke-width: 2px; }
+.sy750Operator[aria-pressed="true"] rect { fill: #7c3aed29; stroke: #5c36bb; stroke-width: 2px; }
+.sy750ChamberFeed { fill: #f8c3c7; }
+.sy750ChamberReturn { fill: #cbe6f7; }
 .sy750Flow, .sy750FlowPulse {
  fill: none;
  stroke-linecap: round;

@@ -13,8 +13,8 @@ const sy750SimulationModel = (() => {
  const returnInlet = 'CM-RM9:G2';
  const viaReturn = port => [port, returnInlet];
  const movements = [];
- const add = (group, entries) => entries.forEach(([label, pilot, work, supply, exhaust]) =>
-  movements.push({id: group + '-' + label, group, label, pilot, work, supply, exhaust}));
+ const add = (group, entries) => entries.forEach(([label, operator, pilot, work, supply, exhaust]) =>
+  movements.push({id: group + '-' + label, group, label, operator, pilot, work, supply, exhaust}));
  // Each chain alternates an external route and a prescribed internal passage.
  // The direction names refer to machine movement, not always rod extension.
  const cylinder = (ref, extension) => ({key: 'C-' + ref, type: 'cylinder', direction: extension ? 1 : -1,
@@ -25,62 +25,62 @@ const sy750SimulationModel = (() => {
  const boomDown = [cylinder('C2', false), cylinder('C3', false)];
 
  add('Caçamba', [
-  ['Escavar', 'XBc', [cylinder('C1', true)],
+  ['Escavar', 'LD-QN8', 'XBc', [cylinder('C1', true)],
    [[...bucket, 'V0-QN34:Bc', 'C-C1:A']],
    [['C-C1:B', 'V0-QN34:Ac', ...viaReturn('V0-QN34:U1')]]],
-  ['Descarregar', 'XAc', [cylinder('C1', false)],
+  ['Descarregar', 'LD-QN7', 'XAc', [cylinder('C1', false)],
    [[...bucket, 'V0-QN34:Ac', 'C-C1:B']],
    [['C-C1:A', 'V0-QN34:Bc', ...viaReturn('V0-QN34:U1')]]]
  ]);
  add('Lança', [
-  ['Subir', 'XAb1 / XAb2', boomUp,
+  ['Subir', 'LD-QN5', 'XAb1 / XAb2', boomUp,
    boomUp.flatMap(part => [
     [...boom, 'V0-QN28:L2', 'V0-RM20:G2', 'V0-RM20:G1', to(part, 'inlet')],
     [...boom2, 'V0-QN29:L3', 'V0-RM20:G2', 'V0-RM20:G1', to(part, 'inlet')]
    ]),
    boomUp.map(part => [to(part, 'outlet'), 'V0-QN28:Bb', ...viaReturn('V0-QN28:U1')])],
-  ['Descer', 'XBb1 / PbL', boomDown,
+  ['Descer', 'LD-QN6', 'XBb1 / PbL', boomDown,
    boomDown.map(part => [...boom, 'V0-QN28:Bb', to(part, 'inlet')]),
    boomDown.map(part => [to(part, 'outlet'), 'V0-QN31:G1A', 'V0-QN31:G2', 'V0-QN28:L2',
     ...viaReturn('V0-QN28:U1')])]
  ]);
  add('Braço', [
-  ['Estender', 'XAa1 / XAa2', [cylinder('C4', false)],
+  ['Estender', 'LE-QN10', 'XAa1 / XAa2', [cylinder('C4', false)],
    [[...arm1, 'V0-QN44:L3', 'V0-QN47:G2', 'V0-QN47:G1', 'C-C4:B'],
     [...arm2, 'V0-QN43:L2', 'V0-QN47:G2', 'V0-QN47:G1', 'C-C4:B']],
    [['C-C4:A', 'V0-QN44:Ba1', ...viaReturn('V0-QN44:U5')]]],
-  ['Recolher', 'XBa1 / XBa2 / PaL', [cylinder('C4', true)],
+  ['Recolher', 'LE-QN9', 'XBa1 / XBa2 / PaL', [cylinder('C4', true)],
    [[...arm1, 'V0-QN44:Ba1', 'C-C4:A'], [...arm2, 'V0-QN43:Ba', 'C-C4:A']],
    [['C-C4:B', 'V0-QN47:G1', 'V0-QN47:G2', 'V0-QN44:L3', ...viaReturn('V0-QN44:U5')]]]
  ]);
 
  const swingAs = [motor('AL2-MM2', 'G4', 'G1'), motor('AL3-MM3', 'G1', 'G4')];
  const swingBs = swingAs.map(part => motor(part.key, part.outlet, part.inlet));
- const swingCommand = (line, pilot, parts, inlet, outlet) => [
-  line, pilot, parts,
+ const swingCommand = (line, operator, pilot, parts, inlet, outlet) => [
+  line, operator, pilot, parts,
   parts.map(part => [...swing, inlet, to(part, 'inlet')]),
   parts.map(part => [to(part, 'outlet'), outlet, ...viaReturn('V0-QN23:U4')])
  ];
  add('Giro', [
-  swingCommand('Via As', 'XAs', swingAs, 'V0-QN23:L4', 'V0-QN23:L3'),
-  swingCommand('Via Bs', 'XBs', swingBs, 'V0-QN23:L3', 'V0-QN23:L4')
+  swingCommand('Via As', 'LE-QN12', 'XAs', swingAs, 'V0-QN23:L4', 'V0-QN23:L3'),
+  swingCommand('Via Bs', 'LE-QN11', 'XBs', swingBs, 'V0-QN23:L3', 'V0-QN23:L4')
  ]);
 
- const addTravel = (side, feed, bank, ret, aux, key, a, b, suffix) => {
+ const addTravel = (side, feed, bank, ret, aux, key, a, b, suffix, operators) => {
   const lines = [
    {line: 'At' + suffix, pilot: 'XAt' + suffix, bank: bank + ':' + a, auxIn: aux + ':G2', auxOut: aux + ':G7', motor: 'G1'},
    {line: 'Bt' + suffix, pilot: 'XBt' + suffix, bank: bank + ':' + b, auxIn: aux + ':G3', auxOut: aux + ':G8', motor: 'G2'}
   ];
   add('Esteira ' + side, lines.map((line, i) => {
    const opposite = lines[1 - i];
-   return ['Via ' + line.line, line.pilot, [motor(key, line.motor, opposite.motor)],
+   return ['Via ' + line.line, operators[i], line.pilot, [motor(key, line.motor, opposite.motor)],
     [[...feed, line.bank, line.auxIn, line.auxOut, key + ':' + line.motor]],
     [[key + ':' + opposite.motor, opposite.auxOut, opposite.auxIn, opposite.bank, ...viaReturn(bank + ':' + ret)]]
    ];
   }));
  };
- addTravel('esquerda', left, 'V0-QN21', 'U1', 'AL5-QN52', 'AL5-MM4', 'L2', 'L1', 'L');
- addTravel('direita', p2, 'V0-QN16', 'U4', 'AL4-QN56', 'AL4-MM5', 'L4', 'L3', 'R');
+ addTravel('esquerda', left, 'V0-QN21', 'U1', 'AL5-QN52', 'AL5-MM4', 'L2', 'L1', 'L', ['PED-QN2', 'PED-QN1']);
+ addTravel('direita', p2, 'V0-QN16', 'U4', 'AL4-QN56', 'AL4-MM5', 'L4', 'L3', 'R', ['PED-QN4', 'PED-QN3']);
 
  function create(sheet, hasPort) {
   const parts = new Map();
@@ -107,7 +107,7 @@ const sy750SimulationModel = (() => {
   for (const edge of sheet.be) {
    // The magenta/red tube segments in the travel assemblies retain the
    // original category "signal". Only true brown pilot wires are filtered.
-   if (edge.sourceColor === 'pilot') continue;
+   if (edge.pilot && edge.sourceColor !== 'signal') continue;
    connect(edge.a, edge.b, edge);
    connect(edge.b, edge.a, edge);
   }
@@ -159,7 +159,7 @@ const sy750SimulationModel = (() => {
    }
    return {...colors, valves, parts};
   }
-  return {solve, trace};
+  return {solve, trace, parts};
  }
  return {movements, create};
 })();

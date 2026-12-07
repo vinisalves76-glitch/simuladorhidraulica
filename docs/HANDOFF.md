@@ -89,3 +89,9 @@ No Chrome da prévia, foram acionados os 12 comandos e conferidas as duas cores 
 ## 07/12/2026 — Legibilidade das linhas no zoom da SY750H PRO
 
 O canvas da SY750H PRO desenha os trajetos editáveis no padrão da bancada, com linhas de trabalho sólidas, pilotagem tracejada e espessura em pixels de tela. A camada de anotações mantém as referências do PDF em cinza. Durante a simulação, os trajetos ativos ficam sólidos em vermelho (alimentação) e azul (retorno), com pulsos claros indicando o sentido. No fim de curso, os pulsos param e as cores continuam visíveis. O JSON e as conexões do projeto são independentes da renderização.
+
+## 07/12/2026 — Acionamento no desenho da SY750H PRO
+
+Em simulação, as dosadoras QN5–QN8 do joystick direito, QN9–QN12 do esquerdo e QN1–QN4 dos pedais acionam as rotas didáticas associadas aos respectivos sinais no PDF. O mesmo comando retorna a neutro quando clicado novamente. A barra oferece **Ver joysticks**, **Ver pedais** e **Ver atuador**. Os cilindros C1–C4 animam o pistão e a haste no símbolo, destacam a câmara de alimentação e a de retorno e exibem o curso ilustrativo. C2/C3 se movem juntos e o neutro mantém a posição. Continuam disponíveis os botões da barra e a navegação da bancada.
+
+A associação do operador à rota é declarada no modelo. Ela não calcula o circuito piloto, as prioridades nem os movimentos combinados. Testes executados com DOM simulado cobriram as 12 rotas, fim de curso, neutro, parada, abertura de ligação e curto entre câmaras, integridade do JSON e regressão do orifício e alívio.
