@@ -106,7 +106,8 @@
 .sy750-pressure { stroke: #ac3e4c; stroke-width: 2px; }
 .sy750-relief { stroke: #007b59; }
 .sy750ReliefOpen { fill: #00a7771a; stroke: #007b59; stroke-width: 1.7px; }
-[data-sy750-spool], [data-sy750-pilot-stem], [data-sy750-check-ball], [data-sy750-relief-arrow] {
+.sy750AuxiliarySelected { fill: #315a8718; stroke: #315a87; stroke-width: 1.5px; }
+[data-sy750-spool], [data-sy750-pilot-stem], [data-sy750-check-ball], [data-sy750-relief-arrow], [data-sy750-poppet] {
  transition: transform .18s ease-out;
 }
 .sy750PilotPressed [data-sy750-pilot-stem] { transform: scaleX(.78); }
@@ -135,5 +136,7 @@
 @media (prefers-reduced-motion: reduce) {
  .sy750FlowPulse { display: none; }
  .sy750MotorMoving { animation: none; }
- [data-sy750-spool], [data-sy750-pilot-stem], [data-sy750-check-ball], [data-sy750-relief-arrow] { transition: none; }
+ [data-sy750-spool], [data-sy750-pilot-stem], [data-sy750-check-ball], [data-sy750-relief-arrow], [data-sy750-poppet] {
+  transition: none;
+ }
 }

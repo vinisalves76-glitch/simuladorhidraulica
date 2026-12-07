@@ -72,10 +72,12 @@ Verificações em JavaScript com DOM simulado: 12 comandos com alimentação e r
 
 ## Pressão e válvulas de alívio
 
-A folha atual tem 218 símbolos, 1.338 ligações, 1.286 pontos de junção e 44 referências. As correções do PDF ligam a saída de QN33 ao retorno, a entrada de QN37 à via Bc, as duas derivações do par QN53/QN54 e os terminais do filtro F4. A vazão de retorno segue por RM9 e F4 à descarga desenhada dentro do reservatório CM, quando o trecho está completo.
+A folha atual tem 218 símbolos, 1.338 ligações, 1.284 pontos de junção e 44 referências. As correções do PDF ligam a saída de QN33 ao retorno, a entrada de QN37 à via Bc, as duas derivações do par QN53/QN54 e os terminais de QN38 e do filtro F4. A vazão de retorno segue por RM9 e F4 à descarga desenhada dentro do reservatório CM, quando o trecho está completo.
 
 Em **Comando normal**, os pulsos acompanham a vazão ilustrativa e cessam no atuador ao atingir o fim de curso. A pressão sem vazão fica como traço vermelho mais fino. As retenções mapeadas só admitem o sentido indicado no desenho e o elemento móvel é animado nos caminhos com vazão.
 
 Em **Ensaio com bomba**, o comando permanece aplicado com o atuador bloqueado. O diferencial solicitado é limitado pelo menor ajuste nominal das proteções na via, incluindo o alívio principal QN14 de 34,3 MPa. Em **Ensaio de pressão externa**, a pressão é aplicada à via de trabalho selecionada por uma fonte didática externa, com a bomba fora do ensaio. Por exemplo, em **Lança → Subir**, QN33 permanece fechada a 38,9 MPa e abre a 39 MPa. A abertura fica verde no símbolo e o retorno tem pulsos azuis. Os ensaios usam limiares ideais, sem estimativa de vazão em L/min e sem curva de abertura, histerese, perdas ou resposta dos reguladores e do piloto de QN14.
 
-O modelo inclui uma proteção para cada sentido dos cilindros, quatro do giro e quatro de descarga cruzada da translação. QN39 é identificada na lista de válvulas no ramal auxiliar Ao, fora dos 12 comandos disponíveis.
+O modelo inclui uma proteção para cada sentido dos cilindros, quatro do giro e quatro de descarga cruzada da translação. Em **Ensaio dos ramais auxiliares**, QN39 recebe pressão por Ao e QN38 por Bo. Cada ramal usa uma fonte externa no terminal desenhado e descarrega a 39 MPa. QN35 permanece em neutro durante esse ensaio.
+
+Na descida da lança, a passagem de retorno por QN31 é exibida com o obturador deslocado. No braço, a passagem interna e o obturador de QN47 são exibidos nos dois sentidos, e QN41 desloca o carretel durante o retorno em recolhimento. QN52 e QN56 mostram a vazão pelas duas vias de trabalho. QN22, QN27 e QN40 recebem destaque quando fazem parte do percurso ativo. Os deslocamentos são ilustrativos e a simulação dos mecanismos internos e da pilotagem proporcional depende de dados de calibração.

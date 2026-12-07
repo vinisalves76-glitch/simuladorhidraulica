@@ -18,7 +18,7 @@ const sy750SimulationModel = (() => {
  // discharge into the other work line; the other listed port reliefs go to R.
  const reliefs = [
   mainRelief,
-  ...['QN30', 'QN33', 'QN36', 'QN37', 'QN39', 'QN45', 'QN46'].map(code => {
+  ...['QN30', 'QN33', 'QN36', 'QN37', 'QN38', 'QN39', 'QN45', 'QN46'].map(code => {
    const genericPorts = code === 'QN33' || code === 'QN39';
    return {key: 'V0-' + code, inlet: genericPorts ? 'G1' : 'P', outlet: genericPorts ? 'G2' : 'T',
     setpoint: 39, target: 'return'};
@@ -202,6 +202,19 @@ const sy750SimulationModel = (() => {
    for (let step = previous.get(end); step; step = previous.get(step.from)) route.push(step);
    return route.reverse();
   }
+  const filterIn = trace('CM-RM9:G1', 'CM-F4:P');
+  const filterOut = tank && trace('CM-F4:T', tank.key);
+  const tankReturn = filterIn && filterOut && [...filterIn, ...filterOut];
+  function solveAuxiliaryPressure(key, name, y) {
+   const valve = reliefs.find(item => item.key === key);
+   const testPort = sheet.bj?.find(joint => joint.sourceEnd && joint.x === 4894 && joint.y === y);
+   const inlet = valve.key + ':' + valve.inlet;
+   const outlet = valve.key + ':' + valve.outlet;
+   const feed = testPort && trace(testPort.key, inlet);
+   const drain = feed && !trace(inlet, outlet) && trace(outlet, returnInlet);
+   return {name, main: null, tankReturn, protections: [{...valve, feed: feed || [], drain}],
+    valves: new Set(), workContacts: new Map(), auxiliaryContacts: new Map()};
+  }
   function workProtections(movement) {
    const routes = [];
    for (const relief of reliefs) {
@@ -250,6 +263,7 @@ const sy750SimulationModel = (() => {
    const colors = {supply: new Map(), exhaust: new Map()};
    const valves = new Set();
    const workContacts = new Map();
+   const auxiliaryContacts = new Map();
    for (const part of movement.work) {
     const inlet = to(part, 'inlet');
     const outlet = to(part, 'outlet');
@@ -285,6 +299,9 @@ const sy750SimulationModel = (() => {
         workContacts.set(to, {valve, port: inlet, position, role, entering: true});
         workContacts.set(chain[i + 2], {valve, port: outlet, position, role, entering: false});
        }
+       if (command && command !== '*') {
+        auxiliaryContacts.set(to, {valve, inlet, outlet, role});
+       }
        valves.add(valve);
       }
      }
@@ -293,23 +310,20 @@ const sy750SimulationModel = (() => {
    for (const id of colors.supply.keys()) {
     if (colors.exhaust.has(id)) return {error: 'As rotas de alimentação e retorno compartilham uma ligação.'};
    }
-   const filterIn = trace('CM-RM9:G1', 'CM-F4:P');
-   const filterOut = tank && trace('CM-F4:T', tank.key);
-   return {...colors, valves, parts, workContacts, protections: workProtections(movement),
-    main: mainProtection(movement), tankReturn: filterIn && filterOut && [...filterIn, ...filterOut]};
+   return {...colors, valves, parts, workContacts, auxiliaryContacts, protections: workProtections(movement),
+    main: mainProtection(movement), tankReturn};
   }
-  return {solve, trace, parts};
+  return {solve, solveAuxiliaryPressure, trace, parts};
  }
  function operatingState(route, mode, pressure, atLimit) {
   const test = mode !== 'work';
   const states = new Map();
-  const candidates = mode === 'external' ? route.protections : [route.main, ...route.protections];
+  const candidates = mode === 'external' || mode === 'auxiliary' ? route.protections : [route.main, ...route.protections];
   // Ideal ports share one pressure difference in this test. The lowest
   // effective setting limits it. Unmapped exits must never animate as open.
   const limit = Math.min(...candidates.map(item => item.setpoint));
   const open = test && pressure >= limit;
-  for (const item of [route.main, ...route.protections]) {
-   if (!candidates.includes(item)) continue;
+  for (const item of candidates) {
    const atThreshold = open && item.setpoint === limit;
    const linked = item.drain && (mode !== 'pump' || item.target === 'main' || item.pumped.length);
    states.set(item.key, !linked ? 'unverified' : atThreshold ? 'open' : 'closed');

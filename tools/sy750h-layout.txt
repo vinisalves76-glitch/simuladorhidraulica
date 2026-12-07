@@ -177,8 +177,8 @@ V0|QN26|Direcional do controle da lança|301.3 148.9 306.9 166.3
 V0|QN27|Controle da lança|378.5 146.8 387 153.3
 V0|QN32|Válvula piloto da lança|345.2 187.1 364.8 194.2
 V0|QN33|Alívio de 39 MPa|467 179.1 473.9 188
-V0|QN38|Alívio de 39 MPa|440.4 219 447 224.4
-V0|QN39|Alívio de 39 MPa|467.8 220.1 474.8 226.6
+V0|QN38|Alívio de 39 MPa · Bo|441.4 217.97 446.5 224.94
+V0|QN39|Alívio de 39 MPa · Ao|467.8 219.3 474.8 226.6
 V0|PT6|Acionamento de detecção|344 209.3 349.7 214.0
 V0|QN40|Conjunto de detecção do braço|436.6 237.1 443.6 242.4
 V0|PT17|Pistão de detecção do braço|444.0 237.0 449.7 239.7

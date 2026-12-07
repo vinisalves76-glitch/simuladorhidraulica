@@ -26,7 +26,7 @@ const sy750OperatorNames = {LE: 'Joystick esquerdo', LD: 'Joystick direito', PED
 // Centers of the original arrow shafts for the horizontally drawn reliefs.
 const sy750ReliefArrowY = {
  'V0-QN14': -41.01, 'V0-QN30': 17.48, 'V0-QN33': 21.92, 'V0-QN36': -16.98,
- 'V0-QN37': 17.47, 'V0-QN39': 11.64, 'V0-QN45': -16.51, 'V0-QN46': -17.14,
+ 'V0-QN37': 17.47, 'V0-QN38': 17.22, 'V0-QN39': 15.64, 'V0-QN45': -16.51, 'V0-QN46': -17.14,
  'AL2-QN61': 19.19, 'AL2-QN62': 19.18, 'AL3-QN67': 19.18, 'AL3-QN68': 19.19
 };
 // Original spool cell bounds locate the painted positions and their center.
@@ -40,6 +40,7 @@ const sy750SpoolCells = {
  'V0-QN29': {x: [-139.17, -47.24, 46.64, 138.53], y: [-24.66, 25.64]},
  'V0-QN34': {x: [-130.38, -44.17, 42.06, 128.25], y: [-24.75, 25.52],
   workX: {0: {U1: -27, Bc: -27, U2: -10, Ac: -10}, 2: {U1: -28, Bc: -28, U2: -10, Ac: -10}}},
+ 'V0-QN41': {x: [-53.68, -3.41, 46.89], y: [-23.84, 26.42]},
  'V0-QN43': {x: [-108.08, -38.49, 33.50, 108.06], y: [-25.11, 25.18]},
  'V0-QN44': {x: [-130.21, -44.01, 42.25, 128.46], y: [-25.09, 25.18],
   workX: {0: {U3: 1, L3: 1, U5: 28, Ba1: 28}, 2: {U4: 24, Ba1: 28}}}
@@ -66,8 +67,11 @@ function sy750StartSimulation() {
    if (part.type === 'cylinder' && graph.parts.get(part.key)) motion.set(part.key, .22);
   }
  }
+ const auxiliary = new Map([['V0-QN39', 'Ao', 2153], ['V0-QN38', 'Bo', 2287]].map(([key, name, y]) =>
+  [key, graph.solveAuxiliaryPressure(key, name, y)]));
  sy750Run = {results, parts: graph.parts, motion, movement: null, lastMovement: null,
-  route: null, frame: null, time: 0, elements: [], meters: [], atLimit: false, state: null};
+  route: null, auxiliary, frame: null, time: 0, elements: [], meters: [],
+  atLimit: false, state: null};
  sy750HydraulicMode.value = 'work';
  sy750TestPressure.value = '32';
  $('sy750TestPressureField').hidden = true;
@@ -114,6 +118,10 @@ function sy750Neutral(message = 'Neutro · movimentos parados.') {
  sy750Run.frame = null;
  sy750Run.movement = sy750Run.route = null;
  sy750Run.state = null;
+ if (sy750HydraulicMode.value === 'auxiliary') {
+  sy750HydraulicMode.value = 'work';
+  $('sy750TestPressureField').hidden = true;
+ }
  sy750RunStatus.textContent = message;
  $('sy750FocusActuator').disabled = !sy750Run.lastMovement;
  $('sy750FocusSpools').disabled = !sy750Run.lastMovement;
@@ -135,6 +143,7 @@ function sy750Command(id) {
   sy750Neutral();
   return;
  }
+ if (sy750HydraulicMode.value === 'auxiliary') sy750HydraulicMode.value = 'external';
  if (sy750Run.frame !== null) cancelAnimationFrame(sy750Run.frame);
  sy750Run.movement = sy750Run.lastMovement = movement;
  sy750Run.route = route;
@@ -153,26 +162,31 @@ function sy750Command(id) {
 
 function sy750RefreshOperation() {
  const run = sy750Run;
- if (!run?.movement) {
+ if (!run) return;
+ const mode = sy750HydraulicMode.value;
+ const auxiliary = mode === 'auxiliary' && run.auxiliary.get(sy750ReliefSelect.value);
+ const movement = run.movement;
+ if (!movement && !auxiliary) {
+  if (run.state) sy750Neutral();
   sy750ProtectionReadout();
   return;
  }
  if (run.frame !== null) cancelAnimationFrame(run.frame);
  run.frame = null;
  run.time = 0;
- const movement = run.movement;
- const linear = movement.work.every(part => part.type === 'cylinder');
+ const linear = movement?.work.every(part => part.type === 'cylinder');
  run.atLimit = linear && movement.work.every(part => run.motion.get(part.key) === (part.direction > 0 ? 1 : 0));
- const mode = sy750HydraulicMode.value;
- run.state = sy750SimulationModel.operatingState(run.route, mode, clamp(Number(sy750TestPressure.value), 0, 50), run.atLimit);
- const operator = run.parts.get(movement.operator);
+ run.state = sy750SimulationModel.operatingState(auxiliary || run.route, mode,
+  clamp(Number(sy750TestPressure.value), 0, 50), run.atLimit);
+ const operator = run.parts.get(movement?.operator);
  const openings = [...run.state.states].filter(([, state]) => state === 'open')
   .map(([key]) => sy750SheetDefinition(run.parts.get(key)).code);
  const status = openings.length ? 'Em alívio · ' + openings.join(' / ') :
   mode !== 'work' ? (run.state.differential ? 'Pressurizado sem vazão' : 'Sem pressão de ensaio') :
    run.atLimit ? 'Fim de curso · sem vazão no atuador' : 'Em movimento';
- sy750RunStatus.textContent = movement.group + ' · ' + movement.label + ' · ' +
-  (operator ? sy750SheetDefinition(operator).code + ' → ' : '') + movement.pilot + ' · ' + status;
+ const action = auxiliary ? 'Ensaio do ramal auxiliar · ' + auxiliary.name : movement.group + ' · ' + movement.label + ' · ' +
+  (operator ? sy750SheetDefinition(operator).code + ' → ' : '') + movement.pilot;
+ sy750RunStatus.textContent = action + ' · ' + status;
  sy750ProtectionReadout();
  sy750DrawSimulation();
  if (linear && run.state.moving) run.frame = requestAnimationFrame(sy750Advance);
@@ -199,10 +213,13 @@ function sy750Advance(time) {
 function sy750UpdateProtectionOptions() {
  const run = sy750Run;
  const current = sy750ReliefSelect.value;
+ const auxiliary = sy750HydraulicMode.value === 'auxiliary';
  const relevant = run.route?.protections.map(item => item.key) || [];
- const all = sy750SimulationModel.reliefs.filter(item => run.parts.get(item.key));
+ const all = (auxiliary ? [...run.auxiliary.values()].map(route => route.protections[0]) :
+  sy750SimulationModel.reliefs).filter(item => run.parts.get(item.key));
  const options = list => list.map(item => '<option value="' + item.key + '">' +
-  tagEscape(item.key.replace('-', ' · ')) + ' · ' + fmt(item.setpoint, Number.isInteger(item.setpoint) ? 0 : 1) +
+  tagEscape(item.key.replace('-', ' · ')) + (auxiliary ? ' · ' + run.auxiliary.get(item.key).name : '') + ' · ' +
+  fmt(item.setpoint, Number.isInteger(item.setpoint) ? 0 : 1) +
   ' MPa</option>').join('');
  const active = all.filter(item => relevant.includes(item.key));
  sy750ReliefSelect.innerHTML = (active.length ? '<optgroup label="Proteções da via acionada">' +
@@ -230,15 +247,25 @@ function sy750ProtectionReadout() {
  $('sy750HydraulicHelp').textContent = mode === 'work' ?
   'O vermelho sem movimento indica pressão retida. Use um ensaio para variar a pressão e observar a abertura.' :
   mode === 'pump' ? 'Selecione o comando. O ensaio mantém o atuador bloqueado e considera o ajuste nominal do alívio principal.' :
+  mode === 'auxiliary' ? 'A pressão externa entra por Ao ou Bo, conforme a válvula selecionada. A QN35 permanece em neutro.' :
    'Selecione o comando para definir a via ensaiada. A carga externa pressuriza essa via com o atuador parado e a bomba fora do ensaio.';
 }
 
 sy750HydraulicMode.onchange = () => {
+ if (sy750HydraulicMode.value === 'auxiliary') {
+  sy750Neutral();
+  sy750HydraulicMode.value = 'auxiliary';
+  $('sy750Neutral').setAttribute('aria-pressed', 'false');
+  sy750UpdateProtectionOptions();
+ }
  $('sy750TestPressureField').hidden = sy750HydraulicMode.value === 'work';
  sy750RefreshOperation();
 };
 sy750TestPressure.oninput = sy750RefreshOperation;
-sy750ReliefSelect.onchange = sy750ProtectionReadout;
+sy750ReliefSelect.onchange = () => {
+ if (sy750HydraulicMode.value === 'auxiliary') sy750RefreshOperation();
+ else sy750ProtectionReadout();
+};
 $('sy750FocusRelief').onclick = () => {
  const node = sy750Run?.parts.get(sy750ReliefSelect.value);
  if (node) sy750BoundsZoom(node.x - 250, node.y - 150, node.x + 250, node.y + 150);
@@ -310,7 +337,8 @@ function sy750DrawOperators(run) {
 
 function sy750SpoolView(node, geometry) {
  const def = sy750SheetDefinition(node);
- const [left, centerLeft, centerRight, right] = geometry.x;
+ const [left, centerLeft, centerRight] = geometry.x;
+ const right = geometry.x.at(-1);
  const [top, bottom] = geometry.y;
  const height = bottom - top;
  return '<title>' + tagEscape(def.code + ' · ' + def.title) + '</title>' +
@@ -346,7 +374,8 @@ function sy750UpdateValves(run) {
    shape.innerHTML = sy750SpoolView(node, geometry);
    spool = shape.querySelector('[data-sy750-spool]');
   }
-  const position = run.route?.valves.has(key) ? (run.movement.positions[key] ?? 1) : 1;
+  const position = run.route?.valves.has(key) ?
+   (key === 'V0-QN41' ? 0 : run.movement.positions[key] ?? 1) : 1;
   const x = geometry.x;
   const shift = (x[1] + x[2] - x[position] - x[position + 1]) / 2;
   spool.dataset.position = position;
@@ -375,9 +404,50 @@ function sy750PassagePath(node, inlet, outlet, arrow) {
  if (!a || !b) return [];
  if (!arrow) return [a, b];
  const [x, start, end] = arrow;
+ return [a, sy750LocalPoint(node, x, start), sy750LocalPoint(node, x, end), b];
+}
+
+function sy750LocalPoint(node, x, y) {
  const angle = (node.rot || 0) * Math.PI / 180;
- return [a, ...[start, end].map(y => [node.x + x * Math.cos(angle) - y * Math.sin(angle),
-  node.y + x * Math.sin(angle) + y * Math.cos(angle)]), b];
+ return [node.x + x * Math.cos(angle) - y * Math.sin(angle),
+  node.y + x * Math.sin(angle) + y * Math.cos(angle)];
+}
+
+function sy750DrawAuxiliaryPassages(run, flowing) {
+ const seats = {'V0-QN31': {lines: /^M(?:4\.33 -16\.48|4\.33 14\.95)/, x: -7},
+  'V0-QN47': {lines: /^M(?:-27\.97 14\.86|-4\.4 (?:14\.86|-16\.58))/, x: 7}};
+ const flow = new Set(flowing.map(({valve}) => valve));
+ for (const [key, {lines, x}] of Object.entries(seats)) {
+  const node = run.parts.get(key);
+  const shape = node && bc.querySelector('[data-node="' + node.id + '"] .sym');
+  if (!shape) continue;
+  let seat = shape.querySelector('[data-sy750-poppet]');
+  if (!seat) {
+   const def = sy750SheetDefinition(node);
+   const parts = def.paths.filter(([d]) => lines.test(d));
+   if (!parts.length) continue;
+   shape.innerHTML = '<title>' + tagEscape(def.code + ' · ' + def.title) + '</title>' +
+    sy750InkMarkup(def.paths.filter(path => !parts.includes(path))) +
+    '<g data-sy750-poppet>' + sy750InkMarkup(parts) + '</g>';
+   seat = shape.querySelector('[data-sy750-poppet]');
+  }
+  seat.style.transform = 'translateX(' + (flow.has(key) ? x : 0) + 'px)';
+ }
+ return flowing.map(({valve, inlet, outlet, role}) => {
+  const node = run.parts.get(valve);
+  const points = sy750PassagePath(node, inlet, outlet);
+  const [left, top, right, bottom] = sy750SheetDefinition(node).bounds;
+  const inside = valve === 'V0-QN31' ? [17.8, -.76] : valve === 'V0-QN47' ? [-17.8, -.86] : null;
+  if (inside) points.splice(1, 0, sy750LocalPoint(node, ...inside));
+  // These assemblies have multiple internal functions. Mark the selected
+  // assembly where the exact internal passage has not been mapped.
+  const overlay = inside || valve === 'V0-QN41' || valve.startsWith('AL') ?
+   sy750FlowPath(points, role === 'supply' ? 'feed' : 'return') :
+   '<rect class="sy750AuxiliarySelected" x="' + left + '" y="' + top + '" width="' + (right - left) +
+   '" height="' + (bottom - top) + '" rx="4" vector-effect="non-scaling-stroke" transform="translate(' +
+   node.x + ' ' + node.y + ') rotate(' + (node.rot || 0) + ')"/>';
+  return '<g data-sy750-auxiliary-flow="' + valve + '">' + overlay + '</g>';
+ });
 }
 
 function sy750UpdateChecks(run, active) {
@@ -451,7 +521,7 @@ function sy750DrawSimulation() {
  bc.querySelector('.sy750RunOverlay')?.remove();
  run.elements = [];
  const pressurized = run.state && run.state.differential !== 0;
- const activeParts = new Map(pressurized ? run.movement.work.map(part => [part.key, part.inlet]) : []);
+ const activeParts = new Map(pressurized && run.movement ? run.movement.work.map(part => [part.key, part.inlet]) : []);
  for (const [key] of run.motion) {
   const node = run.parts.get(key);
   const shape = node && bc.querySelector('[data-node="' + node.id + '"] .sym');
@@ -470,12 +540,15 @@ function sy750DrawSimulation() {
  sy750UpdateValves(run);
  sy750MoveReliefArrows(run);
  sy750DrawOperators(run);
- if (!run.route) {
+ const mode = sy750HydraulicMode.value;
+ const route = mode === 'auxiliary' ? run.auxiliary.get(sy750ReliefSelect.value) : run.route;
+ if (!route) {
   sy750UpdateChecks(run, new Set());
+  sy750DrawAuxiliaryPassages(run, []);
   return;
  }
- const {route, state, movement} = run;
- const mode = sy750HydraulicMode.value;
+ const {state, movement} = run;
+ const pumpConnected = mode === 'work' || mode === 'pump';
  const checks = new Set(state.moving ? route.valves : []);
  const segments = new Map();
  const append = (steps, role, moving = true) => {
@@ -486,11 +559,12 @@ function sy750DrawSimulation() {
  };
  const openings = [];
  let tankFlow = state.moving;
- if (mode !== 'external' && pressurized) {
+ if (pumpConnected && pressurized) {
   append(route.supply.values(), state.moving ? 'feed' : 'pressure', state.moving);
   if (state.moving) append(route.exhaust.values(), 'return');
  }
  for (const item of [route.main, ...route.protections]) {
+  if (!item) continue;
   const status = state.states.get(item.key);
   const active = status === 'open';
   if (!status || !pressurized) continue;
@@ -503,7 +577,7 @@ function sy750DrawSimulation() {
   append(inlet, 'feed');
   append(item.drain, 'return');
   if (mode === 'pump' && item.target === 'cross') append(route.exhaust.values(), 'return');
-  if (mode !== 'external') for (const key of item.checks) checks.add(key);
+  if (pumpConnected) for (const key of item.checks) checks.add(key);
   tankFlow ||= item.target !== 'cross' || mode === 'pump';
   openings.push(item);
  }
@@ -521,11 +595,14 @@ function sy750DrawSimulation() {
   const fed = contact.role === 'supply';
   const carriesFlow = state.moving || (mode === 'pump' && openings.some(item => item.target !== 'main' &&
    (fed || item.target === 'cross')));
-  if (mode !== 'external' && (carriesFlow || fed && pressurized)) {
+  if (pumpConnected && (carriesFlow || fed && pressurized)) {
    paths.push(sy750FlowPath(sy750WorkContactPath(run.parts.get(contact.valve), contact),
     carriesFlow ? fed ? 'feed' : 'return' : 'pressure', carriesFlow));
   }
  }
+ const flowing = [...route.auxiliaryContacts.values()].filter(({role}) => state.moving ||
+  (mode === 'pump' && openings.some(item => item.target !== 'main' && (role === 'supply' || item.target === 'cross'))));
+ paths.push(...sy750DrawAuxiliaryPassages(run, flowing));
  for (const item of openings) {
   const node = run.parts.get(item.key);
   const [left, top, right, bottom] = sy750SheetDefinition(node).bounds;
@@ -541,7 +618,7 @@ function sy750DrawSimulation() {
   paths.push(sy750FlowPath(sy750PassagePath(run.parts.get(key), inlet, outlet), key === 'CM-RM9' ? 'return' : 'feed'));
  }
  sy750UpdateChecks(run, checks);
- for (const part of movement.work.filter(item => item.type === 'motor' && state.moving)) {
+ for (const part of (movement?.work || []).filter(item => item.type === 'motor' && state.moving)) {
   const node = run.parts.get(part.key);
   const [, , r] = sy750SheetDefinition(node).bounds;
   const direction = /Bs|Bt/.test(run.movement.label) ? ' sy750Reverse' : '';
