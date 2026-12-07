@@ -13,6 +13,29 @@ const sy750SimulationModel = (() => {
  const arm1 = [...p2Parallel, 'V0-QN40:G1', 'V0-QN40:G2', 'V0-QN44:U3'];
  const boom2 = [...p2Parallel, 'V0-RM17:G1', 'V0-RM17:G2', 'V0-QN29:U3'];
  const returnInlet = 'CM-RM9:G2';
+ const mainRelief = {key: 'V0-QN14', inlet: 'G1', outlet: 'R', setpoint: 34.3, target: 'main'};
+ // Thresholds and directions marked on the source sheet. Travel reliefs
+ // discharge into the other work line; the other listed port reliefs go to R.
+ const reliefs = [
+  mainRelief,
+  ...['QN30', 'QN33', 'QN36', 'QN37', 'QN39', 'QN45', 'QN46'].map(code => {
+   const genericPorts = code === 'QN33' || code === 'QN39';
+   return {key: 'V0-' + code, inlet: genericPorts ? 'G1' : 'P', outlet: genericPorts ? 'G2' : 'T',
+    setpoint: 39, target: 'return'};
+  }),
+  ...[['AL2-QN61', 'G1'], ['AL2-QN62', 'G2'], ['AL3-QN67', 'G1'], ['AL3-QN68', 'G2']]
+   .map(([key, inlet]) => ({key, inlet, outlet: inlet === 'G1' ? 'G2' : 'G1', setpoint: 28, target: 'return'})),
+  ...[['AL5-QN53', 'G1', 'G2', [13.6, 13.04, -12.12]], ['AL5-QN54', 'G1', 'G2', [-2.46, -12.88, 12.25]],
+   ['AL4-QN57', 'G2', 'G1', [11.6, -12.77, 12.37]], ['AL4-QN58', 'G1', 'G2', [-9.45, 11.66, -13.47]]]
+   .map(([key, inlet, outlet, arrow]) => ({key, inlet, outlet, arrow, setpoint: 34.3, target: 'cross'}))
+ ];
+ const pumpChecks = {'GP-GP1:P': 'V0-RM11', 'GP-GP2:P': 'V0-RM10'};
+ const checks = {
+  'V0-RM10': 'P>A', 'V0-RM11': 'P>A', 'V0-RM12': 'G1>G2', 'V0-RM14': 'G1>G2',
+  'V0-RM17': 'G1>G2', 'V0-RM20': 'G2>G1', 'V0-RM21': 'G2>G1', 'V0-RM27': 'G1>G2',
+  'V0-RM19': 'G2>G1', 'V0-RM18': 'P>A', 'V0-RM23': 'P>A', 'V0-RM25': 'P>A',
+  'V0-RM29': 'P>A', 'V0-RM30': 'P>A', 'CM-RM9': 'G2>G1'
+ };
  const viaReturn = port => [port, returnInlet];
  const movements = [];
  const add = (group, entries) => entries.forEach(([label, operator, pilot, work, supply, exhaust]) =>
@@ -98,6 +121,18 @@ const sy750SimulationModel = (() => {
   'V0-QN43': [['U2>Ba'], ['U3>L3'], ['U2>L2', 'Ba>U1']],
   'V0-QN44': [['U3>L3', 'Ba1>U5'], ['U2>L2'], ['U3>Ba1', 'L3>U4']]
  };
+ // Auxiliary routes whose opening depends on the shown pilot / work command.
+ const auxiliary = {
+  'V0-QN15': {'P1>G2': '*', 'G1>G3': '*'},
+  'V0-QN22': {'G1>G2': 'XAs XBs'},
+  'V0-QN27': {'G1>G2': 'XAb1 XBb1'},
+  'V0-QN31': {'G1A>G2': 'XBb1'},
+  'V0-QN40': {'G1>G2': 'XAa1 XBa1'},
+  'V0-QN41': {'G1>G2': 'XBa1'},
+  'V0-QN47': {'G2>G1': 'XAa1', 'G1>G2': 'XBa1'},
+  'AL4-QN56': {'G2>G7': 'XAtR', 'G8>G3': 'XAtR', 'G3>G8': 'XBtR', 'G7>G2': 'XBtR'},
+  'AL5-QN52': {'G2>G7': 'XAtL', 'G8>G3': 'XAtL', 'G3>G8': 'XBtL', 'G7>G2': 'XBtL'}
+ };
 
  // Cell indices are in the order drawn on the source sheet, with 1 in neutral.
  const positions = {
@@ -127,6 +162,7 @@ const sy750SimulationModel = (() => {
   const ports = new Map();
   function resolve(point) {
    if (ports.has(point)) return ports.get(point);
+   if (point.startsWith('j:')) return adj.has(point) ? point : null;
    const [name, port] = point.split(':');
    const node = parts.get(name);
    const key = node && hasPort(node, port) ? node.id + ':' + port : null;
@@ -145,6 +181,8 @@ const sy750SimulationModel = (() => {
    connect(edge.a, edge.b, edge);
    connect(edge.b, edge.a, edge);
   }
+  // Open end of the return pipe inside the reservoir on the source sheet.
+  const tank = sheet.bj?.find(joint => joint.sourceEnd && joint.x === 3962 && joint.y === 4898);
   function trace(from, to) {
    const start = resolve(from);
    const end = resolve(to);
@@ -164,10 +202,54 @@ const sy750SimulationModel = (() => {
    for (let step = previous.get(end); step; step = previous.get(step.from)) route.push(step);
    return route.reverse();
   }
+  function workProtections(movement) {
+   const routes = [];
+   for (const relief of reliefs) {
+    if (relief.target === 'main') continue;
+    const inlet = relief.key + ':' + relief.inlet;
+    const outlet = relief.key + ':' + relief.outlet;
+    const branch = movement.work.map(part => ({
+     feed: trace(to(part, 'inlet'), inlet),
+     drain: trace(outlet, relief.target === 'cross' ? to(part, 'outlet') : returnInlet)
+    })).filter(path => path.feed);
+    if (!branch.length) continue;
+    const pumped = [];
+    const pumpCheckSections = new Set();
+    for (const chain of movement.supply) {
+     const [lastFrom, chamber] = chain.slice(-2);
+     if (!trace(chamber, inlet)) continue;
+     const toRelief = trace(lastFrom, inlet);
+     if (!toRelief) continue;
+     pumped.push(...toRelief);
+     for (let i = 0; i < chain.length - 2; i += 2) {
+      pumped.push(...trace(chain[i], chain[i + 1]));
+      const valve = chain[i + 1].split(':')[0];
+      if (checks[valve]) pumpCheckSections.add(valve);
+     }
+    }
+    routes.push({...relief, feed: branch.flatMap(path => path.feed), pumped, checks: [...pumpCheckSections],
+     drain: branch.find(path => path.drain)?.drain ?? null});
+   }
+   return routes;
+  }
+  function mainProtection(movement) {
+   const pumps = [...new Set(movement.supply.map(chain => chain[0]))];
+   const outlet = trace('V0-QN14:R', returnInlet);
+   const feeds = pumps.map(pump => {
+    const check = pumpChecks[pump];
+    if (!check) return null;
+    const fromPump = trace(pump, check + ':P');
+    const toRelief = trace(check + ':A', 'V0-QN14:G1');
+    return fromPump && toRelief && {check, feed: [...fromPump, ...toRelief]};
+   });
+   return {...mainRelief, feed: feeds.filter(Boolean).flatMap(item => item.feed),
+    checks: feeds.filter(Boolean).map(item => item.check),
+    drain: feeds.every(Boolean) ? outlet : null};
+  }
   function solve(movement) {
    const colors = {supply: new Map(), exhaust: new Map()};
    const valves = new Set();
-  const workContacts = new Map();
+   const workContacts = new Map();
    for (const part of movement.work) {
     const inlet = to(part, 'inlet');
     const outlet = to(part, 'outlet');
@@ -178,6 +260,7 @@ const sy750SimulationModel = (() => {
    for (const pump of ['GP-GP1:P', 'GP-GP2:P']) {
     if (trace(pump, returnInlet)) return {error: 'A descarga ' + pump + ' está ligada diretamente ao retorno.'};
    }
+   const pilot = movement.pilot.split(' / ')[0];
    for (const [role, paths] of Object.entries(colors)) {
     for (const chain of movement[role]) {
      for (let i = 0; i < chain.length; i += 2) {
@@ -190,8 +273,13 @@ const sy750SimulationModel = (() => {
        const [other, outlet] = chain[i + 2].split(':');
        const cells = passages[valve];
        const position = movement.positions[valve] ?? 1;
-       if (valve !== other || (cells && !cells[position].includes(inlet + '>' + outlet))) {
-        return {error: 'Passagem fechada no carretel ' + valve + ' · ' + inlet + ' → ' + outlet};
+       const direction = inlet + '>' + outlet;
+       const command = auxiliary[valve]?.[direction];
+       const permitted = cells ? cells[position].includes(direction) : checks[valve] ? checks[valve] === direction :
+        command === '*' || command?.split(' ').includes(pilot);
+       if (valve !== other || !permitted) {
+        return {error: (cells ? 'Passagem fechada no carretel ' : 'Passagem bloqueada em ') +
+         valve + ' · ' + inlet + ' → ' + outlet};
        }
        if (cells && position !== 1) {
         workContacts.set(to, {valve, port: inlet, position, role, entering: true});
@@ -205,10 +293,29 @@ const sy750SimulationModel = (() => {
    for (const id of colors.supply.keys()) {
     if (colors.exhaust.has(id)) return {error: 'As rotas de alimentação e retorno compartilham uma ligação.'};
    }
-  return {...colors, valves, parts, workContacts};
+   const filterIn = trace('CM-RM9:G1', 'CM-F4:P');
+   const filterOut = tank && trace('CM-F4:T', tank.key);
+   return {...colors, valves, parts, workContacts, protections: workProtections(movement),
+    main: mainProtection(movement), tankReturn: filterIn && filterOut && [...filterIn, ...filterOut]};
   }
   return {solve, trace, parts};
  }
- return {movements, create};
+ function operatingState(route, mode, pressure, atLimit) {
+  const test = mode !== 'work';
+  const states = new Map();
+  const candidates = mode === 'external' ? route.protections : [route.main, ...route.protections];
+  // Ideal ports share one pressure difference in this test. The lowest
+  // effective setting limits it. Unmapped exits must never animate as open.
+  const limit = Math.min(...candidates.map(item => item.setpoint));
+  const open = test && pressure >= limit;
+  for (const item of [route.main, ...route.protections]) {
+   if (!candidates.includes(item)) continue;
+   const atThreshold = open && item.setpoint === limit;
+   const linked = item.drain && (mode !== 'pump' || item.target === 'main' || item.pumped.length);
+   states.set(item.key, !linked ? 'unverified' : atThreshold ? 'open' : 'closed');
+  }
+  return {states, moving: !test && !atLimit, differential: test ? Math.min(pressure, limit) : null};
+ }
+ return {movements, reliefs, checks, create, operatingState};
 })();
 if (typeof module === 'object' && module.exports) module.exports = sy750SimulationModel;

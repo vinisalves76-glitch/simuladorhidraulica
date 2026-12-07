@@ -39,6 +39,23 @@
 .sy750RunPanel #sy750Stop { background: #a82339; border-color: #a82339; color: #fff; font-weight: 700; }
 .sy750RunPanel p { margin: 0; min-height: 1.45em; }
 .sy750RunReadout { gap: 4px 14px; }
+.sy750Hydraulics { border-top: 1px solid #dce5ef; padding-top: 4px; }
+.sy750Hydraulics summary { cursor: pointer; width: fit-content; font-weight: 650; }
+.sy750HydraulicsFields, .sy750HydraulicsFields label { display: flex; align-items: center; flex-wrap: wrap; gap: 5px 8px; }
+.sy750HydraulicsFields { gap: 5px 12px; margin: 5px 0 2px; }
+.sy750HydraulicsFields label[hidden] { display: none; }
+.sy750HydraulicsFields select, .sy750HydraulicsFields input {
+ border: 1px solid #aebfd4;
+ border-radius: 4px;
+ background: #fff;
+ color: #263a53;
+ padding: 3px 5px;
+ font: inherit;
+}
+.sy750HydraulicsFields input { width: 7ch; }
+#sy750ReliefStatus { font-weight: 650; }
+#sy750ReliefStatus[data-state="open"] { color: #007253; }
+#sy750ReliefStatus[data-state="unverified"] { color: #9b311c; }
 #sy750Course { display: flex; flex-wrap: wrap; gap: 5px 12px; }
 #sy750Course[hidden] { display: none; }
 .sy750CourseMeter { display: inline-flex; align-items: center; gap: 5px; font-variant-numeric: tabular-nums; }
@@ -86,7 +103,12 @@
 }
 .sy750-feed { stroke: #c9333d; }
 .sy750-return { stroke: #187bb9; }
-[data-sy750-spool], [data-sy750-pilot-stem] { transition: transform .18s ease-out; }
+.sy750-pressure { stroke: #ac3e4c; stroke-width: 2px; }
+.sy750-relief { stroke: #007b59; }
+.sy750ReliefOpen { fill: #00a7771a; stroke: #007b59; stroke-width: 1.7px; }
+[data-sy750-spool], [data-sy750-pilot-stem], [data-sy750-check-ball], [data-sy750-relief-arrow] {
+ transition: transform .18s ease-out;
+}
 .sy750PilotPressed [data-sy750-pilot-stem] { transform: scaleX(.78); }
 .sy750SpoolSelectedCell {
  fill: #8b63ff22;
@@ -104,7 +126,6 @@
  animation: sy750MotorMove calc(1.4s / var(--sy750-playback, 1)) linear infinite;
 }
 .sy750MotorMoving.sy750Reverse { animation-direction: reverse; }
-.sy750AtLimit .sy750FlowPulse { display: none; }
 @keyframes sy750FlowMove { to { stroke-dashoffset: -13px; } }
 @keyframes sy750MotorMove { to { stroke-dashoffset: -10px; } }
 @media (max-width: 740px) {
@@ -114,5 +135,5 @@
 @media (prefers-reduced-motion: reduce) {
  .sy750FlowPulse { display: none; }
  .sy750MotorMoving { animation: none; }
- [data-sy750-spool], [data-sy750-pilot-stem] { transition: none; }
+ [data-sy750-spool], [data-sy750-pilot-stem], [data-sy750-check-ball], [data-sy750-relief-arrow] { transition: none; }
 }

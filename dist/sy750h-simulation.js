@@ -4,6 +4,9 @@ const sy750RunCommands = $('sy750RunCommands');
 const sy750RunStatus = $('sy750RunStatus');
 const sy750Course = $('sy750Course');
 const sy750Playback = $('sy750Playback');
+const sy750HydraulicMode = $('sy750HydraulicMode');
+const sy750TestPressure = $('sy750TestPressure');
+const sy750ReliefSelect = $('sy750ReliefSelect');
 let sy750Run = null;
 let sy750PlaybackRate = 1;
 
@@ -20,6 +23,12 @@ for (const movement of sy750SimulationModel.movements) {
  sy750Groups.get(movement.group).push(movement);
 }
 const sy750OperatorNames = {LE: 'Joystick esquerdo', LD: 'Joystick direito', PED: 'Pedal'};
+// Centers of the original arrow shafts for the horizontally drawn reliefs.
+const sy750ReliefArrowY = {
+ 'V0-QN14': -41.01, 'V0-QN30': 17.48, 'V0-QN33': 21.92, 'V0-QN36': -16.98,
+ 'V0-QN37': 17.47, 'V0-QN39': 11.64, 'V0-QN45': -16.51, 'V0-QN46': -17.14,
+ 'AL2-QN61': 19.19, 'AL2-QN62': 19.18, 'AL3-QN67': 19.18, 'AL3-QN68': 19.19
+};
 // Original spool cell bounds locate the painted positions and their center.
 const sy750SpoolCells = {
  'V0-QN16': {x: [-84.86, 1.33, 87.54, 173.75], y: [-24.09, 26.21],
@@ -42,7 +51,7 @@ sy750RunCommands.innerHTML = [...sy750Groups].map(([group, movements]) =>
  tagEscape(movement.id) + '">' + tagEscape(movement.label) + '</button>').join('') + '</div></div>').join('');
 
 function sy750StartSimulation() {
- const graph = sy750SimulationModel.create({bn, be}, (node, port) => Object.hasOwn(bports(node), port));
+ const graph = sy750SimulationModel.create({bn, be, bj}, (node, port) => Object.hasOwn(bports(node), port));
  const results = new Map(sy750SimulationModel.movements.map(movement => [movement.id, graph.solve(movement)]));
  if ([...results.values()].every(result => result.error)) {
   const message = 'Nenhum percurso de trabalho está completo. Abra a folha SY750H PRO pela biblioteca ou restaure suas ligações.';
@@ -58,7 +67,10 @@ function sy750StartSimulation() {
   }
  }
  sy750Run = {results, parts: graph.parts, motion, movement: null, lastMovement: null,
-  route: null, frame: null, time: 0, elements: [], meters: []};
+  route: null, frame: null, time: 0, elements: [], meters: [], atLimit: false, state: null};
+ sy750HydraulicMode.value = 'work';
+ sy750TestPressure.value = '32';
+ $('sy750TestPressureField').hidden = true;
  for (const button of sy750RunCommands.querySelectorAll('[data-sy750-command]')) {
   const result = results.get(button.dataset.sy750Command);
   button.classList.toggle('sy750Unavailable', !!result.error);
@@ -101,11 +113,13 @@ function sy750Neutral(message = 'Neutro · movimentos parados.') {
  if (sy750Run.frame !== null) cancelAnimationFrame(sy750Run.frame);
  sy750Run.frame = null;
  sy750Run.movement = sy750Run.route = null;
+ sy750Run.state = null;
  sy750RunStatus.textContent = message;
  $('sy750FocusActuator').disabled = !sy750Run.lastMovement;
  $('sy750FocusSpools').disabled = !sy750Run.lastMovement;
  for (const button of sy750RunCommands.querySelectorAll('[aria-pressed]')) button.setAttribute('aria-pressed', 'false');
  $('sy750Neutral').setAttribute('aria-pressed', 'true');
+ sy750UpdateProtectionOptions();
  sy750DrawSimulation();
 }
 
@@ -132,17 +146,41 @@ function sy750Command(id) {
  $('sy750Neutral').setAttribute('aria-pressed', 'false');
  $('sy750FocusActuator').disabled = false;
  $('sy750FocusSpools').disabled = false;
- const operator = sy750Run.parts.get(movement.operator);
- sy750RunStatus.textContent = movement.group + ' · ' + movement.label + ' · ' +
-  (operator ? sy750SheetDefinition(operator).code + ' → ' : '') + movement.pilot;
  sy750ShowCourse(movement);
+ sy750UpdateProtectionOptions();
+ sy750RefreshOperation();
+}
+
+function sy750RefreshOperation() {
+ const run = sy750Run;
+ if (!run?.movement) {
+  sy750ProtectionReadout();
+  return;
+ }
+ if (run.frame !== null) cancelAnimationFrame(run.frame);
+ run.frame = null;
+ run.time = 0;
+ const movement = run.movement;
+ const linear = movement.work.every(part => part.type === 'cylinder');
+ run.atLimit = linear && movement.work.every(part => run.motion.get(part.key) === (part.direction > 0 ? 1 : 0));
+ const mode = sy750HydraulicMode.value;
+ run.state = sy750SimulationModel.operatingState(run.route, mode, clamp(Number(sy750TestPressure.value), 0, 50), run.atLimit);
+ const operator = run.parts.get(movement.operator);
+ const openings = [...run.state.states].filter(([, state]) => state === 'open')
+  .map(([key]) => sy750SheetDefinition(run.parts.get(key)).code);
+ const status = openings.length ? 'Em alívio · ' + openings.join(' / ') :
+  mode !== 'work' ? (run.state.differential ? 'Pressurizado sem vazão' : 'Sem pressão de ensaio') :
+   run.atLimit ? 'Fim de curso · sem vazão no atuador' : 'Em movimento';
+ sy750RunStatus.textContent = movement.group + ' · ' + movement.label + ' · ' +
+  (operator ? sy750SheetDefinition(operator).code + ' → ' : '') + movement.pilot + ' · ' + status;
+ sy750ProtectionReadout();
  sy750DrawSimulation();
- if (movement.work.some(part => part.type === 'cylinder')) sy750Run.frame = requestAnimationFrame(sy750Advance);
+ if (linear && run.state.moving) run.frame = requestAnimationFrame(sy750Advance);
 }
 
 function sy750Advance(time) {
  const run = sy750Run;
- if (!run?.movement) return;
+ if (!run?.movement || !run.state.moving) return;
  const step = run.time ? Math.max(0, time - run.time) * sy750PlaybackRate / 3200 : 0;
  run.time = time;
  let atLimit = true;
@@ -154,12 +192,57 @@ function sy750Advance(time) {
  sy750MovePistons();
  if (atLimit) {
   run.frame = null;
-  const {group, pilot} = run.movement;
-  const overlay = bc.querySelector('.sy750RunOverlay');
-  overlay?.classList.add('sy750AtLimit');
-  sy750RunStatus.textContent = group + ' · Fim de curso · ' + pilot + ' · Selecione o sentido oposto ou Neutro.';
+  sy750RefreshOperation();
  } else run.frame = requestAnimationFrame(sy750Advance);
 }
+
+function sy750UpdateProtectionOptions() {
+ const run = sy750Run;
+ const current = sy750ReliefSelect.value;
+ const relevant = run.route?.protections.map(item => item.key) || [];
+ const all = sy750SimulationModel.reliefs.filter(item => run.parts.get(item.key));
+ const options = list => list.map(item => '<option value="' + item.key + '">' +
+  tagEscape(item.key.replace('-', ' · ')) + ' · ' + fmt(item.setpoint, Number.isInteger(item.setpoint) ? 0 : 1) +
+  ' MPa</option>').join('');
+ const active = all.filter(item => relevant.includes(item.key));
+ sy750ReliefSelect.innerHTML = (active.length ? '<optgroup label="Proteções da via acionada">' +
+  options(active) + '</optgroup><optgroup label="Outras proteções">' +
+  options(all.filter(item => !relevant.includes(item.key))) + '</optgroup>' : options(all));
+ sy750ReliefSelect.value = relevant.includes(current) ? current : relevant[0] ?? current;
+ if (!sy750ReliefSelect.value) sy750ReliefSelect.selectedIndex = 0;
+ sy750ProtectionReadout();
+}
+
+function sy750ProtectionReadout() {
+ const run = sy750Run;
+ if (!run) return;
+ const key = sy750ReliefSelect.value;
+ const valve = sy750SimulationModel.reliefs.find(item => item.key === key);
+ const mode = sy750HydraulicMode.value;
+ const state = run.state?.states.get(key);
+ const labels = {closed: 'Fechada', open: valve?.target === 'cross' ? 'Aberta · descarrega na via oposta' :
+  'Aberta · descarrega para o retorno', unverified: 'Percurso incompleto'};
+ const delta = run.state?.differential;
+ $('sy750FocusRelief').disabled = !valve;
+ $('sy750ReliefStatus').textContent = (labels[state] ?? 'Fora da via ativa') +
+  (state && delta != null ? ' · Δp no ensaio ' + fmt(delta, 1) + ' MPa' : '');
+ $('sy750ReliefStatus').dataset.state = state || '';
+ $('sy750HydraulicHelp').textContent = mode === 'work' ?
+  'O vermelho sem movimento indica pressão retida. Use um ensaio para variar a pressão e observar a abertura.' :
+  mode === 'pump' ? 'Selecione o comando. O ensaio mantém o atuador bloqueado e considera o ajuste nominal do alívio principal.' :
+   'Selecione o comando para definir a via ensaiada. A carga externa pressuriza essa via com o atuador parado e a bomba fora do ensaio.';
+}
+
+sy750HydraulicMode.onchange = () => {
+ $('sy750TestPressureField').hidden = sy750HydraulicMode.value === 'work';
+ sy750RefreshOperation();
+};
+sy750TestPressure.oninput = sy750RefreshOperation;
+sy750ReliefSelect.onchange = sy750ProtectionReadout;
+$('sy750FocusRelief').onclick = () => {
+ const node = sy750Run?.parts.get(sy750ReliefSelect.value);
+ if (node) sy750BoundsZoom(node.x - 250, node.y - 150, node.x + 250, node.y + 150);
+};
 
 function sy750MovePistons() {
  for (const {key, piston, head, rod} of sy750Run.elements) {
@@ -279,9 +362,75 @@ function sy750UpdateValves(run) {
  }
 }
 
-function sy750FlowPath(points, role) {
+function sy750FlowPath(points, role, moving = true) {
+ if (points.length < 2) return '';
  const trace = ' d="' + routeD(points) + '" vector-effect="non-scaling-stroke"/>';
- return '<path class="sy750Flow sy750-' + role + '"' + trace + '<path class="sy750FlowPulse"' + trace;
+ return '<path class="sy750Flow sy750-' + role + '"' + trace +
+  (moving ? '<path class="sy750FlowPulse"' + trace : '');
+}
+
+function sy750PassagePath(node, inlet, outlet, arrow) {
+ const a = bport(bkey(node.id, inlet));
+ const b = bport(bkey(node.id, outlet));
+ if (!a || !b) return [];
+ if (!arrow) return [a, b];
+ const [x, start, end] = arrow;
+ const angle = (node.rot || 0) * Math.PI / 180;
+ return [a, ...[start, end].map(y => [node.x + x * Math.cos(angle) - y * Math.sin(angle),
+  node.y + x * Math.sin(angle) + y * Math.cos(angle)]), b];
+}
+
+function sy750UpdateChecks(run, active) {
+ for (const [key, direction] of Object.entries(sy750SimulationModel.checks)) {
+  const node = run.parts.get(key);
+  const shape = node && bc.querySelector('[data-node="' + node.id + '"] .sym');
+  if (!shape) continue;
+  let seat = shape.querySelector('[data-sy750-check-ball]');
+  if (!seat) {
+   const def = sy750SheetDefinition(node);
+   const ball = def.paths.find(([d]) => (d.match(/C/g) || []).length === 4 &&
+    d.match(/^M([\d. -]+)/)?.[1] === d.match(/C[\d. -]+$/)?.[0].split(' ').slice(-2).join(' '));
+   if (!ball) continue;
+   shape.innerHTML = '<title>' + tagEscape(def.code + ' · ' + def.title) + '</title>' +
+    sy750InkMarkup(def.paths.filter(path => path !== ball)) + '<g data-sy750-check-ball>' + sy750InkMarkup([ball]) + '</g>';
+   seat = shape.querySelector('[data-sy750-check-ball]');
+   if (!seat) continue;
+  }
+  const [inlet, outlet] = direction.split('>');
+  const ports = bports(node);
+  if (!ports[inlet] || !ports[outlet]) continue;
+  const [x, y] = ports[inlet];
+  const [u, v] = ports[outlet];
+  const amount = active.has(key) ? 4 / (Math.hypot(u - x, v - y) || 1) : 0;
+  seat.style.transform = 'translate(' + ((u - x) * amount).toFixed(2) + 'px, ' + ((v - y) * amount).toFixed(2) + 'px)';
+ }
+}
+
+function sy750MoveReliefArrows(run) {
+ for (const {key, inlet} of sy750SimulationModel.reliefs) {
+  const y = sy750ReliefArrowY[key];
+  const node = run.parts.get(key);
+  const shape = y != null && node && bc.querySelector('[data-node="' + node.id + '"] .sym');
+  if (!shape) continue;
+  let arrow = shape.querySelector('[data-sy750-relief-arrow]');
+  if (!arrow) {
+   const def = sy750SheetDefinition(node);
+   const shaftAndHead = def.paths.filter(([d]) => {
+    const coords = d.match(/-?\d+(?:\.\d+)?/g).map(Number);
+    const ys = coords.filter((_, i) => i % 2);
+    return /^M[-\d .L]+$/.test(d) && (ys.length === 2 || ys.length === 4) &&
+     ys.every(n => Math.abs(n - y) < 5.2);
+   });
+   if (shaftAndHead.length !== 2) continue;
+   shape.innerHTML = '<title>' + tagEscape(def.code + ' · ' + def.title) + '</title>' +
+    sy750InkMarkup(def.paths.filter(path => !shaftAndHead.includes(path))) +
+    '<g data-sy750-relief-arrow>' + sy750InkMarkup(shaftAndHead) + '</g>';
+   arrow = shape.querySelector('[data-sy750-relief-arrow]');
+   if (!arrow) continue;
+  }
+  const open = run.state?.states.get(key) === 'open';
+  arrow.style.transform = 'translateY(' + (open ? bports(node)[inlet][1] - y : 0).toFixed(2) + 'px)';
+ }
 }
 
 function sy750WorkContactPath(node, contact) {
@@ -301,7 +450,8 @@ function sy750DrawSimulation() {
  if (!run || elVisible || medium !== 'hydraulic') return;
  bc.querySelector('.sy750RunOverlay')?.remove();
  run.elements = [];
- const activeParts = new Map(run.movement?.work.map(part => [part.key, part.inlet]));
+ const pressurized = run.state && run.state.differential !== 0;
+ const activeParts = new Map(pressurized ? run.movement.work.map(part => [part.key, part.inlet]) : []);
  for (const [key] of run.motion) {
   const node = run.parts.get(key);
   const shape = node && bc.querySelector('[data-node="' + node.id + '"] .sym');
@@ -312,40 +462,93 @@ function sy750DrawSimulation() {
   const rod = shape.querySelector('[data-sy750-chamber="B"]');
   if (!piston || !head || !rod) continue;
   const inlet = activeParts.get(key);
-  head.setAttribute('class', inlet === 'A' ? 'sy750ChamberFeed' : inlet ? 'sy750ChamberReturn' : '');
-  rod.setAttribute('class', inlet === 'B' ? 'sy750ChamberFeed' : inlet ? 'sy750ChamberReturn' : '');
+  head.setAttribute('class', inlet === 'A' ? 'sy750ChamberFeed' : inlet && run.state.moving ? 'sy750ChamberReturn' : '');
+  rod.setAttribute('class', inlet === 'B' ? 'sy750ChamberFeed' : inlet && run.state.moving ? 'sy750ChamberReturn' : '');
   run.elements.push({key, piston, head, rod});
  }
  sy750MovePistons();
  sy750UpdateValves(run);
+ sy750MoveReliefArrows(run);
  sy750DrawOperators(run);
- if (!run.route) return;
+ if (!run.route) {
+  sy750UpdateChecks(run, new Set());
+  return;
+ }
+ const {route, state, movement} = run;
+ const mode = sy750HydraulicMode.value;
+ const checks = new Set(state.moving ? route.valves : []);
+ const segments = new Map();
+ const append = (steps, role, moving = true) => {
+  for (const step of steps) {
+   if (step.edge.sourceReference) continue;
+   if (moving || !segments.has(step.edge.id)) segments.set(step.edge.id, {step, role, moving});
+  }
+ };
+ const openings = [];
+ let tankFlow = state.moving;
+ if (mode !== 'external' && pressurized) {
+  append(route.supply.values(), state.moving ? 'feed' : 'pressure', state.moving);
+  if (state.moving) append(route.exhaust.values(), 'return');
+ }
+ for (const item of [route.main, ...route.protections]) {
+  const status = state.states.get(item.key);
+  const active = status === 'open';
+  if (!status || !pressurized) continue;
+  if (item.target !== 'main') {
+   // While running, a pressurized relief branch can share a moving section.
+   append(item.feed, 'pressure', false);
+  }
+  if (!active) continue;
+  const inlet = mode === 'pump' && item.target !== 'main' ? item.pumped : item.feed;
+  append(inlet, 'feed');
+  append(item.drain, 'return');
+  if (mode === 'pump' && item.target === 'cross') append(route.exhaust.values(), 'return');
+  if (mode !== 'external') for (const key of item.checks) checks.add(key);
+  tankFlow ||= item.target !== 'cross' || mode === 'pump';
+  openings.push(item);
+ }
  const paths = [];
- for (const [role, steps] of [['feed', run.route.supply], ['return', run.route.exhaust]]) {
-  for (const {edge, forward} of steps.values()) {
-   // The paired off-page references are a graph connection, without a hose
-   // across the drawing. Render the visible route either side of the jump.
-   if (edge.sourceReference) continue;
-   const points = bedgePoints(edge);
-   if (points.length < 2) continue;
-   paths.push(sy750FlowPath(forward ? points : [...points].reverse(), role));
+ if (tankFlow && route.tankReturn) {
+  append(route.tankReturn, 'return');
+  checks.add('CM-RM9');
+  paths.push(sy750FlowPath(sy750PassagePath(run.parts.get('CM-F4'), 'P', 'T'), 'return'));
+ }
+ for (const {step: {edge, forward}, role, moving} of segments.values()) {
+  const points = bedgePoints(edge);
+  paths.push(sy750FlowPath(forward ? points : [...points].reverse(), role, moving));
+ }
+ for (const contact of route.workContacts.values()) {
+  const fed = contact.role === 'supply';
+  const carriesFlow = state.moving || (mode === 'pump' && openings.some(item => item.target !== 'main' &&
+   (fed || item.target === 'cross')));
+  if (mode !== 'external' && (carriesFlow || fed && pressurized)) {
+   paths.push(sy750FlowPath(sy750WorkContactPath(run.parts.get(contact.valve), contact),
+    carriesFlow ? fed ? 'feed' : 'return' : 'pressure', carriesFlow));
   }
  }
- for (const contact of run.route.workContacts.values()) {
-  paths.push(sy750FlowPath(sy750WorkContactPath(run.parts.get(contact.valve), contact),
-   contact.role === 'supply' ? 'feed' : 'return'));
+ for (const item of openings) {
+  const node = run.parts.get(item.key);
+  const [left, top, right, bottom] = sy750SheetDefinition(node).bounds;
+  paths.push('<g data-sy750-relief-open="' + item.key + '"><rect class="sy750ReliefOpen" x="' + (left - 4) +
+   '" y="' + (top - 4) + '" width="' + (right - left + 8) + '" height="' + (bottom - top + 8) +
+   '" rx="6" vector-effect="non-scaling-stroke" transform="translate(' + node.x + ' ' + node.y +
+   ') rotate(' + (node.rot || 0) + ')"/>' + sy750FlowPath(sy750PassagePath(node, item.inlet, item.outlet, item.arrow), 'relief') + '</g>');
  }
- for (const part of run.movement.work.filter(item => item.type === 'motor')) {
-  const node = run.route.parts.get(part.key);
+ for (const key of checks) {
+  const direction = sy750SimulationModel.checks[key];
+  if (!direction) continue;
+  const [inlet, outlet] = direction.split('>');
+  paths.push(sy750FlowPath(sy750PassagePath(run.parts.get(key), inlet, outlet), key === 'CM-RM9' ? 'return' : 'feed'));
+ }
+ sy750UpdateChecks(run, checks);
+ for (const part of movement.work.filter(item => item.type === 'motor' && state.moving)) {
+  const node = run.parts.get(part.key);
   const [, , r] = sy750SheetDefinition(node).bounds;
   const direction = /Bs|Bt/.test(run.movement.label) ? ' sy750Reverse' : '';
   paths.push('<g transform="translate(' + node.x + ' ' + node.y + ')">' +
    '<circle class="sy750MotorMoving' + direction + '" r="' + (r + 15) + '" vector-effect="non-scaling-stroke"/></g>');
  }
- const linearAtLimit = run.frame === null && run.movement.work.every(part => part.type === 'cylinder' &&
-  run.motion.get(part.key) === (part.direction > 0 ? 1 : 0));
- bc.insertAdjacentHTML('beforeend', '<g aria-hidden="true" class="sy750RunOverlay' +
-  (linearAtLimit ? ' sy750AtLimit' : '') + '">' + paths.join('') + '</g>');
+ bc.insertAdjacentHTML('beforeend', '<g aria-hidden="true" class="sy750RunOverlay">' + paths.join('') + '</g>');
 }
 
 sy750RunCommands.addEventListener('click', event => {

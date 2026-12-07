@@ -398,9 +398,12 @@ def extract(layout):
 def build_network(wires, dots):
     net = Network()
     dot_vertices = defaultdict(set)
-    # AL5: the branch toward QN53 meets the solid RM42–QN52 line at a T
-    # without a printed dot. Split this vector at the measured branch end.
-    tees = {"signal": (678.9, 107.6), "work": (434.41, 240.20)}
+    # Printed T contacts whose branches are separate PDF vectors.
+    tees = {
+        "signal": [(678.9, 107.6), (678.94, 94.235)],  # AL5/QN53, both work lines
+        "work": [(434.41, 240.20), (377.294, 228.765)],  # QN41 and QN37 inlet
+        "return": [(479.060, 179.308)],  # QN33 outlet after the RM19 branch
+    }
     for medium, pts, ink in wires:
         a, b = pts[0], pts[-1]
         if len(pts) == 2 and distance(a, b) > .3:
@@ -409,9 +412,9 @@ def build_network(wires, dots):
                 candidate, t = projected(dot, a, b)
                 if distance(candidate, dot) <= .095:
                     stops.append((t, candidate, j))
-            if medium in tees:
-                candidate, t = projected(tees[medium], a, b)
-                if .01 < t < .99 and distance(candidate, tees[medium]) <= .09:
+            for tee in tees.get(medium, ()):
+                candidate, t = projected(tee, a, b)
+                if .01 < t < .99 and distance(candidate, tee) <= EPSILON:
                     stops.append((t, candidate, None))
             if stops:
                 trace = [(0, a, None), *sorted(stops), (1, b, None)]
@@ -433,6 +436,10 @@ def build_network(wires, dots):
 
     dash_continuity(net, "pilot")
     dash_continuity(net, "signal")
+
+    # AL5/QN54 outlet and the shared travel work line use different PDF red tones.
+    qn54_return = (689.616, 102.552)
+    net.connect(net.vertex(qn54_return, "signal"), net.vertex(qn54_return, "work"), [])
 
     # On this sheet the QN22 outlet is painted as filled red vectors, not
     # strokes. Its two raised crossings stay separate from the bypass lines.
@@ -561,6 +568,7 @@ PUMP_TERMINALS = {
 }
 
 PRESSURE_CONTACTS = {
+    "CM-F4": {"P": ((396.2, 476.2), "return"), "T": ((396.2, 479.6), "return")},
     "V0-QN22": {"G1": ((435.42, 121.68), "work"), "G2": ((440.22, 123.94), "work")},
     "V0-QN23": {"U3": ((458.25, 127.94), "work")},
     "V0-QN27": {"G1": ((386.92, 149.83), "work"), "G2": ((384.22, 152.529), "work")},

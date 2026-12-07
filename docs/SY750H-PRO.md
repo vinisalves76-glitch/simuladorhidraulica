@@ -66,6 +66,16 @@ A derivação em T entre QN52, RM42 e QN53 na translação esquerda foi conectad
 | Esteira esquerda | XAtL / XBtL | QN21, QN52 e MM4, pelas vias AtL/BtL |
 | Esteira direita | XAtR / XBtR | QN16, QN56 e MM5, pelas vias Atr/Btr |
 
-O modelo executa movimentos isolados, em regime qualitativo. O traçado termina na entrada RM9 da galeria de retorno. As passagens dos carretéis e módulos auxiliares representam os estados de trabalho selecionados. A animação do curso e do giro é ilustrativa. A dinâmica dos reguladores, pilotagem, freios, regeneração, alívios da máquina e contingências depende da parametrização OEM. Também ficam pendentes medições de vazão, pressão e força, a circulação em neutro e os movimentos combinados. Os parâmetros e caminhos de calibração são tratados como pendentes de validação física.
+O modelo executa movimentos isolados, em regime qualitativo. As passagens dos carretéis e módulos auxiliares representam os estados de trabalho selecionados. A animação do curso e do giro é ilustrativa. A dinâmica dos reguladores, pilotagem, freios, regeneração e contingências depende da parametrização OEM. Também ficam pendentes as curvas de vazão, pressão e força, a circulação em neutro e os movimentos combinados.
 
 Verificações em JavaScript com DOM simulado: 12 comandos com alimentação e retorno, subida conjunta C2/C3, fim de curso, neutro mantendo posição, parada, abertura de uma linha de trabalho, curto entre câmaras e igualdade do JSON antes e depois da simulação. O ensaio de regressão do orifício fixo e do alívio da bancada também foi executado.
+
+## Pressão e válvulas de alívio
+
+A folha atual tem 218 símbolos, 1.338 ligações, 1.286 pontos de junção e 44 referências. As correções do PDF ligam a saída de QN33 ao retorno, a entrada de QN37 à via Bc, as duas derivações do par QN53/QN54 e os terminais do filtro F4. A vazão de retorno segue por RM9 e F4 à descarga desenhada dentro do reservatório CM, quando o trecho está completo.
+
+Em **Comando normal**, os pulsos acompanham a vazão ilustrativa e cessam no atuador ao atingir o fim de curso. A pressão sem vazão fica como traço vermelho mais fino. As retenções mapeadas só admitem o sentido indicado no desenho e o elemento móvel é animado nos caminhos com vazão.
+
+Em **Ensaio com bomba**, o comando permanece aplicado com o atuador bloqueado. O diferencial solicitado é limitado pelo menor ajuste nominal das proteções na via, incluindo o alívio principal QN14 de 34,3 MPa. Em **Ensaio de pressão externa**, a pressão é aplicada à via de trabalho selecionada por uma fonte didática externa, com a bomba fora do ensaio. Por exemplo, em **Lança → Subir**, QN33 permanece fechada a 38,9 MPa e abre a 39 MPa. A abertura fica verde no símbolo e o retorno tem pulsos azuis. Os ensaios usam limiares ideais, sem estimativa de vazão em L/min e sem curva de abertura, histerese, perdas ou resposta dos reguladores e do piloto de QN14.
+
+O modelo inclui uma proteção para cada sentido dos cilindros, quatro do giro e quatro de descarga cruzada da translação. QN39 é identificada na lista de válvulas no ramal auxiliar Ao, fora dos 12 comandos disponíveis.
