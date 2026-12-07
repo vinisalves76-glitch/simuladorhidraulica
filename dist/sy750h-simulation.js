@@ -208,7 +208,7 @@ function sy750RefreshOperation() {
 function sy750Advance(time) {
  const run = sy750Run;
  if (!run?.movement) return;
- const delta = run.time ? Math.min(80, Math.max(0, time - run.time)) * sy750PlaybackRate : 0;
+ const delta = run.time ? Math.max(0, time - run.time) * sy750PlaybackRate : 0;
  run.time = time;
  const sequence = run.sequence;
  if (sequence && sequence.phase !== 'work') {
