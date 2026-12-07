@@ -71,7 +71,7 @@ function sy750StartSimulation() {
   [key, graph.solveAuxiliaryPressure(key, name, y)]));
  sy750Run = {results, parts: graph.parts, motion, movement: null, lastMovement: null,
   route: null, auxiliary, frame: null, time: 0, elements: [], meters: [],
-  atLimit: false, state: null};
+  atLimit: false, state: null, sequence: null, bypass: graph.bypass, tankReturn: graph.tankReturn};
  sy750HydraulicMode.value = 'work';
  sy750TestPressure.value = '32';
  $('sy750TestPressureField').hidden = true;
@@ -89,7 +89,7 @@ function sy750StartSimulation() {
  $('runFeedback').hidden = true;
  bc.classList.add('sy750RunView');
  sy750RunPanel.hidden = false;
- sy750Neutral('Neutro · clique em uma válvula do joystick, em um pedal ou use os botões.');
+ sy750Neutral();
  cadSync();
  camApply();
  $('sy750Neutral').focus({preventScroll: true});
@@ -112,17 +112,19 @@ function sy750StopSimulation() {
  $('cadToolbar').querySelector('[data-cad="run"]')?.focus({preventScroll: true});
 }
 
-function sy750Neutral(message = 'Neutro · movimentos parados.') {
+function sy750Neutral(message) {
  if (!sy750Run) return;
  if (sy750Run.frame !== null) cancelAnimationFrame(sy750Run.frame);
  sy750Run.frame = null;
  sy750Run.movement = sy750Run.route = null;
- sy750Run.state = null;
+ sy750Run.state = sy750Run.sequence = null;
  if (sy750HydraulicMode.value === 'auxiliary') {
   sy750HydraulicMode.value = 'work';
   $('sy750TestPressureField').hidden = true;
  }
- sy750RunStatus.textContent = message;
+ const pumps = sy750Run.bypass.filter(item => item.runs).map(item => item.pump);
+ sy750RunStatus.textContent = message ?? (sy750HydraulicMode.value !== 'work' ? 'Neutro · ensaio parado.' :
+  'Neutro · ' + (pumps.length ? pumps.join(' e ') + ' em circulação para o tanque' : 'Descarga em neutro indisponível') + '.');
  $('sy750FocusActuator').disabled = !sy750Run.lastMovement;
  $('sy750FocusSpools').disabled = !sy750Run.lastMovement;
  for (const button of sy750RunCommands.querySelectorAll('[aria-pressed]')) button.setAttribute('aria-pressed', 'false');
@@ -147,6 +149,7 @@ function sy750Command(id) {
  if (sy750Run.frame !== null) cancelAnimationFrame(sy750Run.frame);
  sy750Run.movement = sy750Run.lastMovement = movement;
  sy750Run.route = route;
+ sy750Run.sequence = null;
  sy750Run.time = 0;
  sy750Run.frame = null;
  for (const button of sy750RunCommands.querySelectorAll('[data-sy750-command]')) {
@@ -167,8 +170,7 @@ function sy750RefreshOperation() {
  const auxiliary = mode === 'auxiliary' && run.auxiliary.get(sy750ReliefSelect.value);
  const movement = run.movement;
  if (!movement && !auxiliary) {
-  if (run.state) sy750Neutral();
-  sy750ProtectionReadout();
+  sy750Neutral();
   return;
  }
  if (run.frame !== null) cancelAnimationFrame(run.frame);
@@ -176,35 +178,55 @@ function sy750RefreshOperation() {
  run.time = 0;
  const linear = movement?.work.every(part => part.type === 'cylinder');
  run.atLimit = linear && movement.work.every(part => run.motion.get(part.key) === (part.direction > 0 ? 1 : 0));
+ if (mode === 'work' && !run.sequence) {
+  const missing = run.route.pilotTracks.find(track => !track.connected);
+  if (missing) {
+   sy750Neutral('Sinal piloto indisponível · ' + missing.ref);
+   return;
+  }
+  run.sequence = sy750BuildSequence(run);
+ } else if (mode !== 'work') run.sequence = null;
  run.state = sy750SimulationModel.operatingState(auxiliary || run.route, mode,
   clamp(Number(sy750TestPressure.value), 0, 50), run.atLimit);
  const operator = run.parts.get(movement?.operator);
  const openings = [...run.state.states].filter(([, state]) => state === 'open')
   .map(([key]) => sy750SheetDefinition(run.parts.get(key)).code);
- const status = openings.length ? 'Em alívio · ' + openings.join(' / ') :
+ const status = sy750SequenceText(run) || (openings.length ? 'Em alívio · ' + openings.join(' / ') :
   mode !== 'work' ? (run.state.differential ? 'Pressurizado sem vazão' : 'Sem pressão de ensaio') :
-   run.atLimit ? 'Fim de curso · sem vazão no atuador' : 'Em movimento';
+   run.atLimit ? 'Fim de curso · sem vazão no atuador' : 'Em movimento');
  const action = auxiliary ? 'Ensaio do ramal auxiliar · ' + auxiliary.name : movement.group + ' · ' + movement.label + ' · ' +
   (operator ? sy750SheetDefinition(operator).code + ' → ' : '') + movement.pilot;
+ run.action = action;
  sy750RunStatus.textContent = action + ' · ' + status;
  sy750ProtectionReadout();
  sy750DrawSimulation();
- if (linear && run.state.moving) run.frame = requestAnimationFrame(sy750Advance);
+ if ((run.sequence && run.sequence.phase !== 'work') || (linear && run.state.moving)) {
+  run.frame = requestAnimationFrame(sy750Advance);
+ }
 }
 
 function sy750Advance(time) {
  const run = sy750Run;
- if (!run?.movement || !run.state.moving) return;
- const step = run.time ? Math.max(0, time - run.time) * sy750PlaybackRate / 3200 : 0;
+ if (!run?.movement) return;
+ const delta = run.time ? Math.min(80, Math.max(0, time - run.time)) * sy750PlaybackRate : 0;
  run.time = time;
+ const sequence = run.sequence;
+ if (sequence && sequence.phase !== 'work') {
+  sy750AdvanceSequence(run, delta);
+ }
+ const linear = run.movement.work.every(part => part.type === 'cylinder');
+ if (!linear || !run.state.moving || sequence && !['return', 'work'].includes(sequence.phase)) {
+  run.frame = sequence && sequence.phase !== 'work' ? requestAnimationFrame(sy750Advance) : null;
+  return;
+ }
  let atLimit = true;
  for (const part of run.movement.work) {
-  const position = clamp(run.motion.get(part.key) + step * part.direction, 0, 1);
+  const position = clamp(run.motion.get(part.key) + delta * part.direction / 3200, 0, 1);
   run.motion.set(part.key, position);
   if (position !== (part.direction > 0 ? 1 : 0)) atLimit = false;
  }
  sy750MovePistons();
- if (atLimit) {
+ if (atLimit && (!sequence || sequence.phase === 'work')) {
   run.frame = null;
   sy750RefreshOperation();
  } else run.frame = requestAnimationFrame(sy750Advance);
@@ -365,6 +387,7 @@ function sy750PilotView(node) {
 }
 
 function sy750UpdateValves(run) {
+ const pilotArrived = run.sequence?.phase !== 'pilot';
  for (const [key, geometry] of Object.entries(sy750SpoolCells)) {
   const node = run.parts.get(key);
   const shape = node && bc.querySelector('[data-node="' + node.id + '"] .sym');
@@ -374,7 +397,7 @@ function sy750UpdateValves(run) {
    shape.innerHTML = sy750SpoolView(node, geometry);
    spool = shape.querySelector('[data-sy750-spool]');
   }
-  const position = run.route?.valves.has(key) ?
+  const position = pilotArrived && run.route?.valves.has(key) ?
    (key === 'V0-QN41' ? 0 : run.movement.positions[key] ?? 1) : 1;
   const x = geometry.x;
   const shift = (x[1] + x[2] - x[position] - x[position + 1]) / 2;
@@ -471,7 +494,9 @@ function sy750UpdateChecks(run, active) {
   if (!ports[inlet] || !ports[outlet]) continue;
   const [x, y] = ports[inlet];
   const [u, v] = ports[outlet];
-  const amount = active.has(key) ? 4 / (Math.hypot(u - x, v - y) || 1) : 0;
+  const open = active.has(key);
+  seat.dataset.open = String(open);
+  const amount = open ? 6 / (Math.hypot(u - x, v - y) || 1) : 0;
   seat.style.transform = 'translate(' + ((u - x) * amount).toFixed(2) + 'px, ' + ((v - y) * amount).toFixed(2) + 'px)';
  }
 }
@@ -515,12 +540,191 @@ function sy750WorkContactPath(node, contact) {
  return entering ? [outer, inner] : [inner, outer];
 }
 
+function sy750EdgePath({edge, forward}) {
+ if (edge.sourceReference) return [];
+ const points = bedgePoints(edge);
+ return forward ? points : [...points].reverse();
+}
+
+function sy750TimedTrack(pieces) {
+ let length = 0;
+ const parts = pieces.filter(({points}) => points.length >= 2).map(piece => {
+  const distances = piece.points.slice(1).map(([x, y], i) =>
+   Math.hypot(x - piece.points[i][0], y - piece.points[i][1]));
+  const part = {...piece, distances, start: length};
+  if (piece.check) length += 160;
+  length += distances.reduce((sum, distance) => sum + distance, 0);
+  return {...part, release: part.start + (piece.check ? 160 : 0), end: length};
+ });
+ return {parts, length};
+}
+
+function sy750BuildSequence(run) {
+ const {route, parts} = run;
+ const pilot = route.pilotTracks.map(track => sy750TimedTrack(track.runs.map(points =>
+  ({points: points.map(([x, y]) => [x * 10, y * 10])}))));
+ const prepare = role => route.ordered[role].map(chain => {
+  const pieces = chain.flatMap(piece => {
+   if (piece.edge) return [{points: sy750EdgePath(piece), edge: piece.edge.id}];
+   const {valve, inlet, outlet, position, check} = piece;
+   const geometry = sy750SpoolCells[valve];
+   const node = parts.get(valve);
+   if (geometry && position !== 1 && valve !== 'V0-QN41') {
+    const a = sy750WorkContactPath(node, {valve, port: inlet, position, entering: true});
+    const b = sy750WorkContactPath(node, {valve, port: outlet, position, entering: false});
+    return [{points: a}, {points: [a.at(-1), b[0]], hidden: true}, {points: b}];
+   }
+   const section = route.auxiliaryContacts.get(valve + ':' + inlet);
+   const hidden = ['V0-QN15', 'V0-QN22', 'V0-QN27', 'V0-QN40'].includes(valve);
+   const points = sy750PassagePath(node, inlet, outlet);
+   if (valve === 'V0-QN31') points.splice(1, 0, sy750LocalPoint(node, 17.8, -.76));
+   if (valve === 'V0-QN47') points.splice(1, 0, sy750LocalPoint(node, -17.8, -.86));
+   return [{points, valve, check, section, hidden}];
+  });
+  if (role === 'exhaust' && run.tankReturn) {
+   pieces.push({points: sy750PassagePath(parts.get('CM-RM9'), 'G2', 'G1'), valve: 'CM-RM9', check: true},
+    ...run.tankReturn.map(step => ({points: sy750EdgePath(step), edge: step.edge.id})),
+    {points: sy750PassagePath(parts.get('CM-F4'), 'P', 'T')});
+  }
+  return sy750TimedTrack(pieces);
+ });
+ const supply = prepare('supply');
+ const exhaust = prepare('exhaust');
+ return {phase: 'pilot', elapsed: 0, drawn: -30, pilot, supply, exhaust,
+  durations: {pilot: 1100, shift: 250, feed: 1250, return: 750}};
+}
+
+function sy750SequenceText(run) {
+ return {pilot: 'Pressurizando a pilotagem', shift: 'Deslocando o carretel',
+  feed: 'Alimentando o atuador', return: 'Movimento iniciado · retorno para o tanque'}[run.sequence?.phase];
+}
+
+function sy750AdvanceSequence(run, delta) {
+ const sequence = run.sequence;
+ sequence.elapsed += delta;
+ if (sequence.elapsed >= sequence.durations[sequence.phase]) {
+  const next = {pilot: 'shift', shift: 'feed', feed: run.atLimit ? 'work' : 'return', return: 'work'};
+  sequence.phase = next[sequence.phase];
+  sequence.elapsed = 0;
+  sequence.drawn = -30;
+  sy750RunStatus.textContent = run.action + ' · ' +
+   (sy750SequenceText(run) || (run.atLimit ? 'Fim de curso · sem vazão no atuador' : 'Em movimento'));
+  sy750DrawSimulation();
+ } else if (sequence.elapsed - sequence.drawn >= 29) {
+  sequence.drawn = sequence.elapsed;
+  sy750PaintSequence(run);
+ }
+}
+
+function sy750TrimTrack(part, distance) {
+ if (distance >= part.end) return part.points;
+ const points = [part.points[0]];
+ let remaining = distance - part.release;
+ for (const [i, length] of part.distances.entries()) {
+  const [x, y] = part.points[i + 1];
+  if (remaining < length) {
+   const [ax, ay] = part.points[i];
+   points.push([ax + (x - ax) * remaining / length, ay + (y - ay) * remaining / length]);
+   break;
+  }
+  points.push([x, y]);
+  remaining -= length;
+ }
+ return points;
+}
+
+function sy750PaintSequence(run) {
+ const sequence = run.sequence;
+ if (!sequence) return;
+ let overlay = bc.querySelector('.sy750SequenceOverlay');
+ if (!overlay) {
+  bc.insertAdjacentHTML('beforeend', '<g class="sy750SequenceOverlay" aria-hidden="true"></g>');
+  overlay = bc.querySelector('.sy750SequenceOverlay');
+ }
+ if (!overlay) return;
+ const {phase, elapsed, durations} = sequence;
+ const progress = clamp(elapsed / (durations[phase] || 1), 0, 1);
+ const paths = [];
+ const checks = new Set();
+ const sections = new Map();
+ const active = new Set();
+ const collect = (tracks, fraction, role) => {
+  for (const track of tracks) {
+   const distance = track.length * fraction;
+   for (const part of track.parts) {
+    if (part.start >= distance) break;
+    if (part.check) checks.add(part.valve);
+    if (part.section) sections.set(part.section.valve + ':' + part.section.inlet, part.section);
+    if (part.hidden || distance <= part.release) continue;
+    const points = sy750TrimTrack(part, distance);
+    const id = part.edge ?? points.map(point => point.join(',')).join(' ');
+    if (active.has(role + id)) continue;
+    active.add(role + id);
+    paths.push(sy750FlowPath(points, role, false));
+   }
+  }
+ };
+ collect(sequence.pilot, phase === 'pilot' ? progress : 1, 'pilot');
+ if (phase === 'feed' || phase === 'return') {
+  collect(sequence.supply, phase === 'feed' ? progress : 1, 'feed');
+  if (phase === 'return') collect(sequence.exhaust, progress, 'return');
+  if (sy750BypassRoutes(run).length && run.tankReturn) checks.add('CM-RM9');
+  sy750UpdateChecks(run, checks);
+  // Auxiliary poppets use the same arrival point as the oil front.
+  sy750DrawAuxiliaryPassages(run, [...sections.values()]);
+ }
+ for (const valve of checks) paths.push(sy750CheckMarker(run.parts.get(valve)));
+ overlay.innerHTML = paths.join('');
+}
+
+function sy750BypassRoutes(run) {
+ if (sy750HydraulicMode.value !== 'work') return [];
+ const active = run.sequence && !['pilot', 'shift'].includes(run.sequence.phase);
+ return (active ? run.route.bypass : run.bypass).filter(route => route.runs);
+}
+
+function sy750DrawBypass(run) {
+ const paths = [];
+ const seen = new Set();
+ const routes = sy750BypassRoutes(run);
+ for (const route of routes) {
+  paths.push('<g data-sy750-bypass="' + route.pump + '">');
+  for (const step of route.runs) {
+   if (seen.has(step.edge.id)) continue;
+   seen.add(step.edge.id);
+   paths.push(sy750FlowPath(sy750EdgePath(step), 'bypass'));
+  }
+  for (const {valve, inlet, outlet} of route.gates) {
+   paths.push(sy750FlowPath(sy750PassagePath(run.parts.get(valve), inlet, outlet), 'bypass'));
+  }
+  paths.push('</g>');
+ }
+ if (routes.length && run.tankReturn) {
+  const filter = run.parts.get('CM-F4');
+  const check = run.parts.get('CM-RM9');
+  for (const step of run.tankReturn) paths.push(sy750FlowPath(sy750EdgePath(step), 'return'));
+  paths.push(sy750FlowPath(sy750PassagePath(check, 'G2', 'G1'), 'return'),
+   sy750FlowPath(sy750PassagePath(filter, 'P', 'T'), 'return'));
+ }
+ return {paths, tankFlow: routes.length > 0 && !!run.tankReturn};
+}
+
+function sy750CheckMarker(node) {
+ const [left, top, right, bottom] = sy750SheetDefinition(node).bounds;
+ return '<rect class="sy750CheckOpen" data-sy750-check-open="' + node.sy750SheetSymbol + '" x="' + (left - 3) +
+  '" y="' + (top - 3) + '" width="' + (right - left + 6) + '" height="' + (bottom - top + 6) +
+  '" rx="4" vector-effect="non-scaling-stroke" transform="translate(' + node.x + ' ' + node.y +
+  ') rotate(' + (node.rot || 0) + ')"/>';
+}
+
 function sy750DrawSimulation() {
  const run = sy750Run;
  if (!run || elVisible || medium !== 'hydraulic') return;
  bc.querySelector('.sy750RunOverlay')?.remove();
+ bc.querySelector('.sy750SequenceOverlay')?.remove();
  run.elements = [];
- const pressurized = run.state && run.state.differential !== 0;
+ const ramping = run.sequence && run.sequence.phase !== 'work';
+ const pressurized = run.state && run.state.differential !== 0 && (!ramping || run.sequence.phase === 'return');
  const activeParts = new Map(pressurized && run.movement ? run.movement.work.map(part => [part.key, part.inlet]) : []);
  for (const [key] of run.motion) {
   const node = run.parts.get(key);
@@ -542,9 +746,14 @@ function sy750DrawSimulation() {
  sy750DrawOperators(run);
  const mode = sy750HydraulicMode.value;
  const route = mode === 'auxiliary' ? run.auxiliary.get(sy750ReliefSelect.value) : run.route;
- if (!route) {
-  sy750UpdateChecks(run, new Set());
-  sy750DrawAuxiliaryPassages(run, []);
+ const bypass = sy750DrawBypass(run);
+ if (!route || ramping) {
+  if (!route || ['pilot', 'shift'].includes(run.sequence?.phase)) {
+   sy750UpdateChecks(run, new Set(bypass.tankFlow ? ['CM-RM9'] : []));
+   sy750DrawAuxiliaryPassages(run, []);
+  }
+  bc.insertAdjacentHTML('beforeend', '<g aria-hidden="true" class="sy750RunOverlay">' + bypass.paths.join('') + '</g>');
+  sy750PaintSequence(run);
   return;
  }
  const {state, movement} = run;
@@ -581,8 +790,9 @@ function sy750DrawSimulation() {
   tankFlow ||= item.target !== 'cross' || mode === 'pump';
   openings.push(item);
  }
- const paths = [];
- if (tankFlow && route.tankReturn) {
+ const paths = bypass.paths;
+ if (bypass.tankFlow) checks.add('CM-RM9');
+ if (tankFlow && route.tankReturn && !bypass.tankFlow) {
   append(route.tankReturn, 'return');
   checks.add('CM-RM9');
   paths.push(sy750FlowPath(sy750PassagePath(run.parts.get('CM-F4'), 'P', 'T'), 'return'));
@@ -615,7 +825,9 @@ function sy750DrawSimulation() {
   const direction = sy750SimulationModel.checks[key];
   if (!direction) continue;
   const [inlet, outlet] = direction.split('>');
-  paths.push(sy750FlowPath(sy750PassagePath(run.parts.get(key), inlet, outlet), key === 'CM-RM9' ? 'return' : 'feed'));
+  const node = run.parts.get(key);
+  paths.push(sy750FlowPath(sy750PassagePath(node, inlet, outlet), key === 'CM-RM9' ? 'return' : 'feed'),
+   sy750CheckMarker(node));
  }
  sy750UpdateChecks(run, checks);
  for (const part of (movement?.work || []).filter(item => item.type === 'motor' && state.moving)) {
@@ -626,6 +838,7 @@ function sy750DrawSimulation() {
    '<circle class="sy750MotorMoving' + direction + '" r="' + (r + 15) + '" vector-effect="non-scaling-stroke"/></g>');
  }
  bc.insertAdjacentHTML('beforeend', '<g aria-hidden="true" class="sy750RunOverlay">' + paths.join('') + '</g>');
+ sy750PaintSequence(run);
 }
 
 sy750RunCommands.addEventListener('click', event => {

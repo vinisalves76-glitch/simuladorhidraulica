@@ -64,6 +64,8 @@
 .sy750RunLegend i { display: inline-block; width: 16px; height: 4px; border-radius: 4px; vertical-align: middle; }
 .sy750RunLegend .feed { background: #c9333d; }
 .sy750RunLegend .return { background: #187bb9; }
+.sy750RunLegend .pilot { background: #aa5900; }
+.sy750RunLegend .bypass { background: #467d86; }
 .sy750Wire {
  fill: none;
  stroke: #42505f;
@@ -76,7 +78,7 @@
 .sy750RunView .sy750Wire { stroke: #9ba9b9; }
 .sy750RunView .route-seg { pointer-events: none; }
 .sy750Wire.sy750WireSelected { stroke: #315a87; stroke-width: 2.5px; }
-.sy750RunOverlay { pointer-events: none; }
+.sy750RunOverlay, .sy750SequenceOverlay { pointer-events: none; }
 .sy750Operator { cursor: pointer; }
 .sy750Operator rect {
  fill: #315a870f;
@@ -103,12 +105,15 @@
 }
 .sy750-feed { stroke: #c9333d; }
 .sy750-return { stroke: #187bb9; }
+.sy750-pilot { stroke: #aa5900; stroke-width: 2.5px; stroke-dasharray: 5 2; }
+.sy750-bypass { stroke: #467d86; stroke-width: 2.6px; }
+.sy750CheckOpen { fill: none; stroke: #007b59; stroke-width: 1.6px; }
 .sy750-pressure { stroke: #ac3e4c; stroke-width: 2px; }
 .sy750-relief { stroke: #007b59; }
 .sy750ReliefOpen { fill: #00a7771a; stroke: #007b59; stroke-width: 1.7px; }
 .sy750AuxiliarySelected { fill: #315a8718; stroke: #315a87; stroke-width: 1.5px; }
 [data-sy750-spool], [data-sy750-pilot-stem], [data-sy750-check-ball], [data-sy750-relief-arrow], [data-sy750-poppet] {
- transition: transform .18s ease-out;
+ transition: transform calc(.18s / var(--sy750-playback, 1)) ease-out;
 }
 .sy750PilotPressed [data-sy750-pilot-stem] { transform: scaleX(.78); }
 .sy750SpoolSelectedCell {

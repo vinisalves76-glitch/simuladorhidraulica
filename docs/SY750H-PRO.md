@@ -66,7 +66,7 @@ A derivação em T entre QN52, RM42 e QN53 na translação esquerda foi conectad
 | Esteira esquerda | XAtL / XBtL | QN21, QN52 e MM4, pelas vias AtL/BtL |
 | Esteira direita | XAtR / XBtR | QN16, QN56 e MM5, pelas vias Atr/Btr |
 
-O modelo executa movimentos isolados, em regime qualitativo. As passagens dos carretéis e módulos auxiliares representam os estados de trabalho selecionados. A animação do curso e do giro é ilustrativa. A dinâmica dos reguladores, pilotagem, freios, regeneração e contingências depende da parametrização OEM. Também ficam pendentes as curvas de vazão, pressão e força, a circulação em neutro e os movimentos combinados.
+O modelo executa movimentos isolados, em regime qualitativo. As passagens dos carretéis e módulos auxiliares representam os estados de trabalho selecionados. A animação do curso e do giro é ilustrativa. A dinâmica dos reguladores, pilotagem, freios, regeneração e contingências depende da parametrização OEM. Também ficam pendentes as curvas de vazão, pressão e força e os movimentos combinados.
 
 Verificações em JavaScript com DOM simulado: 12 comandos com alimentação e retorno, subida conjunta C2/C3, fim de curso, neutro mantendo posição, parada, abertura de uma linha de trabalho, curto entre câmaras e igualdade do JSON antes e depois da simulação. O ensaio de regressão do orifício fixo e do alívio da bancada também foi executado.
 
@@ -81,3 +81,11 @@ Em **Ensaio com bomba**, o comando permanece aplicado com o atuador bloqueado. O
 O modelo inclui uma proteção para cada sentido dos cilindros, quatro do giro e quatro de descarga cruzada da translação. Em **Ensaio dos ramais auxiliares**, QN39 recebe pressão por Ao e QN38 por Bo. Cada ramal usa uma fonte externa no terminal desenhado e descarrega a 39 MPa. QN35 permanece em neutro durante esse ensaio.
 
 Na descida da lança, a passagem de retorno por QN31 é exibida com o obturador deslocado. No braço, a passagem interna e o obturador de QN47 são exibidos nos dois sentidos, e QN41 desloca o carretel durante o retorno em recolhimento. QN52 e QN56 mostram a vazão pelas duas vias de trabalho. QN22, QN27 e QN40 recebem destaque quando fazem parte do percurso ativo. Os deslocamentos são ilustrativos e a simulação dos mecanismos internos e da pilotagem proporcional depende de dados de calibração.
+
+## Ordem de acionamento e descarga das bombas
+
+Em neutro, P1 descarrega pelas vias centrais de QN21, QN28, QN34 e QN43 até QN49. P2 passa pelas de QN16, QN23, QN29, QN35 e QN44 até QN50. Ambas chegam ao retorno comum. Após o deslocamento das direcionais, o percurso em descarga continua onde as passagens centrais seguem abertas.
+
+No comando normal, o traço laranja avança da dosadora do joystick ou pedal até as portas de pilotagem, com continuidade entre as referências do desenho. Após a pilotagem, o carretel se desloca. A alimentação avança pelas conexões em ordem, abre as retenções mapeadas no sentido de operação e chega ao atuador. O retorno avança junto com o início do curso. O painel de pressão continua disponível para ensaios independentes. A velocidade ajusta todas as etapas.
+
+Os caminhos de pilotagem foram medidos na folha original e usam suas referências nomeadas. A sequência ilustra a confluência de subida habilitada via Pv2/YV3. As durações são didáticas e a pilotagem é exibida como pressurização, sem estimativa de resposta hidráulica, eletrônica ou mecânica. As pressões reais de abertura das retenções, as curvas dos reguladores e as transições proporcionais continuam pendentes de calibração.

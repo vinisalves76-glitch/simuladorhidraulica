@@ -119,3 +119,9 @@ Os testes locais verificaram as 12 rotas, a independência entre as duas câmara
 ## 07/12/2026 — Ramais auxiliares e passagens internas da SY750H PRO
 
 O gerador passou a vincular a entrada de QN38 a Bo e a saída ao retorno. A área vetorial dos alívios QN38/QN39 inclui o corpo e a mola. **Ensaio dos ramais auxiliares** permite escolher QN39 (Ao) ou QN38 (Bo) e aplicar pressão externa ao terminal original, com QN35 em neutro. Os ramais permanecem separados e descarregam pelo retorno comum a 39 MPa. O modelo dos comandos destaca os módulos auxiliares usados e exibe o movimento ilustrativo de QN31, QN41 e QN47 junto à passagem selecionada.
+
+## 07/12/2026 — Sequência hidráulica e circulação em neutro
+
+O modelo calcula a continuidade das galerias centrais de P1 e P2 até QN49 e QN50 e usa as passagens dos carretéis para conservar a descarga que continuar aberta. Os 12 comandos normais animam pilotagem, deslocamento do carretel, alimentação, abertura das retenções e início do retorno em ordem. O controle de velocidade também escala essa sequência. O ensaio de pressão continua dedicado à observação das proteções.
+
+O teste local verificou os 12 sinais e percursos, os dois caminhos em neutro, P2 descarregando no comando da caçamba, movimento somente após a alimentação, a ordem de RM21, cancelamento em neutro, progresso a 10%, abertura de QN33 e dos alívios Ao e Bo, fim de curso, parada e integridade do projeto. Os traços piloto são baseados na folha e as durações têm finalidade didática. Veja [SY750H-PRO.md](SY750H-PRO.md).

@@ -13,6 +13,13 @@ const sy750SimulationModel = (() => {
  const arm1 = [...p2Parallel, 'V0-QN40:G1', 'V0-QN40:G2', 'V0-QN44:U3'];
  const boom2 = [...p2Parallel, 'V0-RM17:G1', 'V0-RM17:G2', 'V0-QN29:U3'];
  const returnInlet = 'CM-RM9:G2';
+ const neutralChains = [
+  [...p1, 'V0-QN15:G2', 'V0-QN21:U3', 'V0-QN21:L3', 'V0-QN28:U3', 'V0-QN28:L3',
+   'V0-QN34:U3', 'V0-QN34:L3', 'V0-QN43:U3', 'V0-QN43:L3',
+   'V0-QN49:G1', 'V0-QN49:G2', returnInlet],
+  ['GP-GP2:P', 'V0-QN16:U2', 'V0-QN16:L2', 'V0-QN23:U2', 'V0-QN23:L2', 'V0-QN29:U2', 'V0-QN29:L2',
+   'V0-QN35:U2', 'V0-QN35:L2', 'V0-QN44:U2', 'V0-QN44:L2', 'V0-QN50:G2', 'V0-QN50:G3', returnInlet]
+ ];
  const mainRelief = {key: 'V0-QN14', inlet: 'G1', outlet: 'R', setpoint: 34.3, target: 'main'};
  // Thresholds and directions marked on the source sheet. Travel reliefs
  // discharge into the other work line; the other listed port reliefs go to R.
@@ -151,6 +158,47 @@ const sy750SimulationModel = (() => {
  };
  for (const movement of movements) movement.positions = positions[movement.pilot.split(' / ')[0]];
 
+ // Centerlines measured on the PDF in page points. An off-page reference
+ // separates the drawn runs. The animation never draws across that jump.
+ const boomRaise = [[180.7,202.8],[180.7,207.8],[194.5,207.8],[194.5,190.2],[228.3,190.2]];
+ const boomLower = [[180.7,184.4],[180.7,179.3],[238.3,179.3]];
+ const armLower = [[180.7,120.1],[180.7,125.1],[194.5,125.1],[194.5,107.4],[228.3,107.4]];
+ const pilotPaths = {
+  XBc: [['XBc', 'G2', 'V0-QN34:Y',
+   [[180.7,147.5],[180.7,142.4],[199.1,142.4],[199.1,167.7],[241.2,167.7]],
+   [[320.7,201.9],[386.1,201.9],[386.1,207],[384.7,207]]]],
+  XAc: [['XAc', 'G3', 'V0-QN34:X',
+   [[180.7,165.9],[180.7,170.9],[192.8,170.9],[192.8,159.4],[206.8,159.4],[206.8,155.3],[241.2,155.3]],
+   [[320.7,207],[350.8,207]]]],
+  XAb1: [['XAb1', 'G3', 'V0-QN28:Y', [...boomRaise,[228.3,195.2],[234.7,195.2]],
+   [[320.7,162.5],[386.1,162.5],[386.1,168.2],[384.7,168.2]]],
+  ['Pv2', 'G3', 'V0-QN29:X', [...boomRaise,[233.8,190.2]],
+   [[370.3,434.5],[370.3,405.5],[374.6,405.5],[380,404.3],[384.7,404.3],[384.7,337.7],
+    [543.9,337.7],[543.9,157.5],[437.3,157.5],[437.3,168.4],[439.4,168.4]]]],
+  XBb1: [['XBb1', 'G2', 'V0-QN28:X', [...boomLower,[238.3,175.2]], [[320.7,168.4],[350.8,168.4]]],
+  ['PbL', 'G2', 'V0-QN32:G1', [...boomLower,[238.3,184]], [[320.7,190.7],[349.2,190.7]]]],
+  XAa1: [['XAa1', 'G2', 'V0-QN44:X', [[180.7,101.6],[180.7,96.6],[233.8,96.6]],
+   [[494,251.1],[438.3,251.1],[438.3,256.6],[440.3,256.6]]],
+  ['XAa2', 'G2', 'V0-QN43:Y', [[180.7,101.6],[180.7,96.6],[228.3,96.6],[228.3,101.6]],
+   [[320.7,251.1],[383.5,251.1],[383.5,256.9],[382.1,256.9]]]],
+  XBa1: [['XBa1', 'G3', 'V0-QN44:Y', [...armLower,[228.3,112.4],[234.7,112.4]], [[494,256.9],[474.2,256.9]]],
+  ['XBa2', 'G3', 'V0-QN43:X', [...armLower,[228.3,117.3],[234.7,117.3]], [[320.7,256.9],[352.5,256.9]]],
+  ['PaL', 'G3', 'V0-QN48:G3', [...armLower,[233.8,107.4]], [[494.3,294.9],[475.5,294.9]]]],
+  XAs: [['XAs', 'G2', 'V0-QN23:Y',
+   [[180.7,64.8],[180.7,59.7],[199.1,59.7],[199.1,88.2],[241.2,88.2]], [[501,130.9],[474.3,130.9]]]],
+  XBs: [['XBs', 'G3', 'V0-QN23:X',
+   [[180.7,83.2],[180.7,88.2],[192.8,88.2],[192.8,79.8],[206.8,79.8],[206.8,70.2],[241.2,70.2]],
+   [[501,126.7],[437.4,126.7],[437.4,131],[440.4,131]]]],
+  XAtL: [['XAtL', 'G2', 'V0-QN21:X', [[175.3,271.9],[175.3,265.7],[223.5,265.7]],
+   [[320.8,127.5],[350.7,127.5]]]],
+  XBtL: [['XBtL', 'G3', 'V0-QN21:Y', [[175.3,289],[175.3,294.2],[202.6,294.2],[202.6,288.3],[223.5,288.3]],
+   [[320.7,122.5],[394.8,122.5],[394.8,128.7],[393.4,128.7]]]],
+  XAtR: [['XAtR', 'G2', 'V0-QN16:Y', [[175.3,232.3],[175.3,226.8],[202.6,226.8],[202.6,255.3],[223.5,255.3]],
+   [[501,99],[474.3,99]]]],
+  XBtR: [['XBtR', 'G3', 'V0-QN16:X', [[175.3,249.4],[175.3,255.3],[199.2,255.3],[199.2,279.9],[223.5,279.9]],
+   [[501,93.1],[428.8,93.1],[428.8,100.3],[431.7,100.3]]]]
+ };
+
  function create(sheet, hasPort) {
   const parts = new Map();
   for (const node of sheet.bn) {
@@ -170,6 +218,7 @@ const sy750SimulationModel = (() => {
    return key;
   }
   const adj = new Map();
+  const references = new Set(sheet.be.filter(edge => edge.pilot).map(edge => edge.sourceReference));
   const connect = (a, b, edge) => {
    if (!adj.has(a)) adj.set(a, []);
    adj.get(a).push({to: b, edge, forward: edge.a === a});
@@ -205,6 +254,25 @@ const sy750SimulationModel = (() => {
   const filterIn = trace('CM-RM9:G1', 'CM-F4:P');
   const filterOut = tank && trace('CM-F4:T', tank.key);
   const tankReturn = filterIn && filterOut && [...filterIn, ...filterOut];
+  function bypass(positions = {}) {
+   return neutralChains.map((chain, i) => {
+    const runs = [];
+    const gates = [];
+    for (let j = 0; j < chain.length; j += 2) {
+     const tube = trace(chain[j], chain[j + 1]);
+     if (!tube) return {pump: 'P' + (i + 1), incomplete: true};
+     runs.push(...tube);
+     if (j + 2 === chain.length) continue;
+     const [valve, inlet] = chain[j + 1].split(':');
+     const outlet = chain[j + 2].split(':')[1];
+     if (positions[valve] != null && !passages[valve][positions[valve]].includes(inlet + '>' + outlet)) {
+      return {pump: 'P' + (i + 1), blocked: true};
+     }
+     gates.push({valve, inlet, outlet});
+    }
+    return {pump: 'P' + (i + 1), runs, gates};
+   });
+  }
   function solveAuxiliaryPressure(key, name, y) {
    const valve = reliefs.find(item => item.key === key);
    const testPort = sheet.bj?.find(joint => joint.sourceEnd && joint.x === 4894 && joint.y === y);
@@ -264,6 +332,7 @@ const sy750SimulationModel = (() => {
    const valves = new Set();
    const workContacts = new Map();
    const auxiliaryContacts = new Map();
+   const ordered = {supply: [], exhaust: []};
    for (const part of movement.work) {
     const inlet = to(part, 'inlet');
     const outlet = to(part, 'outlet');
@@ -277,11 +346,13 @@ const sy750SimulationModel = (() => {
    const pilot = movement.pilot.split(' / ')[0];
    for (const [role, paths] of Object.entries(colors)) {
     for (const chain of movement[role]) {
+     const pieces = [];
      for (let i = 0; i < chain.length; i += 2) {
       const [from, to] = [chain[i], chain[i + 1]];
       const route = trace(from, to);
       if (!route) return {error: 'Trecho aberto · ' + from + ' → ' + to};
       for (const step of route) paths.set(step.edge.id, step);
+      pieces.push(...route);
       if (i + 2 < chain.length) {
        const [valve, inlet] = to.split(':');
        const [other, outlet] = chain[i + 2].split(':');
@@ -302,18 +373,24 @@ const sy750SimulationModel = (() => {
        if (command && command !== '*') {
         auxiliaryContacts.set(to, {valve, inlet, outlet, role});
        }
+       pieces.push({valve, inlet, outlet, position, role, check: !!checks[valve]});
        valves.add(valve);
       }
      }
+     ordered[role].push(pieces);
     }
    }
    for (const id of colors.supply.keys()) {
     if (colors.exhaust.has(id)) return {error: 'As rotas de alimentação e retorno compartilham uma ligação.'};
    }
-   return {...colors, valves, parts, workContacts, auxiliaryContacts, protections: workProtections(movement),
-    main: mainProtection(movement), tankReturn};
+   const pilotTracks = pilotPaths[pilot].map(([ref, port, target, ...runs]) => ({
+    ref, from: movement.operator + ':' + port, target, runs,
+    connected: references.has(ref) && resolve(movement.operator + ':' + port) && resolve(target)
+   }));
+   return {...colors, valves, parts, workContacts, auxiliaryContacts, ordered, pilotTracks, protections: workProtections(movement),
+    main: mainProtection(movement), bypass: bypass(movement.positions), tankReturn};
   }
-  return {solve, solveAuxiliaryPressure, trace, parts};
+  return {solve, solveAuxiliaryPressure, trace, parts, bypass: bypass(), tankReturn};
  }
  function operatingState(route, mode, pressure, atLimit) {
   const test = mode !== 'work';
