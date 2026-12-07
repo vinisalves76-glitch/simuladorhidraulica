@@ -310,6 +310,7 @@ cadDisable = function(action) {
 const sy750ActBase = cadAct;
 cadAct = function(action) {
  if (!sy750Run || sy750BancadaActions.has(action)) sy750ActBase(action);
+ else if (action === 'select') sy750Neutral();
 };
 const sy750StudioTargetBase = studioFrameTarget;
 studioFrameTarget = function(event) {
