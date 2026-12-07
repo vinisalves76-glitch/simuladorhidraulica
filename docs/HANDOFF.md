@@ -95,3 +95,9 @@ O canvas da SY750H PRO desenha os trajetos editáveis no padrão da bancada, com
 Em simulação, as dosadoras QN5–QN8 do joystick direito, QN9–QN12 do esquerdo e QN1–QN4 dos pedais acionam as rotas didáticas associadas aos respectivos sinais no PDF. O mesmo comando retorna a neutro quando clicado novamente. A barra oferece **Ver joysticks**, **Ver pedais** e **Ver atuador**. Os cilindros C1–C4 animam o pistão e a haste no símbolo, destacam a câmara de alimentação e a de retorno e exibem o curso ilustrativo. C2/C3 se movem juntos e o neutro mantém a posição. Continuam disponíveis os botões da barra e a navegação da bancada.
 
 A associação do operador à rota é declarada no modelo. Ela não calcula o circuito piloto, as prioridades nem os movimentos combinados. Testes executados com DOM simulado cobriram as 12 rotas, fim de curso, neutro, parada, abertura de ligação e curto entre câmaras, integridade do JSON e regressão do orifício e alívio.
+
+## 07/12/2026 — Carretéis animados na SY750H PRO
+
+As oito seções direcionais do V0 usadas pelos comandos didáticos deslocam os quadrados vetoriais extraídos do PDF, de modo que a posição selecionada fica alinhada às portas centrais. As dosadoras de joystick e pedal mostram o movimento do acionamento e o repouso. O botão **Ver carretel** enquadra as seções do último comando. Os carretéis retornam à posição central em neutro e mantêm a posição selecionada enquanto o comando permanece aplicado, inclusive no fim de curso do cilindro. A seleção de posição é qualitativa. Válvulas auxiliares, retenções, alívios e resposta dinâmica da pilotagem dependem de modelagem e validação próprias.
+
+Os ensaios locais verificaram o vínculo entre posições e rotas dos 12 comandos, as oito seções do V0, as duas posições da QN34 e a regressão dos circuitos de teste.

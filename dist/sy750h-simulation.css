@@ -83,7 +83,16 @@
 }
 .sy750-feed { stroke: #c9333d; }
 .sy750-return { stroke: #187bb9; }
-.sy750SpoolActive { stroke: #5c36bb; stroke-width: 2.5px; fill: #8b63ff29; }
+[data-sy750-spool], [data-sy750-pilot-stem] { transition: transform .18s ease-out; }
+.sy750PilotPressed [data-sy750-pilot-stem] { transform: scaleX(.78); }
+.sy750SpoolSelectedCell {
+ fill: #8b63ff22;
+ stroke: #5c36bb;
+ stroke-width: 2px;
+ opacity: 0;
+ pointer-events: none;
+}
+.sy750SpoolShifted .sy750SpoolSelectedCell { opacity: 1; }
 .sy750MotorMoving {
  fill: none;
  stroke: #6328b2;
@@ -102,4 +111,5 @@
 @media (prefers-reduced-motion: reduce) {
  .sy750FlowPulse { display: none; }
  .sy750MotorMoving { animation: none; }
+ [data-sy750-spool], [data-sy750-pilot-stem] { transition: none; }
 }

@@ -82,6 +82,23 @@ const sy750SimulationModel = (() => {
  addTravel('esquerda', left, 'V0-QN21', 'U1', 'AL5-QN52', 'AL5-MM4', 'L2', 'L1', 'L', ['PED-QN2', 'PED-QN1']);
  addTravel('direita', p2, 'V0-QN16', 'U4', 'AL4-QN56', 'AL4-MM5', 'L4', 'L3', 'R', ['PED-QN4', 'PED-QN3']);
 
+ // Cell indices are in the order drawn on the source sheet, with 1 in neutral.
+ const positions = {
+  XBc: {'V0-QN34': 2},
+  XAc: {'V0-QN34': 0},
+  XAb1: {'V0-QN28': 2, 'V0-QN29': 0},
+  XBb1: {'V0-QN28': 0},
+  XAa1: {'V0-QN44': 0, 'V0-QN43': 2},
+  XBa1: {'V0-QN44': 2, 'V0-QN43': 0},
+  XAs: {'V0-QN23': 2},
+  XBs: {'V0-QN23': 0},
+  XAtL: {'V0-QN21': 0},
+  XBtL: {'V0-QN21': 2},
+  XAtR: {'V0-QN16': 2},
+  XBtR: {'V0-QN16': 0}
+ };
+ for (const movement of movements) movement.positions = positions[movement.pilot.split(' / ')[0]];
+
  function create(sheet, hasPort) {
   const parts = new Map();
   for (const node of sheet.bn) {

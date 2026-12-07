@@ -10,11 +10,19 @@ for (const movement of sy750SimulationModel.movements) {
  if (!sy750Groups.has(movement.group)) sy750Groups.set(movement.group, []);
  sy750Groups.get(movement.group).push(movement);
 }
-const sy750CommandValves = {
- Caçamba: ['V0-QN34'], Lança: ['V0-QN28', 'V0-QN29'], Braço: ['V0-QN43', 'V0-QN44'],
- Giro: ['V0-QN23'], 'Esteira esquerda': ['V0-QN21'], 'Esteira direita': ['V0-QN16']
-};
 const sy750OperatorNames = {LE: 'Joystick esquerdo', LD: 'Joystick direito', PED: 'Pedal'};
+// Local coordinates of the original black spool cells. Pilot ends, guide
+// rails and the travel detector sections lie outside this rectangle.
+const sy750SpoolCells = {
+ 'V0-QN16': {x: [-84.86, 1.33, 87.54, 173.75], y: [-24.09, 26.21]},
+ 'V0-QN21': {x: [-172.10, -85.87, .33, 86.54], y: [-23.30, 26.99]},
+ 'V0-QN23': {x: [-129.13, -42.91, 43.27, 129.48], y: [-24.13, 26.17]},
+ 'V0-QN28': {x: [-129.65, -43.44, 42.78, 128.95], y: [-24.66, 25.63]},
+ 'V0-QN29': {x: [-139.17, -47.24, 46.64, 138.53], y: [-24.66, 25.64]},
+ 'V0-QN34': {x: [-130.38, -44.17, 42.06, 128.25], y: [-24.75, 25.52]},
+ 'V0-QN43': {x: [-108.08, -38.49, 33.50, 108.06], y: [-25.11, 25.18]},
+ 'V0-QN44': {x: [-130.21, -44.01, 42.25, 128.46], y: [-25.09, 25.18]}
+ };
 
 sy750RunCommands.innerHTML = [...sy750Groups].map(([group, movements]) =>
  '<div class="sy750RunGroup" role="group" aria-label="' + tagEscape(group) + '"><strong>' + tagEscape(group) +
@@ -83,6 +91,7 @@ function sy750Neutral(message = 'Neutro · movimentos parados.') {
  sy750Run.movement = sy750Run.route = null;
  sy750RunStatus.textContent = message;
  $('sy750FocusActuator').disabled = !sy750Run.lastMovement;
+ $('sy750FocusSpools').disabled = !sy750Run.lastMovement;
  for (const button of sy750RunCommands.querySelectorAll('[aria-pressed]')) button.setAttribute('aria-pressed', 'false');
  $('sy750Neutral').setAttribute('aria-pressed', 'true');
  sy750DrawSimulation();
@@ -110,6 +119,7 @@ function sy750Command(id) {
  }
  $('sy750Neutral').setAttribute('aria-pressed', 'false');
  $('sy750FocusActuator').disabled = false;
+ $('sy750FocusSpools').disabled = false;
  const operator = sy750Run.parts.get(movement.operator);
  sy750RunStatus.textContent = movement.group + ' · ' + movement.label + ' · ' +
   (operator ? sy750SheetDefinition(operator).code + ' → ' : '') + movement.pilot;
@@ -203,6 +213,67 @@ function sy750DrawOperators(run) {
  }
 }
 
+function sy750SpoolView(node, geometry) {
+ const def = sy750SheetDefinition(node);
+ const [left, centerLeft, centerRight, right] = geometry.x;
+ const [top, bottom] = geometry.y;
+ const [l,t,r,b] = def.bounds;
+ const id = 'sy750-spool-' + node.id;
+ const source = sy750InkMarkup(def.paths);
+ const box = (x, y, width, height) => 'M' + x + ' ' + y + 'h' + width + 'v' + height + 'h' + (-width) + 'Z';
+ const cells = box(left - 1, top - 1.5, right - left + 2, bottom - top + 3);
+ const inside = ' clip-path="url(#' + id + '-cells)"';
+ return '<title>' + tagEscape(def.code + ' · ' + def.title) + '</title><defs><clipPath id="' + id + '-cells"><path d="' +
+  cells + '"/></clipPath><clipPath id="' + id + '-ends"><path clip-rule="evenodd" d="' +
+  box(l - 2, t - 2, r - l + 4, b - t + 4) + cells + '"/></clipPath></defs>' +
+  '<g clip-path="url(#' + id + '-ends)">' + source + '</g>' +
+  '<g class="sy750SpoolTravel"' + inside + '><g data-sy750-spool="' + node.sy750SheetSymbol + '" data-position="1">' +
+  '<g' + inside + '>' + source + '</g></g></g>' +
+  '<rect class="sy750SpoolSelectedCell" x="' + centerLeft + '" y="' + top + '" width="' +
+  (centerRight - centerLeft) + '" height="' + (bottom - top) + '" vector-effect="non-scaling-stroke"/>';
+}
+
+function sy750PilotView(node) {
+ const def = sy750SheetDefinition(node);
+ // The proportional pilot valve is drawn with one cell. Its pushrod and
+ // spring compress on command while the cell and hydraulic ports stay put.
+ const split = node.sy750SheetSymbol.startsWith('PED-') ? -11.17 : 16.92;
+ const stem = def.paths.filter(([d]) => {
+  const coords = d.match(/-?\d+(?:\.\d+)?/g).map(Number);
+  return coords.every((point, i) => i % 2 || point <= split + .07);
+ });
+ const body = def.paths.filter(path => !stem.includes(path));
+ return '<title>' + tagEscape(def.code + ' · ' + def.title) + '</title>' + sy750InkMarkup(body) +
+  '<g transform="translate(' + split + ' 0)"><g data-sy750-pilot-stem><g transform="translate(' +
+  -split + ' 0)">' + sy750InkMarkup(stem) + '</g></g></g>';
+}
+
+function sy750UpdateValves(run) {
+ for (const [key, geometry] of Object.entries(sy750SpoolCells)) {
+  const node = run.parts.get(key);
+  const shape = node && bc.querySelector('[data-node="' + node.id + '"] .sym');
+  if (!shape) continue;
+  let spool = shape.querySelector('[data-sy750-spool]');
+  if (!spool) {
+   shape.innerHTML = sy750SpoolView(node, geometry);
+   spool = shape.querySelector('[data-sy750-spool]');
+  }
+  const position = run.route?.valves.has(key) ? (run.movement.positions[key] ?? 1) : 1;
+  const x = geometry.x;
+  const shift = (x[1] + x[2] - x[position] - x[position + 1]) / 2;
+  spool.dataset.position = position;
+  spool.style.transform = 'translateX(' + shift.toFixed(2) + 'px)';
+  shape.classList.toggle('sy750SpoolShifted', position !== 1);
+ }
+ for (const {operator} of sy750SimulationModel.movements) {
+  const node = run.parts.get(operator);
+  const shape = node && bc.querySelector('[data-node="' + node.id + '"] .sym');
+  if (!shape) continue;
+  if (!shape.querySelector('[data-sy750-pilot-stem]')) shape.innerHTML = sy750PilotView(node);
+  shape.classList.toggle('sy750PilotPressed', run.movement?.operator === operator);
+ }
+}
+
 function sy750DrawSimulation() {
  const run = sy750Run;
  if (!run || elVisible || medium !== 'hydraulic') return;
@@ -224,6 +295,7 @@ function sy750DrawSimulation() {
   run.elements.push({key, piston, head, rod});
  }
  sy750MovePistons();
+ sy750UpdateValves(run);
  sy750DrawOperators(run);
  if (!run.route) return;
  const paths = [];
@@ -237,14 +309,6 @@ function sy750DrawSimulation() {
    const trace = ' d="' + routeD(forward ? points : [...points].reverse()) + '" vector-effect="non-scaling-stroke"/>';
    paths.push('<path class="sy750Flow sy750-' + role + '"' + trace + '<path class="sy750FlowPulse"' + trace);
   }
- }
- for (const key of sy750CommandValves[run.movement.group]) {
-  if (!run.route.valves.has(key)) continue;
-  const node = run.route.parts.get(key);
-  const [l,t,r,b] = sy750SheetDefinition(node).bounds;
-  paths.push('<g transform="translate(' + node.x + ' ' + node.y + ') rotate(' + (node.rot || 0) + ')">' +
-   '<rect class="sy750SpoolActive" x="' + (l - 8) + '" y="' + (t - 8) + '" width="' + (r - l + 16) +
-   '" height="' + (b - t + 16) + '" rx="12" vector-effect="non-scaling-stroke"/></g>');
  }
  for (const part of run.movement.work.filter(item => item.type === 'motor')) {
   const node = run.route.parts.get(part.key);
@@ -273,6 +337,13 @@ function sy750FocusOperators(groups) {
 }
 $('sy750FocusJoysticks').onclick = () => sy750FocusOperators(['SY750-LE', 'SY750-LD']);
 $('sy750FocusPedals').onclick = () => sy750FocusOperators(['SY750-PED']);
+$('sy750FocusSpools').onclick = () => {
+ if (!sy750Run?.lastMovement) return;
+ const valves = Object.keys(sy750Run.lastMovement.positions).map(key => sy750Run.parts.get(key)).filter(Boolean);
+ if (!valves.length) return;
+ sy750BoundsZoom(Math.min(...valves.map(n => n.x)) - 430, Math.min(...valves.map(n => n.y)) - 170,
+  Math.max(...valves.map(n => n.x)) + 430, Math.max(...valves.map(n => n.y)) + 170);
+};
 $('sy750FocusActuator').onclick = () => {
  const parts = new Set(sy750Run?.lastMovement?.work.map(part => part.key));
  const targets = bn.filter(node => parts.has(node.sy750SheetSymbol));
