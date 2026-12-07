@@ -42,6 +42,7 @@ function sy750StartSimulation() {
  studioPanelSync();
  $('buildPalette').inert = $('partSearch').inert = true;
  $('runFeedback').hidden = true;
+ bc.classList.add('sy750RunView');
  sy750RunPanel.hidden = false;
  sy750Neutral('Neutro · selecione um movimento.');
  cadSync();
@@ -53,6 +54,7 @@ function sy750StopSimulation() {
  if (!sy750Run) return;
  if (sy750Run.frame !== null) cancelAnimationFrame(sy750Run.frame);
  sy750Run = null;
+ bc.classList.remove('sy750RunView');
  sy750RunPanel.hidden = true;
  $('buildPalette').inert = $('partSearch').inert = false;
  drawBuilder();
@@ -166,8 +168,8 @@ function sy750DrawSimulation() {
    if (edge.sourceReference) continue;
    const points = bedgePoints(edge);
    if (points.length < 2) continue;
-   const path = routeD(forward ? points : [...points].reverse());
-   paths.push('<path class="sy750Flow sy750-' + role + '" d="' + path + '" vector-effect="non-scaling-stroke"/>');
+   const trace = ' d="' + routeD(forward ? points : [...points].reverse()) + '" vector-effect="non-scaling-stroke"/>';
+   paths.push('<path class="sy750Flow sy750-' + role + '"' + trace + '<path class="sy750FlowPulse"' + trace);
   }
  }
  for (const key of sy750CommandValves[run.movement.group]) {

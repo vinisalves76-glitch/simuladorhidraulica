@@ -44,15 +44,12 @@ function sy750OriginalRoute(edge, a, b) {
 }
 
 function sy750WireMarkup(edge, points) {
- if (!edge.sy750Ink && !edge.sy750Join) return null;
- const start = bport(edge.a), end = bport(edge.b);
- if (!start || !end || !sy750OriginalRoute(edge, start, end)) return null;
+ if (points.length < 2) return '';
  const selected = bsel?.edge === edge.id;
- const painted = edge.sy750Ink ? sy750InkMarkup(edge.sy750Ink) : '';
- const target = routeD(points);
+ const pilot = edge.pilot && edge.sourceColor !== 'signal';
+ const classes = 'sy750Wire' + (pilot ? ' sy750WirePilot' : '') + (selected ? ' sy750WireSelected' : '');
  return '<g data-edge="' + edge.id + '"><title>Linha do esquema SY750H PRO</title>' +
-  '<g pointer-events="none">' + painted + '</g>' +
-  (selected ? '<path d="' + target + '" stroke="#315a87" stroke-width="5" fill="none" pointer-events="none"/>' : '') +
+  '<path class="' + classes + '" d="' + routeD(points) + '" vector-effect="non-scaling-stroke"/>' +
   routeControls(points, edge.id, selected) + '</g>';
 }
 

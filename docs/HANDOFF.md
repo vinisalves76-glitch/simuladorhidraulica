@@ -85,3 +85,7 @@ O painel de movimentos usa os símbolos e trajetos da folha validada. O modelo e
 A abertura direta aceita `?projeto=sy750h-pro&simular=1`. Ensaios com DOM simulado verificaram os 12 caminhos, atuação conjunta dos cilindros da lança, fim de curso, neutro, parada, bloqueio de circuito aberto e de curto entre câmaras, serialização inalterada e regressão do orifício e alívio. O próximo passo para simulação quantitativa ou de movimentos combinados é validar as curvas, as regras de pilotagem e os dados dos atuadores da configuração PRO. Veja [SY750H-PRO.md](SY750H-PRO.md).
 
 No Chrome da prévia, foram acionados os 12 comandos e conferidas as duas cores de trajeto, o enquadramento dos cilindros da lança, o retorno ao neutro e o acionamento de Parar. A abertura direta sincroniza o painel e o estado da barra do editor.
+
+## 07/12/2026 — Legibilidade das linhas no zoom da SY750H PRO
+
+O canvas da SY750H PRO desenha os trajetos editáveis no padrão da bancada, com linhas de trabalho sólidas, pilotagem tracejada e espessura em pixels de tela. A camada de anotações mantém as referências do PDF em cinza. Durante a simulação, os trajetos ativos ficam sólidos em vermelho (alimentação) e azul (retorno), com pulsos claros indicando o sentido. No fim de curso, os pulsos param e as cores continuam visíveis. O JSON e as conexões do projeto são independentes da renderização.

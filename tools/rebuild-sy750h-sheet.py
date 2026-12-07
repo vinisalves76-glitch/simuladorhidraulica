@@ -746,6 +746,15 @@ def write_annotations(art):
     for child in source:
         if child.tag == f"{{{ns}}}defs":
             graphic.append(child)
+    # Colored PDF remnants are context for the editable pipes. Keep reference
+    # geometry visible in gray, with black labels and junction dots intact.
+    style = ET.SubElement(graphic, f"{{{ns}}}style")
+    style.text = (
+        'svg > path[fill^="#"]:not([fill="#000000"], [fill="#231815"], [fill="#ffffff"], [fill="#555555"])'
+        ' { fill: #8795a6; opacity: .45; }'
+        ' svg > path[stroke^="#"]:not([stroke="#000000"], [stroke="#231815"])'
+        ' { stroke: #8795a6; opacity: .45; }'
+    )
     for d, fill, stroke, width in art:
         ET.SubElement(graphic, f"{{{ns}}}path", d=d, fill=fill, stroke=stroke, **{
             "stroke-width": str(width), "stroke-linecap": "round", "stroke-linejoin": "round"

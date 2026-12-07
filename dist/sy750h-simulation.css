@@ -36,19 +36,36 @@
 .sy750RunPanel #sy750Stop { background: #a82339; border-color: #a82339; color: #fff; font-weight: 700; }
 .sy750RunPanel p { margin: 0; min-height: 1.45em; }
 .sy750RunLegend i { display: inline-block; width: 16px; height: 4px; border-radius: 4px; vertical-align: middle; }
-.sy750RunLegend .feed { background: #c64f05; }
-.sy750RunLegend .return { background: #0573c4; }
-.sy750RunOverlay { pointer-events: none; }
-.sy750Flow {
+.sy750RunLegend .feed { background: #c9333d; }
+.sy750RunLegend .return { background: #187bb9; }
+.sy750Wire {
  fill: none;
- stroke-width: 3px;
+ stroke: #42505f;
+ stroke-width: 1.25px;
  stroke-linecap: round;
  stroke-linejoin: round;
- stroke-dasharray: 6 5;
+ pointer-events: none;
+}
+.sy750WirePilot { stroke-dasharray: 5 4; }
+.sy750RunView .sy750Wire { stroke: #9ba9b9; }
+.sy750RunView .route-seg { pointer-events: none; }
+.sy750Wire.sy750WireSelected { stroke: #315a87; stroke-width: 2.5px; }
+.sy750RunOverlay { pointer-events: none; }
+.sy750Flow, .sy750FlowPulse {
+ fill: none;
+ stroke-linecap: round;
+ stroke-linejoin: round;
+}
+.sy750Flow { stroke-width: 3.5px; }
+.sy750FlowPulse {
+ stroke: #fff;
+ stroke-opacity: .9;
+ stroke-width: 1.35px;
+ stroke-dasharray: 5 8;
  animation: sy750FlowMove .72s linear infinite;
 }
-.sy750-feed { stroke: #f26b14; }
-.sy750-return { stroke: #126bd6; }
+.sy750-feed { stroke: #c9333d; }
+.sy750-return { stroke: #187bb9; }
 .sy750SpoolActive { stroke: #5c36bb; stroke-width: 2.5px; fill: #8b63ff29; }
 .sy750MotorMoving {
  fill: none;
@@ -58,13 +75,14 @@
  animation: sy750MotorMove 1.4s linear infinite;
 }
 .sy750MotorMoving.sy750Reverse { animation-direction: reverse; }
-.sy750AtLimit .sy750Flow { animation: none; opacity: .65; }
-@keyframes sy750FlowMove { to { stroke-dashoffset: -11px; } }
+.sy750AtLimit .sy750FlowPulse { display: none; }
+@keyframes sy750FlowMove { to { stroke-dashoffset: -13px; } }
 @keyframes sy750MotorMove { to { stroke-dashoffset: -10px; } }
 @media (max-width: 740px) {
  .sy750RunPanel { max-height: 42dvh; }
  .sy750RunActions { margin-inline-start: 0; }
 }
 @media (prefers-reduced-motion: reduce) {
- .sy750Flow, .sy750MotorMoving { animation: none; }
+ .sy750FlowPulse { display: none; }
+ .sy750MotorMoving { animation: none; }
 }
