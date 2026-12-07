@@ -113,7 +113,7 @@ function sy750InsertSymbol(code) {
 }
 
 let sy750ProjectLoading = false;
-async function sy750OpenProject() {
+async function sy750OpenProject(afterLoad) {
  if (sy750ProjectLoading || multiRun || brun) return;
  sy750ProjectLoading = true;
  try {
@@ -126,6 +126,7 @@ async function sy750OpenProject() {
   studioRefresh();
   palette();
   bmsg('Folha original da SY750H PRO · ' + bn.length + ' símbolos · ' + be.length + ' ligações.');
+  afterLoad?.();
  } catch (error) {
   bmsg('Não foi possível abrir a reconstrução da SY750H PRO: ' + error.message);
  } finally {
@@ -173,4 +174,3 @@ $('buildPalette').addEventListener('click', event => {
  else sy750InsertSymbol(button.dataset.sy750Symbol);
 }, true);
 palette();
-if (new URLSearchParams(location.search).get('projeto') === 'sy750h-pro') sy750OpenProject();

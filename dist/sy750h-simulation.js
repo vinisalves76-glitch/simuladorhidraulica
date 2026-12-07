@@ -1,0 +1,311 @@
+/* Simulation controls and motion display for the editable SY750H PRO sheet. */
+const sy750RunPanel = $('sy750RunPanel');
+const sy750RunCommands = $('sy750RunCommands');
+const sy750RunStatus = $('sy750RunStatus');
+let sy750Run = null;
+
+const sy750Groups = new Map();
+for (const movement of sy750SimulationModel.movements) {
+ if (!sy750Groups.has(movement.group)) sy750Groups.set(movement.group, []);
+ sy750Groups.get(movement.group).push(movement);
+}
+const sy750CommandValves = {
+ Caçamba: ['V0-QN34'], Lança: ['V0-QN28', 'V0-QN29'], Braço: ['V0-QN43', 'V0-QN44'],
+ Giro: ['V0-QN23'], 'Esteira esquerda': ['V0-QN21'], 'Esteira direita': ['V0-QN16']
+};
+
+sy750RunCommands.innerHTML = [...sy750Groups].map(([group, movements]) =>
+ '<div class="sy750RunGroup" role="group" aria-label="' + tagEscape(group) + '"><strong>' + tagEscape(group) +
+ '</strong><div>' + movements.map(movement => '<button type="button" aria-pressed="false" data-sy750-command="' +
+ tagEscape(movement.id) + '">' + tagEscape(movement.label) + '</button>').join('') + '</div></div>').join('');
+
+function sy750StartSimulation() {
+ const graph = sy750SimulationModel.create({bn, be}, (node, port) => Object.hasOwn(bports(node), port));
+ const results = new Map(sy750SimulationModel.movements.map(movement => [movement.id, graph.solve(movement)]));
+ if ([...results.values()].every(result => result.error)) {
+  const message = 'Nenhum percurso de trabalho está completo. Abra a folha SY750H PRO pela biblioteca ou restaure suas ligações.';
+  $('runFeedback').textContent = message;
+  $('runFeedback').hidden = false;
+  bmsg(message);
+  return;
+ }
+ sy750Run = {results, motion: new Map(), movement: null, lastMovement: null, route: null, frame: null, time: 0, elements: []};
+ for (const button of sy750RunCommands.querySelectorAll('[data-sy750-command]')) {
+  const result = results.get(button.dataset.sy750Command);
+  button.classList.toggle('sy750Unavailable', !!result.error);
+  button.title = result.error || '';
+ }
+ bsel = bpending = bdrag = null;
+ bjmode = false;
+ cadMulti.clear();
+ studioSelectedFrame = studioInsertionFrame = null;
+ studioPanelSync();
+ $('buildPalette').inert = $('partSearch').inert = true;
+ $('runFeedback').hidden = true;
+ sy750RunPanel.hidden = false;
+ sy750Neutral('Neutro · selecione um movimento.');
+ camApply();
+ $('sy750Neutral').focus({preventScroll: true});
+}
+
+function sy750StopSimulation() {
+ if (!sy750Run) return;
+ if (sy750Run.frame !== null) cancelAnimationFrame(sy750Run.frame);
+ sy750Run = null;
+ sy750RunPanel.hidden = true;
+ $('buildPalette').inert = $('partSearch').inert = false;
+ drawBuilder();
+ cadSync();
+ integratedSync();
+ camApply();
+ bmsg('Simulação encerrada. Modo edição.');
+ $('cadToolbar').querySelector('[data-cad="run"]')?.focus({preventScroll: true});
+}
+
+function sy750Neutral(message = 'Neutro · movimentos parados.') {
+ if (!sy750Run) return;
+ if (sy750Run.frame !== null) cancelAnimationFrame(sy750Run.frame);
+ sy750Run.frame = null;
+ sy750Run.movement = sy750Run.route = null;
+ sy750RunStatus.textContent = message;
+ $('sy750FocusActuator').disabled = !sy750Run.lastMovement;
+ for (const button of sy750RunCommands.querySelectorAll('[aria-pressed]')) button.setAttribute('aria-pressed', 'false');
+ $('sy750Neutral').setAttribute('aria-pressed', 'true');
+ sy750DrawSimulation();
+}
+
+function sy750Command(id) {
+ const movement = sy750SimulationModel.movements.find(item => item.id === id);
+ if (!sy750Run || !movement) return;
+ const route = sy750Run.results.get(id);
+ if (route.error) {
+  sy750Neutral(movement.group + ' · ' + route.error);
+  return;
+ }
+ if (sy750Run.movement?.id === id) {
+  sy750Neutral();
+  return;
+ }
+ if (sy750Run.frame !== null) cancelAnimationFrame(sy750Run.frame);
+ for (const part of movement.work) {
+  if (part.type === 'cylinder' && !sy750Run.motion.has(part.key)) sy750Run.motion.set(part.key, .22);
+ }
+ sy750Run.movement = sy750Run.lastMovement = movement;
+ sy750Run.route = route;
+ sy750Run.time = 0;
+ sy750Run.frame = null;
+ for (const button of sy750RunCommands.querySelectorAll('[data-sy750-command]')) {
+  button.setAttribute('aria-pressed', String(button.dataset.sy750Command === id));
+ }
+ $('sy750Neutral').setAttribute('aria-pressed', 'false');
+ $('sy750FocusActuator').disabled = false;
+ sy750RunStatus.textContent = movement.group + ' · ' + movement.label + ' · Comando ' + movement.pilot;
+ sy750DrawSimulation();
+ if (movement.work.some(part => part.type === 'cylinder')) sy750Run.frame = requestAnimationFrame(sy750Advance);
+}
+
+function sy750Advance(time) {
+ const run = sy750Run;
+ if (!run?.movement) return;
+ const step = run.time ? Math.min((time - run.time) / 1000, .06) / 3.2 : 0;
+ run.time = time;
+ let atLimit = true;
+ for (const part of run.movement.work) {
+  const position = clamp(run.motion.get(part.key) + step * part.direction, 0, 1);
+  run.motion.set(part.key, position);
+  if (position !== (part.direction > 0 ? 1 : 0)) atLimit = false;
+ }
+ sy750MovePistons();
+ if (atLimit) {
+  run.frame = null;
+  const {group, pilot} = run.movement;
+  const overlay = bc.querySelector('.sy750RunOverlay');
+  overlay?.classList.add('sy750AtLimit');
+  sy750RunStatus.textContent = group + ' · Fim de curso · ' + pilot + ' · Selecione o sentido oposto ou Neutro.';
+ } else run.frame = requestAnimationFrame(sy750Advance);
+}
+
+function sy750MovePistons() {
+ for (const {key, piston} of sy750Run.elements) {
+  piston.setAttribute('transform', 'translate(0 ' + (-191 + 249 * sy750Run.motion.get(key)) + ')');
+ }
+}
+
+function sy750CylinderView(node) {
+ const id = node.sy750SheetSymbol;
+ const offset = id === 'C-C3' ? -.8 : 1.2;
+ // The source uses the same vertical ISO symbol for C1–C4 with mirrored ports on C3.
+ return '<g stroke="#171c25" fill="#fff" stroke-width="3.5" transform="translate(' + offset + ' 0)">' +
+  '<path d="M-19 128H-55V-232H55V128H19" fill="none"/>' +
+  '<g data-sy750-piston><path d="M-19 29.7V370H19V29.7Z"/>' +
+  '<rect x="-55" y="0" width="110" height="29.7"/><rect x="-30" y="29.7" width="60" height="37"/>' +
+  (id === 'C-C4' ? '<rect x="-30" y="-37" width="60" height="37"/>' : '') + '</g></g>';
+}
+
+function sy750DrawSimulation() {
+ const run = sy750Run;
+ if (!run || elVisible || medium !== 'hydraulic') return;
+ bc.querySelector('.sy750RunOverlay')?.remove();
+ run.elements = [];
+ for (const [key] of run.motion) {
+  const node = bn.find(item => item.sy750SheetSymbol === key);
+  const shape = node && bc.querySelector('[data-node="' + node.id + '"] .sym');
+  if (!shape) continue;
+  if (!shape.querySelector('[data-sy750-piston]')) shape.innerHTML = sy750CylinderView(node);
+  const piston = shape.querySelector('[data-sy750-piston]');
+  if (piston) run.elements.push({key, piston});
+ }
+ sy750MovePistons();
+ if (!run.route) return;
+ const paths = [];
+ for (const [role, steps] of [['feed', run.route.supply], ['return', run.route.exhaust]]) {
+  for (const {edge, forward} of steps.values()) {
+   // The paired off-page references are a graph connection, without a hose
+   // across the drawing. Render the visible route either side of the jump.
+   if (edge.sourceReference) continue;
+   const points = bedgePoints(edge);
+   if (points.length < 2) continue;
+   const path = routeD(forward ? points : [...points].reverse());
+   paths.push('<path class="sy750Flow sy750-' + role + '" d="' + path + '" vector-effect="non-scaling-stroke"/>');
+  }
+ }
+ for (const key of sy750CommandValves[run.movement.group]) {
+  if (!run.route.valves.has(key)) continue;
+  const node = run.route.parts.get(key);
+  const [l,t,r,b] = sy750SheetDefinition(node).bounds;
+  paths.push('<g transform="translate(' + node.x + ' ' + node.y + ') rotate(' + (node.rot || 0) + ')">' +
+   '<rect class="sy750SpoolActive" x="' + (l - 8) + '" y="' + (t - 8) + '" width="' + (r - l + 16) +
+   '" height="' + (b - t + 16) + '" rx="12" vector-effect="non-scaling-stroke"/></g>');
+ }
+ for (const part of run.movement.work.filter(item => item.type === 'motor')) {
+  const node = run.route.parts.get(part.key);
+  const [, , r] = sy750SheetDefinition(node).bounds;
+  const direction = /Bs|Bt/.test(run.movement.label) ? ' sy750Reverse' : '';
+  paths.push('<g transform="translate(' + node.x + ' ' + node.y + ')">' +
+   '<circle class="sy750MotorMoving' + direction + '" r="' + (r + 15) + '" vector-effect="non-scaling-stroke"/></g>');
+ }
+ const linearAtLimit = run.frame === null && run.movement.work.every(part => part.type === 'cylinder' &&
+  run.motion.get(part.key) === (part.direction > 0 ? 1 : 0));
+ bc.insertAdjacentHTML('beforeend', '<g aria-hidden="true" class="sy750RunOverlay' +
+  (linearAtLimit ? ' sy750AtLimit' : '') + '">' + paths.join('') + '</g>');
+}
+
+sy750RunCommands.addEventListener('click', event => {
+ const button = event.target.closest('[data-sy750-command]');
+ if (button) sy750Command(button.dataset.sy750Command);
+});
+$('sy750Neutral').onclick = () => sy750Neutral();
+$('sy750Stop').onclick = sy750StopSimulation;
+$('sy750FocusActuator').onclick = () => {
+ const parts = new Set(sy750Run?.lastMovement?.work.map(part => part.key));
+ const targets = bn.filter(node => parts.has(node.sy750SheetSymbol));
+ if (!targets.length) return;
+ sy750BoundsZoom(Math.min(...targets.map(n => n.x)) - 190, Math.min(...targets.map(n => n.y)) - 340,
+  Math.max(...targets.map(n => n.x)) + 190, Math.max(...targets.map(n => n.y)) + 470);
+};
+window.addEventListener('blur', () => { if (sy750Run?.movement) sy750Neutral(); });
+document.addEventListener('visibilitychange', () => { if (document.hidden && sy750Run?.movement) sy750Neutral(); });
+
+const sy750StartBase = integratedStart;
+integratedStart = function() {
+ if (sy750Run) sy750StopSimulation();
+ else if (!elVisible && !multiRun && sy750ActiveSheet()) sy750StartSimulation();
+ else sy750StartBase();
+};
+$('buildRun').onclick = integratedStart;
+const sy750StopBase = integratedStop;
+integratedStop = function() {
+ if (sy750Run) sy750StopSimulation();
+ else sy750StopBase();
+};
+const sy750EditBase = $('buildEdit').onclick;
+$('buildEdit').onclick = () => sy750Run ? sy750StopSimulation() : sy750EditBase();
+const sy750DrawBase = drawBuilder;
+drawBuilder = function() {
+ sy750DrawBase();
+ sy750DrawSimulation();
+};
+const sy750BancadaActions = new Set(['run', 'edit', 'in', 'out', 'fit', 'home', 'percent', 'hand', 'full', 'library', 'guide', 'closeGuide']);
+const sy750DisableBase = cadDisable;
+cadDisable = function(action) {
+ return sy750Run ? !sy750BancadaActions.has(action) : sy750DisableBase(action);
+};
+const sy750ActBase = cadAct;
+cadAct = function(action) {
+ if (!sy750Run || sy750BancadaActions.has(action)) sy750ActBase(action);
+};
+const sy750StudioTargetBase = studioFrameTarget;
+studioFrameTarget = function(event) {
+ return sy750Run ? null : sy750StudioTargetBase(event);
+};
+const sy750SyncBase = integratedSync;
+integratedSync = function() {
+ sy750SyncBase();
+ if (!sy750Run) return;
+ $('cadState').textContent = '● Simulação SY750H PRO';
+ $('cadState').classList.add('running');
+ $('cadToolHint').textContent = 'Use os comandos de movimento · Esc: neutro';
+ const button = $('cadToolbar').querySelector('[data-cad="run"]');
+ if (button) {
+  button.dataset.runState = 'stop';
+  button.classList.add('active');
+  button.innerHTML = cadIcon('stop') + '<span>Parar</span>';
+ }
+};
+const sy750SyncCadBase = cadSync;
+cadSync = function() {
+ sy750SyncCadBase();
+ if (sy750Run) integratedSync();
+};
+
+// Keep panning and zooming while preventing edits on the simulated sheet.
+bc.addEventListener('pointerdown', event => {
+ if (!sy750Run || (event.button !== 0 && event.button !== 1)) return;
+ event.preventDefault();
+ event.stopImmediatePropagation();
+ gestureHistory = cadGhost = null;
+ camPan = {id: event.pointerId, x: event.clientX, y: event.clientY, cx: cam.x, cy: cam.y,
+  scale: camSize().base * cam.z, blank: false};
+ bc.classList.add('camPanning');
+ bc.setPointerCapture(event.pointerId);
+}, true);
+for (const type of ['dblclick', 'contextmenu', 'drop']) bc.addEventListener(type, event => {
+ if (!sy750Run) return;
+ event.preventDefault();
+ event.stopImmediatePropagation();
+}, true);
+
+let sy750StoppedByPointer = null;
+window.addEventListener('pointerdown', event => {
+ sy750StoppedByPointer = null;
+ const button = stopControl(event) || event.target.closest?.('#sy750Stop');
+ if (!sy750Run || event.button !== 0 || !button) return;
+ sy750StoppedByPointer = button;
+ event.preventDefault();
+ event.stopImmediatePropagation();
+ sy750StopSimulation();
+}, true);
+window.addEventListener('click', event => {
+ const button = sy750StoppedByPointer;
+ sy750StoppedByPointer = null;
+ if (!button || !button.contains(event.target) || event.detail === 0) return;
+ event.preventDefault();
+ event.stopImmediatePropagation();
+}, true);
+window.addEventListener('pointercancel', () => { sy750StoppedByPointer = null; }, true);
+window.addEventListener('keydown', event => {
+ if (!sy750Run || document.querySelector('dialog[open]')) return;
+ const key = event.key.toLowerCase();
+ const edits = ['delete', 'backspace'].includes(key) ||
+  ((event.ctrlKey || event.metaKey) && ['a', 'c', 'd', 'n', 'o', 's', 'v', 'x', 'y', 'z'].includes(key));
+ if (key !== 'escape' && key !== 'f5' && !edits) return;
+ event.preventDefault();
+ event.stopImmediatePropagation();
+ if (key === 'escape') sy750Neutral();
+ if (key === 'f5' && !event.repeat) sy750StopSimulation();
+}, true);
+
+const sy750Search = new URLSearchParams(location.search);
+if (sy750Search.get('projeto') === 'sy750h-pro') {
+ sy750OpenProject(sy750Search.get('simular') === '1' ? sy750StartSimulation : undefined);
+}

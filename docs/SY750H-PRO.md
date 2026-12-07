@@ -50,3 +50,22 @@ A montagem inclui GP e GP0 com os reguladores, o tanque CM, os filtros, a união
 O [script de montagem](../tools/rebuild-sy750h-sheet.py) lê a [lista de símbolos e regiões](../tools/sy750h-layout.txt), extrai a geometria da folha e grava o circuito, o catálogo e a camada de anotações. Para as ligações laranja, a continuidade foi reconstituída a partir da geometria dos traços com tolerância às lacunas do tracejado. Os pontos incertos de terminais ou de passagens internas continuam sujeitos à revisão hidráulica. As setas de referência duplicadas foram pareadas por nome e posição.
 
 A comparação visual foi feita com uma renderização SVG da folha montada. Os testes de carregamento e serialização conferiram 218 símbolos, 1.334 ligações e a existência dos dois lados de cada aresta. Foi conferido também que as bombas GP1 e GP2 têm portas distintas de descarga, sucção e dreno. Os ensaios de grafo confirmaram o paralelo dos cilindros da lança em ambas as câmaras e a independência entre as duas câmaras, P1/P2, As/Bs e os pares de linhas de cada translação. A simulação integral da máquina continua bloqueada até validar os caminhos internos dos carretéis e o comportamento real dos reguladores, proteções, pilotagem e atuadores.
+
+## Simulação didática da folha validada
+
+O botão **Simular** abre os comandos na própria bancada. O parâmetro `?projeto=sy750h-pro&simular=1` abre a mesma folha já no painel de simulação, em neutro. Os grupos são Caçamba, Lança, Braço, Giro, Esteira esquerda e Esteira direita, com dois comandos por grupo. Os comandos mostram os códigos de pilotagem e destacam os trajetos de alimentação e retorno, os carretéis e o movimento ilustrativo dos cilindros e motores. **Ver atuador** enquadra o componente acionado. **Neutro** ou Esc interrompem o movimento e preservam a posição ilustrativa. **Parar** encerra a simulação e volta à edição.
+
+A derivação em T entre QN52, RM42 e QN53 na translação esquerda foi conectada no grafo a partir da posição no PDF. A folha passou a ter **1.335 ligações**. Os 218 símbolos e as 44 referências de continuidade permanecem. Os movimentos resolvem caminhos pelas ligações da própria folha, com passagens declaradas para o estado selecionado de cada válvula. Uma conexão de trabalho aberta bloqueia o comando correspondente. As arestas de referência propagam a continuidade entre as pontas, sem traçar uma linha nova sobre o desenho.
+
+| Movimento | Comandos | Elementos exibidos |
+| --- | --- | --- |
+| Caçamba | XBc / XAc | QN34 e C1, com inversão entre Bc e Ac |
+| Lança | XAb1 + XAb2 / XBb1 + PbL | QN28/QN29 e C2/C3 em paralelo |
+| Braço | XAa1 + XAa2 / XBa1 + XBa2 + PaL | QN43/QN44 e C4, com inversão entre Aa e Ba1 |
+| Giro | XAs / XBs | QN23, MM2 e MM3, com inversão entre As e Bs |
+| Esteira esquerda | XAtL / XBtL | QN21, QN52 e MM4, pelas vias AtL/BtL |
+| Esteira direita | XAtR / XBtR | QN16, QN56 e MM5, pelas vias Atr/Btr |
+
+O modelo executa movimentos isolados, em regime qualitativo. O traçado termina na entrada RM9 da galeria de retorno. As passagens dos carretéis e módulos auxiliares representam os estados de trabalho selecionados. A animação do curso e do giro é ilustrativa. A dinâmica dos reguladores, pilotagem, freios, regeneração, alívios da máquina e contingências depende da parametrização OEM. Também ficam pendentes medições de vazão, pressão e força, a circulação em neutro e os movimentos combinados. Os parâmetros e caminhos de calibração são tratados como pendentes de validação física.
+
+Verificações em JavaScript com DOM simulado: 12 comandos com alimentação e retorno, subida conjunta C2/C3, fim de curso, neutro mantendo posição, parada, abertura de uma linha de trabalho, curto entre câmaras e igualdade do JSON antes e depois da simulação. O ensaio de regressão do orifício fixo e do alívio da bancada também foi executado.

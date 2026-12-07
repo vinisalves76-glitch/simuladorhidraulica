@@ -77,3 +77,9 @@ A prévia inclui os terminais P1/P2 e de translação do V0, o conjunto QN14/RM1
 ## 04/12/2026 — Folha hidráulica completa da SY750H PRO
 
 A prévia da branch de reconstrução abre o desenho completo da folha 1, com 218 símbolos vetoriais, 1.334 ligações e 26 grupos editáveis. O gerador `tools/rebuild-sy750h-sheet.py` lê o PDF original e o mapa `tools/sy750h-layout.txt`. O JSON v14 da folha inteira abre pela biblioteca ou pelo link direto com `?projeto=sy750h-pro`. Foram verificados carregamento, serialização, integridade das arestas e as redes independentes dos atuadores; a comparação visual usou a renderização SVG. A simulação real segue bloqueada para revisão do modelo dos carretéis e reguladores. Veja [SY750H-PRO.md](SY750H-PRO.md).
+
+## 07/12/2026 — Simulação didática na folha inteira da SY750H PRO
+
+O painel de movimentos usa os símbolos e trajetos da folha validada. O modelo em `dist/sy750h-simulation-model.js` resolve os caminhos externos e declara as passagens internas por comando. O painel `dist/sy750h-simulation.js` destaca as linhas e anima os atuadores sem alterar o JSON do circuito. Foram habilitados 12 comandos isolados. O gerador recebeu a derivação em T da translação esquerda, confirmada visualmente no PDF. A folha resultante tem 218 símbolos, 1.335 ligações, 44 referências e 26 grupos.
+
+A abertura direta aceita `?projeto=sy750h-pro&simular=1`. Ensaios com DOM simulado verificaram os 12 caminhos, atuação conjunta dos cilindros da lança, fim de curso, neutro, parada, bloqueio de circuito aberto e de curto entre câmaras, serialização inalterada e regressão do orifício e alívio. O próximo passo para simulação quantitativa ou de movimentos combinados é validar as curvas, as regras de pilotagem e os dados dos atuadores da configuração PRO. Veja [SY750H-PRO.md](SY750H-PRO.md).

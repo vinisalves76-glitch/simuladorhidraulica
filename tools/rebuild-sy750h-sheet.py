@@ -398,6 +398,9 @@ def extract(layout):
 def build_network(wires, dots):
     net = Network()
     dot_vertices = defaultdict(set)
+    # AL5: the branch toward QN53 meets the solid RM42–QN52 line at a T
+    # without a printed dot. Split this vector at the measured branch end.
+    left_travel_tee = (678.9, 107.6)
     for medium, pts, ink in wires:
         a, b = pts[0], pts[-1]
         if len(pts) == 2 and distance(a, b) > .3:
@@ -406,6 +409,10 @@ def build_network(wires, dots):
                 candidate, t = projected(dot, a, b)
                 if distance(candidate, dot) <= .095:
                     stops.append((t, candidate, j))
+            if medium == "signal":
+                candidate, t = projected(left_travel_tee, a, b)
+                if .01 < t < .99 and distance(candidate, left_travel_tee) <= .09:
+                    stops.append((t, candidate, None))
             if stops:
                 trace = [(0, a, None), *sorted(stops), (1, b, None)]
                 for (_, u, dot1), (_, v, dot2) in zip(trace, trace[1:]):
