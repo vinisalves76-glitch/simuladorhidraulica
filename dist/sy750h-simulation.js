@@ -44,6 +44,7 @@ function sy750StartSimulation() {
  $('runFeedback').hidden = true;
  sy750RunPanel.hidden = false;
  sy750Neutral('Neutro · selecione um movimento.');
+ cadSync();
  camApply();
  $('sy750Neutral').focus({preventScroll: true});
 }
@@ -107,7 +108,7 @@ function sy750Command(id) {
 function sy750Advance(time) {
  const run = sy750Run;
  if (!run?.movement) return;
- const step = run.time ? Math.min((time - run.time) / 1000, .06) / 3.2 : 0;
+ const step = run.time ? Math.max(0, time - run.time) / 3200 : 0;
  run.time = time;
  let atLimit = true;
  for (const part of run.movement.work) {
