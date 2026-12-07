@@ -22,6 +22,9 @@
 .sy750RunActions { margin-inline-start: auto; }
 .sy750RunHead small, .sy750RunGroup strong { color: #425772; font-size: 11px; }
 .sy750RunLegend { gap: 4px 14px; }
+.sy750Playback { display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.sy750Playback input { width: 92px; margin: 0; accent-color: #315a87; }
+.sy750Playback output { min-width: 4ch; text-align: right; font-variant-numeric: tabular-nums; }
 .sy750RunGroup > div { margin-top: 2px; }
 .sy750RunPanel button {
  border: 1px solid #aebfd4;
@@ -79,7 +82,7 @@
  stroke-opacity: .9;
  stroke-width: 1.35px;
  stroke-dasharray: 5 8;
- animation: sy750FlowMove .72s linear infinite;
+ animation: sy750FlowMove calc(.72s / var(--sy750-playback, 1)) linear infinite;
 }
 .sy750-feed { stroke: #c9333d; }
 .sy750-return { stroke: #187bb9; }
@@ -98,7 +101,7 @@
  stroke: #6328b2;
  stroke-width: 2.5px;
  stroke-dasharray: 6 4;
- animation: sy750MotorMove 1.4s linear infinite;
+ animation: sy750MotorMove calc(1.4s / var(--sy750-playback, 1)) linear infinite;
 }
 .sy750MotorMoving.sy750Reverse { animation-direction: reverse; }
 .sy750AtLimit .sy750FlowPulse { display: none; }

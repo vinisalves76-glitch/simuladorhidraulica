@@ -3,7 +3,16 @@ const sy750RunPanel = $('sy750RunPanel');
 const sy750RunCommands = $('sy750RunCommands');
 const sy750RunStatus = $('sy750RunStatus');
 const sy750Course = $('sy750Course');
+const sy750Playback = $('sy750Playback');
 let sy750Run = null;
+let sy750PlaybackRate = 1;
+
+sy750Playback.oninput = () => {
+ const percent = Number(sy750Playback.value);
+ sy750PlaybackRate = percent / 100;
+ $('sy750PlaybackValue').textContent = percent + '%';
+ bc.style.setProperty('--sy750-playback', sy750PlaybackRate);
+};
 
 const sy750Groups = new Map();
 for (const movement of sy750SimulationModel.movements) {
@@ -13,14 +22,18 @@ for (const movement of sy750SimulationModel.movements) {
 const sy750OperatorNames = {LE: 'Joystick esquerdo', LD: 'Joystick direito', PED: 'Pedal'};
 // Original spool cell bounds locate the painted positions and their center.
 const sy750SpoolCells = {
- 'V0-QN16': {x: [-84.86, 1.33, 87.54, 173.75], y: [-24.09, 26.21]},
+ 'V0-QN16': {x: [-84.86, 1.33, 87.54, 173.75], y: [-24.09, 26.21],
+  workX: {0: {U3: 55, L3: 55, U4: 73, L4: 73}, 2: {U3: 51, L3: 51, U4: 68, L4: 69}}},
  'V0-QN21': {x: [-172.10, -85.87, .33, 86.54], y: [-23.30, 26.99]},
- 'V0-QN23': {x: [-129.13, -42.91, 43.27, 129.48], y: [-24.13, 26.17]},
+ 'V0-QN23': {x: [-129.13, -42.91, 43.27, 129.48], y: [-24.13, 26.17],
+  workX: {0: {U3: 11, L3: 11, U4: 28, L4: 28}, 2: {U3: 7, L3: 7, U4: 25, L4: 25}}},
  'V0-QN28': {x: [-129.65, -43.44, 42.78, 128.95], y: [-24.66, 25.63]},
  'V0-QN29': {x: [-139.17, -47.24, 46.64, 138.53], y: [-24.66, 25.64]},
- 'V0-QN34': {x: [-130.38, -44.17, 42.06, 128.25], y: [-24.75, 25.52]},
+ 'V0-QN34': {x: [-130.38, -44.17, 42.06, 128.25], y: [-24.75, 25.52],
+  workX: {0: {U1: -27, Bc: -27, U2: -10, Ac: -10}, 2: {U1: -28, Bc: -28, U2: -10, Ac: -10}}},
  'V0-QN43': {x: [-108.08, -38.49, 33.50, 108.06], y: [-25.11, 25.18]},
- 'V0-QN44': {x: [-130.21, -44.01, 42.25, 128.46], y: [-25.09, 25.18]}
+ 'V0-QN44': {x: [-130.21, -44.01, 42.25, 128.46], y: [-25.09, 25.18],
+  workX: {0: {U3: 1, L3: 1, U5: 28, Ba1: 28}, 2: {U4: 24, Ba1: 28}}}
  };
 
 sy750RunCommands.innerHTML = [...sy750Groups].map(([group, movements]) =>
@@ -130,7 +143,7 @@ function sy750Command(id) {
 function sy750Advance(time) {
  const run = sy750Run;
  if (!run?.movement) return;
- const step = run.time ? Math.max(0, time - run.time) / 3200 : 0;
+ const step = run.time ? Math.max(0, time - run.time) * sy750PlaybackRate / 3200 : 0;
  run.time = time;
  let atLimit = true;
  for (const part of run.movement.work) {
@@ -266,6 +279,23 @@ function sy750UpdateValves(run) {
  }
 }
 
+function sy750FlowPath(points, role) {
+ const trace = ' d="' + routeD(points) + '" vector-effect="non-scaling-stroke"/>';
+ return '<path class="sy750Flow sy750-' + role + '"' + trace + '<path class="sy750FlowPulse"' + trace;
+}
+
+function sy750WorkContactPath(node, contact) {
+ const {port, valve, position, entering} = contact;
+ const geometry = sy750SpoolCells[valve];
+ const [portX, portY] = bports(node)[port];
+ const x = geometry.workX?.[position]?.[port] ?? portX;
+ const y = geometry.y[portY < 0 ? 0 : 1];
+ const a = (node.rot || 0) * Math.PI / 180;
+ const inner = [node.x + x * Math.cos(a) - y * Math.sin(a), node.y + x * Math.sin(a) + y * Math.cos(a)];
+ const outer = bport(bkey(node.id, port));
+ return entering ? [outer, inner] : [inner, outer];
+}
+
 function sy750DrawSimulation() {
  const run = sy750Run;
  if (!run || elVisible || medium !== 'hydraulic') return;
@@ -298,9 +328,12 @@ function sy750DrawSimulation() {
    if (edge.sourceReference) continue;
    const points = bedgePoints(edge);
    if (points.length < 2) continue;
-   const trace = ' d="' + routeD(forward ? points : [...points].reverse()) + '" vector-effect="non-scaling-stroke"/>';
-   paths.push('<path class="sy750Flow sy750-' + role + '"' + trace + '<path class="sy750FlowPulse"' + trace);
+   paths.push(sy750FlowPath(forward ? points : [...points].reverse(), role));
   }
+ }
+ for (const contact of run.route.workContacts.values()) {
+  paths.push(sy750FlowPath(sy750WorkContactPath(run.parts.get(contact.valve), contact),
+   contact.role === 'supply' ? 'feed' : 'return'));
  }
  for (const part of run.movement.work.filter(item => item.type === 'motor')) {
   const node = run.route.parts.get(part.key);

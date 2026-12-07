@@ -103,3 +103,9 @@ As oito seções direcionais do V0 usadas pelos comandos didáticos deslocam os 
 Os ensaios locais verificaram o vínculo entre posições e rotas dos 12 comandos, as oito seções do V0, as duas posições da QN34 e a regressão dos circuitos de teste.
 
 A animação desloca o símbolo vetorial inteiro das direcionais, incluindo os três quadrados, as molas e os acionamentos. A posição ativa continua alinhada às portas de trabalho. O ensaio de geração SVG conferiu que as oito direcionais mantêm a geometria vetorial original completa em um grupo sem recorte.
+
+## 07/12/2026 — Portas de trabalho e velocidade da animação
+
+As rotas dos 12 comandos conferem as passagens internas das direcionais com a posição exibida. Na QN16 ativa, a alimentação vermelha chega a U3. U2 atende a galeria de passagem em neutro. Na QN21 ativa, U2 alimenta o carretel e U3 fica para a passagem em neutro. As entradas de trabalho da lança, giro e braço foram conferidas com a folha e ligadas às saídas de QN27, QN22 e QN40. O retorno do braço em recolhimento usa U4 e QN41. A folha atualizada tem 218 símbolos, 1.336 ligações e 44 referências. O destaque nas pontas das linhas alcança o traço do quadrado ativo. Os caminhos continuam qualitativos.
+
+O controle **Velocidade da animação** permite de 5% a 100% e altera os pulsos, o giro ilustrativo e o avanço dos cilindros durante a simulação. Os testes locais verificaram as 12 rotas, a rejeição de U2 com QN16 em trabalho e a redução do avanço do cilindro a 10% da velocidade.

@@ -400,7 +400,7 @@ def build_network(wires, dots):
     dot_vertices = defaultdict(set)
     # AL5: the branch toward QN53 meets the solid RM42–QN52 line at a T
     # without a printed dot. Split this vector at the measured branch end.
-    left_travel_tee = (678.9, 107.6)
+    tees = {"signal": (678.9, 107.6), "work": (434.41, 240.20)}
     for medium, pts, ink in wires:
         a, b = pts[0], pts[-1]
         if len(pts) == 2 and distance(a, b) > .3:
@@ -409,9 +409,9 @@ def build_network(wires, dots):
                 candidate, t = projected(dot, a, b)
                 if distance(candidate, dot) <= .095:
                     stops.append((t, candidate, j))
-            if medium == "signal":
-                candidate, t = projected(left_travel_tee, a, b)
-                if .01 < t < .99 and distance(candidate, left_travel_tee) <= .09:
+            if medium in tees:
+                candidate, t = projected(tees[medium], a, b)
+                if .01 < t < .99 and distance(candidate, tees[medium]) <= .09:
                     stops.append((t, candidate, None))
             if stops:
                 trace = [(0, a, None), *sorted(stops), (1, b, None)]
@@ -433,6 +433,19 @@ def build_network(wires, dots):
 
     dash_continuity(net, "pilot")
     dash_continuity(net, "signal")
+
+    # On this sheet the QN22 outlet is painted as filled red vectors, not
+    # strokes. Its two raised crossings stay separate from the bypass lines.
+    swing_outlet = [(440.22, 123.94), (440.22, 125.03), (454, 125.03),
+                    (454.23, 125.41), (454.49, 125.50), (454.76, 125.41),
+                    (454.96, 125.03), (455.90, 125.03), (456.1, 125.41),
+                    (456.39, 125.50), (456.65, 125.41), (456.87, 125.03),
+                    (458.25, 125.03), (458.25, 127.94)]
+    net.connect(net.vertex(swing_outlet[0], "work"), net.vertex(swing_outlet[-1], "work"),
+                [], anchors=swing_outlet[1:-1])
+    # QN40 outlet: the original red horizontal line ends at the elbow to
+    # U3. Join the two red ends across their measured printing gap.
+    net.connect(net.vertex((457.873, 244.108), "work"), net.vertex((458.374, 244.108), "work"), [])
 
     # Laser-cut crossings are arcs and do not join. A printed circular node
     # explicitly identifies a connection and can bridge different ink colors.
@@ -547,6 +560,13 @@ PUMP_TERMINALS = {
     "GP-GP3": {"P": ((184.8, 457.3), "pilot"), "S": ((184.8, 462.5), "suction")},
 }
 
+PRESSURE_CONTACTS = {
+    "V0-QN22": {"G1": ((435.42, 121.68), "work"), "G2": ((440.22, 123.94), "work")},
+    "V0-QN23": {"U3": ((458.25, 127.94), "work")},
+    "V0-QN27": {"G1": ((386.92, 149.83), "work"), "G2": ((384.22, 152.529), "work")},
+    "V0-QN40": {"G1": ((436.864, 240.202), "work"), "G2": ((439.467, 242.636), "work")},
+}
+
 
 def terminal_points(net, layout, references):
     outlines = {key: list(contour_segments(item.get("parts", []))) for key, item in layout.items()}
@@ -564,13 +584,14 @@ def terminal_points(net, layout, references):
                 options.append((gap, key))
         if options:
             by_symbol[min(options)[1]].append(v)
-    for key, nameds in PUMP_TERMINALS.items():
+    for key, nameds in (PUMP_TERMINALS | PRESSURE_CONTACTS).items():
         for point_name, (point_xy, medium) in nameds.items():
             candidates = [(distance(p, point_xy), v) for v, (p, tone) in enumerate(net.vertices)
                           if (tone == medium or tone == "signal" and medium == "work")
-                          and len(net.adjacent[v]) == 1 and v not in blocked]
+                          and net.adjacent[v] and v not in blocked
+                          and (key not in PUMP_TERMINALS or len(net.adjacent[v]) == 1)]
             gap, v = min(candidates)
-            if gap > .82:
+            if gap > (.82 if key in PUMP_TERMINALS else .13):
                 raise ValueError(f"Contato {key}:{point_name} não localizado a {gap:.2f} pt")
             if v not in by_symbol[key]:
                 for previous in by_symbol.values():
@@ -649,6 +670,8 @@ def graph_project(net, layout, references, terminals):
                 known = {n: legacy_bounds((*p, *p))[:2] for n, p in zip(names, spec[1:3])}
         if key in PUMP_TERMINALS:
             known = {name: p for name, (p, _) in PUMP_TERMINALS[key].items()}
+        if key in PRESSURE_CONTACTS:
+            known.update({name: p for name, (p, _) in PRESSURE_CONTACTS[key].items()})
         if group == "C":
             ordered = sorted(contact_points, key=lambda v: net.vertices[v][0][1])
             for name, v in zip(("A", "B"), ordered):

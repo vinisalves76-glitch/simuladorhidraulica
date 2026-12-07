@@ -1,15 +1,17 @@
 /* Qualitative operating paths for the SANY SY750H PRO source sheet. */
 const sy750SimulationModel = (() => {
  const p1 = ['GP-GP1:P', 'V0-QN15:P1'];
- const p2 = ['GP-GP2:P', 'V0-QN16:U2'];
- const left = [...p1, 'V0-QN15:G2', 'V0-QN21:U3'];
- const boom = [...left, 'V0-QN21:L3', 'V0-QN28:U3'];
- const bucket = ['GP-GP1:P', 'V0-RM12:G1', 'V0-RM12:G2', 'V0-RM21:G2', 'V0-RM21:G1', 'V0-QN34:U2'];
- const arm2 = [...boom, 'V0-QN28:L3', 'V0-QN34:U3', 'V0-QN34:L3', 'V0-RM27:G1', 'V0-RM27:G2', 'V0-QN43:U2'];
- const swing = [...p2, 'V0-QN16:L2', 'V0-QN23:U2'];
- const arm1 = [...swing, 'V0-QN23:L2', 'V0-QN29:U2', 'V0-QN29:L2', 'V0-QN35:U2', 'V0-QN35:L2', 'V0-QN44:U2'];
- const boom2 = ['GP-GP2:P', 'V0-QN15:G1', 'V0-QN15:G3', 'V0-RM14:G1', 'V0-RM14:G2',
-  'V0-RM17:G1', 'V0-RM17:G2', 'V0-QN29:U3'];
+ const p1Parallel = ['GP-GP1:P', 'V0-RM12:G1', 'V0-RM12:G2'];
+ const p2Parallel = ['GP-GP2:P', 'V0-QN15:G1', 'V0-QN15:G3', 'V0-RM14:G1', 'V0-RM14:G2'];
+ const left = [...p1, 'V0-QN15:G2', 'V0-QN21:U2'];
+ const right = ['GP-GP2:P', 'V0-QN16:U3'];
+ const boom = [...p1Parallel, 'V0-QN27:G1', 'V0-QN27:G2', 'V0-QN28:U2'];
+ const bucket = [...p1Parallel, 'V0-RM21:G2', 'V0-RM21:G1', 'V0-QN34:U2'];
+ const arm2 = [...p1, 'V0-QN15:G2', 'V0-QN21:U3', 'V0-QN21:L3', 'V0-QN28:U3',
+  'V0-QN28:L3', 'V0-QN34:U3', 'V0-QN34:L3', 'V0-RM27:G1', 'V0-RM27:G2', 'V0-QN43:U2'];
+ const swing = [...p2Parallel, 'V0-QN22:G1', 'V0-QN22:G2', 'V0-QN23:U3'];
+ const arm1 = [...p2Parallel, 'V0-QN40:G1', 'V0-QN40:G2', 'V0-QN44:U3'];
+ const boom2 = [...p2Parallel, 'V0-RM17:G1', 'V0-RM17:G2', 'V0-QN29:U3'];
  const returnInlet = 'CM-RM9:G2';
  const viaReturn = port => [port, returnInlet];
  const movements = [];
@@ -51,7 +53,8 @@ const sy750SimulationModel = (() => {
    [['C-C4:A', 'V0-QN44:Ba1', ...viaReturn('V0-QN44:U5')]]],
   ['Recolher', 'LE-QN9', 'XBa1 / XBa2 / PaL', [cylinder('C4', true)],
    [[...arm1, 'V0-QN44:Ba1', 'C-C4:A'], [...arm2, 'V0-QN43:Ba', 'C-C4:A']],
-   [['C-C4:B', 'V0-QN47:G1', 'V0-QN47:G2', 'V0-QN44:L3', ...viaReturn('V0-QN44:U5')]]]
+   [['C-C4:B', 'V0-QN47:G1', 'V0-QN47:G2', 'V0-QN44:L3', 'V0-QN44:U4', 'V0-QN41:G1',
+    ...viaReturn('V0-QN41:G2')]]]
  ]);
 
  const swingAs = [motor('AL2-MM2', 'G4', 'G1'), motor('AL3-MM3', 'G1', 'G4')];
@@ -80,7 +83,21 @@ const sy750SimulationModel = (() => {
   }));
  };
  addTravel('esquerda', left, 'V0-QN21', 'U1', 'AL5-QN52', 'AL5-MM4', 'L2', 'L1', 'L', ['PED-QN2', 'PED-QN1']);
- addTravel('direita', p2, 'V0-QN16', 'U4', 'AL4-QN56', 'AL4-MM5', 'L4', 'L3', 'R', ['PED-QN4', 'PED-QN3']);
+ addTravel('direita', right, 'V0-QN16', 'U4', 'AL4-QN56', 'AL4-MM5', 'L4', 'L3', 'R', ['PED-QN4', 'PED-QN3']);
+
+ // Allowed work paths on the three cells of each directional valve. The
+ // same pressure gallery can feed different physical ports in neutral and
+ // in work (travel spools). Only a passage drawn in the current cell counts.
+ const passages = {
+  'V0-QN16': [['U3>L3', 'L4>U4'], ['U2>L2'], ['U3>L4', 'L3>U4']],
+  'V0-QN21': [['U2>L2', 'L1>U1'], ['U3>L3'], ['U2>L1', 'L2>U1']],
+  'V0-QN23': [['U3>L3', 'L4>U4'], ['U2>L2'], ['U3>L4', 'L3>U4']],
+  'V0-QN28': [['U2>Bb', 'L2>U1'], ['U3>L3'], ['U2>L2', 'Bb>U1']],
+  'V0-QN29': [['U3>L3'], ['U2>L2'], ['U2>L2']],
+  'V0-QN34': [['U2>Ac', 'Bc>U1'], ['U3>L3'], ['U2>Bc', 'Ac>U1']],
+  'V0-QN43': [['U2>Ba'], ['U3>L3'], ['U2>L2', 'Ba>U1']],
+  'V0-QN44': [['U3>L3', 'Ba1>U5'], ['U2>L2'], ['U3>Ba1', 'L3>U4']]
+ };
 
  // Cell indices are in the order drawn on the source sheet, with 1 in neutral.
  const positions = {
@@ -150,6 +167,7 @@ const sy750SimulationModel = (() => {
   function solve(movement) {
    const colors = {supply: new Map(), exhaust: new Map()};
    const valves = new Set();
+  const workContacts = new Map();
    for (const part of movement.work) {
     const inlet = to(part, 'inlet');
     const outlet = to(part, 'outlet');
@@ -167,14 +185,27 @@ const sy750SimulationModel = (() => {
       const route = trace(from, to);
       if (!route) return {error: 'Trecho aberto · ' + from + ' → ' + to};
       for (const step of route) paths.set(step.edge.id, step);
-      if (i + 2 < chain.length) valves.add(to.split(':')[0]);
+      if (i + 2 < chain.length) {
+       const [valve, inlet] = to.split(':');
+       const [other, outlet] = chain[i + 2].split(':');
+       const cells = passages[valve];
+       const position = movement.positions[valve] ?? 1;
+       if (valve !== other || (cells && !cells[position].includes(inlet + '>' + outlet))) {
+        return {error: 'Passagem fechada no carretel ' + valve + ' · ' + inlet + ' → ' + outlet};
+       }
+       if (cells && position !== 1) {
+        workContacts.set(to, {valve, port: inlet, position, role, entering: true});
+        workContacts.set(chain[i + 2], {valve, port: outlet, position, role, entering: false});
+       }
+       valves.add(valve);
+      }
      }
     }
    }
    for (const id of colors.supply.keys()) {
     if (colors.exhaust.has(id)) return {error: 'As rotas de alimentação e retorno compartilham uma ligação.'};
    }
-   return {...colors, valves, parts};
+  return {...colors, valves, parts, workContacts};
   }
   return {solve, trace, parts};
  }
