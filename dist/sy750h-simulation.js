@@ -11,8 +11,7 @@ for (const movement of sy750SimulationModel.movements) {
  sy750Groups.get(movement.group).push(movement);
 }
 const sy750OperatorNames = {LE: 'Joystick esquerdo', LD: 'Joystick direito', PED: 'Pedal'};
-// Local coordinates of the original black spool cells. Pilot ends, guide
-// rails and the travel detector sections lie outside this rectangle.
+// Original spool cell bounds locate the painted positions and their center.
 const sy750SpoolCells = {
  'V0-QN16': {x: [-84.86, 1.33, 87.54, 173.75], y: [-24.09, 26.21]},
  'V0-QN21': {x: [-172.10, -85.87, .33, 86.54], y: [-23.30, 26.99]},
@@ -217,20 +216,13 @@ function sy750SpoolView(node, geometry) {
  const def = sy750SheetDefinition(node);
  const [left, centerLeft, centerRight, right] = geometry.x;
  const [top, bottom] = geometry.y;
- const [l,t,r,b] = def.bounds;
- const id = 'sy750-spool-' + node.id;
- const source = sy750InkMarkup(def.paths);
- const box = (x, y, width, height) => 'M' + x + ' ' + y + 'h' + width + 'v' + height + 'h' + (-width) + 'Z';
- const cells = box(left - 1, top - 1.5, right - left + 2, bottom - top + 3);
- const inside = ' clip-path="url(#' + id + '-cells)"';
- return '<title>' + tagEscape(def.code + ' · ' + def.title) + '</title><defs><clipPath id="' + id + '-cells"><path d="' +
-  cells + '"/></clipPath><clipPath id="' + id + '-ends"><path clip-rule="evenodd" d="' +
-  box(l - 2, t - 2, r - l + 4, b - t + 4) + cells + '"/></clipPath></defs>' +
-  '<g clip-path="url(#' + id + '-ends)">' + source + '</g>' +
-  '<g class="sy750SpoolTravel"' + inside + '><g data-sy750-spool="' + node.sy750SheetSymbol + '" data-position="1">' +
-  '<g' + inside + '>' + source + '</g></g></g>' +
+ const height = bottom - top;
+ return '<title>' + tagEscape(def.code + ' · ' + def.title) + '</title>' +
+  '<g data-sy750-spool="' + node.sy750SheetSymbol + '" data-position="1">' +
+  '<rect x="' + left + '" y="' + top + '" width="' + (right - left) + '" height="' + height +
+  '" fill="#fff" stroke="none"/>' + sy750InkMarkup(def.paths) + '</g>' +
   '<rect class="sy750SpoolSelectedCell" x="' + centerLeft + '" y="' + top + '" width="' +
-  (centerRight - centerLeft) + '" height="' + (bottom - top) + '" vector-effect="non-scaling-stroke"/>';
+  (centerRight - centerLeft) + '" height="' + height + '" vector-effect="non-scaling-stroke"/>';
 }
 
 function sy750PilotView(node) {
