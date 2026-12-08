@@ -1,3 +1,29 @@
+.hydraulicLibrary {
+ width: min(440px, calc(100% - 32px));
+ padding: 0;
+ border: 1px solid #c6d1df;
+ border-radius: 10px;
+ color: #263a53;
+}
+.hydraulicLibrary::backdrop { background: #17233199; }
+.hydraulicLibrary h2 { margin: 0; font-size: 17px; }
+.hydraulicLibrary p { margin: 0 0 8px; font-size: 13px; }
+#hydraulicLibraryList button {
+ display: grid;
+ width: 100%;
+ gap: 4px;
+ padding: 12px;
+ text-align: left;
+ color: inherit;
+ background: #f8fafd;
+ border: 1px solid #aebfd4;
+ border-radius: 6px;
+ cursor: pointer;
+}
+#hydraulicLibraryList button:hover:enabled { background: #eaf1f9; }
+#hydraulicLibraryList button:disabled { opacity: .6; cursor: default; }
+#hydraulicLibraryList small { color: #425772; }
+
 .sy750RunPanel {
  flex: none;
  padding: 7px 9px;

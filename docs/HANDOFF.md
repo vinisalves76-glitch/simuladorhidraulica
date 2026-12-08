@@ -131,3 +131,7 @@ O teste local verificou os 12 sinais e percursos, os dois caminhos em neutro, P2
 Em **Componentes → Esquemas hidráulicos → SY750 PRO**, o HidroLab carrega a folha inteira e inicia a simulação em neutro. Ao abrir sobre uma montagem, pede confirmação antes de substituí-la. O link com `?projeto=sy750h-pro&simular=1` abre a mesma simulação. **Parar** devolve a folha ao editor.
 
 A integração foi preparada sobre a versão de produção, com a folha, o motor de simulação da prévia e o suporte ao orifício fixo usado pelo esquema. Os controles gerais de edição de direcionais e redimensionamento de blocos seguem a versão que já estava em produção.
+
+## 08/12/2026 — Acesso aos esquemas pelo botão Biblioteca
+
+O botão **Biblioteca** na barra de ferramentas abre a lista **Esquemas hidráulicos**. O item **SY750 PRO** abre a folha completa em neutro, pelo mesmo carregador da lista lateral. O painel de componentes continua acessível pelo menu **Exibir**. O catálogo pode ser consultado durante uma simulação, com a abertura de projetos disponível após parar.

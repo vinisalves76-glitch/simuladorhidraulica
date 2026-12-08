@@ -891,7 +891,7 @@ drawBuilder = function() {
  sy750DrawBase();
  sy750DrawSimulation();
 };
-const sy750BancadaActions = new Set(['run', 'edit', 'in', 'out', 'fit', 'home', 'percent', 'hand', 'full', 'library', 'guide', 'closeGuide']);
+const sy750BancadaActions = new Set(['run', 'edit', 'in', 'out', 'fit', 'home', 'percent', 'hand', 'full', 'library', 'schematics', 'guide', 'closeGuide']);
 const sy750DisableBase = cadDisable;
 cadDisable = function(action) {
  return sy750Run ? !sy750BancadaActions.has(action) : sy750DisableBase(action);

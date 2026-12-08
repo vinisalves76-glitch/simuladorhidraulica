@@ -1,6 +1,8 @@
 /* Source-specific components and native project for the SY750H PRO, sheet 1. */
 const sy750ProjectUrl = '/projects/sy750h-pro.json';
 const sy750ProjectTitle = sy750SheetTitle;
+const sy750LibraryEntry = '<button type="button" data-sy750-project><strong>SY750 PRO</strong>' +
+ '<small>Esquema hidráulico completo</small></button>';
 
 const sy750V0Type = 'sy750Spool';
 buildTypes[sy750V0Type] = {ports: {}};
@@ -134,6 +136,23 @@ async function sy750OpenProject(afterLoad) {
  }
 }
 
+function showHydraulicLibrary() {
+ const dialog = $('hydraulicLibrary');
+ const running = Boolean(multiRun || brun || sy750Run);
+ const list = $('hydraulicLibraryList');
+ list.innerHTML = sy750LibraryEntry;
+ list.querySelector('[data-sy750-project]').disabled = running;
+ $('hydraulicLibraryNotice').hidden = !running;
+ if (!dialog.open) dialog.showModal();
+}
+
+$('hydraulicLibraryList').addEventListener('click', event => {
+ const project = event.target.closest('[data-sy750-project]');
+ if (!project || project.disabled || multiRun || brun || sy750Run) return;
+ $('hydraulicLibrary').close();
+ sy750OpenProject(integratedStart);
+});
+
 const sy750V0PaletteBase = palette;
 palette = function(...args) {
  const result = sy750V0PaletteBase(...args);
@@ -145,7 +164,7 @@ palette = function(...args) {
   if (searchMachine && root.firstElementChild?.tagName === 'P') root.firstElementChild.remove();
   root.insertAdjacentHTML('afterbegin',
    '<section aria-label="Esquemas hidráulicos"><div class="partGroup">Esquemas hidráulicos</div>' +
-   '<button type="button" data-sy750-project>SY750 PRO<small>Esquema hidráulico completo</small></button></section>');
+   sy750LibraryEntry + '</section>');
  }
  const parts = query && !searchMachine && Object.entries(sy750SheetCatalog || sy750Symbols)
   .filter(([code, def]) => (code + ' ' + (def.title || def.name)).toLowerCase().includes(query));
