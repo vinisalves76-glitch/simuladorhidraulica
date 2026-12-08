@@ -1,0 +1,3232 @@
+{
+  "version": 14,
+  "kind": "hidrolab-integrated",
+  "active": "hydraulic",
+  "sheets": {
+    "hydraulic": {
+      "bn": [
+        {
+          "id": 1,
+          "k": "sy750Spool",
+          "x": 589,
+          "y": 266,
+          "partName": "QN15",
+          "blockId": "SY750-V0",
+          "blockName": "SY750H PRO · V0 — Comando principal",
+          "sy750Symbol": "QN15",
+          "partCaption": "TRAVEL STRAIGHT",
+          "sourceDraft": true
+        },
+        {
+          "id": 2,
+          "k": "sy750Spool",
+          "x": 1148,
+          "y": 273,
+          "partName": "QN16",
+          "blockId": "SY750-V0",
+          "blockName": "SY750H PRO · V0 — Comando principal",
+          "sy750Symbol": "QN16",
+          "partCaption": "TRAVEL RIGHT",
+          "sourceDraft": true
+        },
+        {
+          "id": 3,
+          "k": "sy750Spool",
+          "x": 580,
+          "y": 472,
+          "partName": "QN21",
+          "blockId": "SY750-V0",
+          "blockName": "SY750H PRO · V0 — Comando principal",
+          "sy750Symbol": "QN21",
+          "partCaption": "TRAVEL LEFT",
+          "sourceDraft": true
+        },
+        {
+          "id": 4,
+          "k": "sy750Spool",
+          "x": 1178,
+          "y": 496,
+          "partName": "QN23",
+          "blockId": "SY750-V0",
+          "blockName": "SY750H PRO · V0 — Comando principal",
+          "sy750Symbol": "QN23",
+          "partCaption": "SWING",
+          "sourceDraft": true
+        },
+        {
+          "id": 5,
+          "k": "sy750Spool",
+          "x": 552,
+          "y": 759,
+          "partName": "QN28",
+          "blockId": "SY750-V0",
+          "blockName": "SY750H PRO · V0 — Comando principal",
+          "sy750Symbol": "QN28",
+          "partCaption": "BOOM 1",
+          "sourceDraft": true
+        },
+        {
+          "id": 6,
+          "k": "sy750Spool",
+          "x": 1178,
+          "y": 759,
+          "partName": "QN29",
+          "blockId": "SY750-V0",
+          "blockName": "SY750H PRO · V0 — Comando principal",
+          "sy750Symbol": "QN29",
+          "partCaption": "BOOM 2",
+          "sourceDraft": true
+        },
+        {
+          "id": 7,
+          "k": "sy750Spool",
+          "x": 552,
+          "y": 1030,
+          "partName": "QN34",
+          "blockId": "SY750-V0",
+          "blockName": "SY750H PRO · V0 — Comando principal",
+          "sy750Symbol": "QN34",
+          "partCaption": "BUCKET",
+          "sourceDraft": true
+        },
+        {
+          "id": 8,
+          "k": "sy750Spool",
+          "x": 1178,
+          "y": 1030,
+          "partName": "QN35",
+          "blockId": "SY750-V0",
+          "blockName": "SY750H PRO · V0 — Comando principal",
+          "sy750Symbol": "QN35",
+          "partCaption": "OPTION",
+          "sourceDraft": true
+        },
+        {
+          "id": 9,
+          "k": "sy750Spool",
+          "x": 548,
+          "y": 1378,
+          "partName": "QN43",
+          "blockId": "SY750-V0",
+          "blockName": "SY750H PRO · V0 — Comando principal",
+          "sy750Symbol": "QN43",
+          "partCaption": "ARM 2",
+          "sourceDraft": true
+        },
+        {
+          "id": 10,
+          "k": "sy750Spool",
+          "x": 1178,
+          "y": 1378,
+          "partName": "QN44",
+          "blockId": "SY750-V0",
+          "blockName": "SY750H PRO · V0 — Comando principal",
+          "sy750Symbol": "QN44",
+          "partCaption": "ARM 1",
+          "sourceDraft": true
+        },
+        {
+          "id": 11,
+          "k": "sy750Spool",
+          "x": 416,
+          "y": 190,
+          "partName": "QN14",
+          "blockId": "SY750-V0",
+          "blockName": "SY750H PRO · V0 — Comando principal",
+          "sy750Symbol": "QN14",
+          "partCaption": "Alívio principal com pilotagem",
+          "sourceDraft": true
+        },
+        {
+          "id": 12,
+          "k": "sy750Spool",
+          "x": 472,
+          "y": 865,
+          "partName": "QN31",
+          "blockId": "SY750-V0",
+          "blockName": "SY750H PRO · V0 — Comando principal",
+          "sy750Symbol": "QN31",
+          "partCaption": "Seção da lança",
+          "sourceDraft": true
+        },
+        {
+          "id": 13,
+          "k": "sy750Spool",
+          "x": 1246,
+          "y": 1586,
+          "partName": "QN47",
+          "blockId": "SY750-V0",
+          "blockName": "SY750H PRO · V0 — Comando principal",
+          "sy750Symbol": "QN47",
+          "partCaption": "Seção do braço",
+          "sourceDraft": true
+        },
+        {
+          "id": 14,
+          "k": "relief",
+          "x": 710,
+          "y": 830,
+          "partName": "QN30",
+          "blockId": "SY750-V0",
+          "blockName": "SY750H PRO · V0 — Comando principal",
+          "sy750Symbol": "QN30",
+          "partCaption": "",
+          "props": {
+            "set": 390
+          }
+        },
+        {
+          "id": 15,
+          "k": "relief",
+          "x": 430,
+          "y": 1150,
+          "partName": "QN36",
+          "blockId": "SY750-V0",
+          "blockName": "SY750H PRO · V0 — Comando principal",
+          "sy750Symbol": "QN36",
+          "partCaption": "",
+          "props": {
+            "set": 390
+          }
+        },
+        {
+          "id": 16,
+          "k": "relief",
+          "x": 661,
+          "y": 1130,
+          "partName": "QN37",
+          "blockId": "SY750-V0",
+          "blockName": "SY750H PRO · V0 — Comando principal",
+          "sy750Symbol": "QN37",
+          "partCaption": "",
+          "props": {
+            "set": 390
+          }
+        },
+        {
+          "id": 17,
+          "k": "relief",
+          "x": 704,
+          "y": 1484,
+          "partName": "QN45",
+          "blockId": "SY750-V0",
+          "blockName": "SY750H PRO · V0 — Comando principal",
+          "sy750Symbol": "QN45",
+          "partCaption": "",
+          "props": {
+            "set": 390
+          }
+        },
+        {
+          "id": 18,
+          "k": "relief",
+          "x": 1294,
+          "y": 1484,
+          "partName": "QN46",
+          "blockId": "SY750-V0",
+          "blockName": "SY750H PRO · V0 — Comando principal",
+          "sy750Symbol": "QN46",
+          "partCaption": "",
+          "props": {
+            "set": 390
+          }
+        },
+        {
+          "id": 19,
+          "k": "check",
+          "x": 512,
+          "y": 168,
+          "partName": "RM10",
+          "blockId": "SY750-V0",
+          "blockName": "SY750H PRO · V0 — Comando principal",
+          "sy750Symbol": "RM10",
+          "partCaption": ""
+        },
+        {
+          "id": 20,
+          "k": "check",
+          "x": 513,
+          "y": 198,
+          "partName": "RM11",
+          "blockId": "SY750-V0",
+          "blockName": "SY750H PRO · V0 — Comando principal",
+          "sy750Symbol": "RM11",
+          "partCaption": ""
+        },
+        {
+          "id": 21,
+          "k": "check",
+          "x": 708,
+          "y": 800,
+          "partName": "RM18",
+          "blockId": "SY750-V0",
+          "blockName": "SY750H PRO · V0 — Comando principal",
+          "sy750Symbol": "RM18",
+          "partCaption": ""
+        },
+        {
+          "id": 22,
+          "k": "check",
+          "x": 410,
+          "y": 1110,
+          "partName": "RM23",
+          "blockId": "SY750-V0",
+          "blockName": "SY750H PRO · V0 — Comando principal",
+          "sy750Symbol": "RM23",
+          "partCaption": ""
+        },
+        {
+          "id": 23,
+          "k": "check",
+          "x": 660,
+          "y": 1181,
+          "partName": "RM25",
+          "blockId": "SY750-V0",
+          "blockName": "SY750H PRO · V0 — Comando principal",
+          "sy750Symbol": "RM25",
+          "partCaption": ""
+        },
+        {
+          "id": 24,
+          "k": "check",
+          "x": 715,
+          "y": 1444,
+          "partName": "RM29",
+          "blockId": "SY750-V0",
+          "blockName": "SY750H PRO · V0 — Comando principal",
+          "sy750Symbol": "RM29",
+          "partCaption": ""
+        },
+        {
+          "id": 25,
+          "k": "check",
+          "x": 1286,
+          "y": 1516,
+          "partName": "RM30",
+          "blockId": "SY750-V0",
+          "blockName": "SY750H PRO · V0 — Comando principal",
+          "sy750Symbol": "RM30",
+          "partCaption": ""
+        },
+        {
+          "id": 26,
+          "k": "fixedOrifice",
+          "x": 1337,
+          "y": 114,
+          "partName": "RN3",
+          "blockId": "SY750-V0",
+          "blockName": "SY750H PRO · V0 — Comando principal",
+          "sy750Symbol": "RN3",
+          "partCaption": "",
+          "props": {
+            "diameter": 0.7
+          },
+          "sourceDraft": true
+        },
+        {
+          "id": 27,
+          "k": "fixedOrifice",
+          "x": 956,
+          "y": 136,
+          "partName": "RN4",
+          "blockId": "SY750-V0",
+          "blockName": "SY750H PRO · V0 — Comando principal",
+          "sy750Symbol": "RN4",
+          "partCaption": "",
+          "props": {
+            "diameter": 0.7
+          },
+          "sourceDraft": true
+        },
+        {
+          "id": 28,
+          "k": "fixedOrifice",
+          "x": 896,
+          "y": 136,
+          "partName": "RN5",
+          "blockId": "SY750-V0",
+          "blockName": "SY750H PRO · V0 — Comando principal",
+          "sy750Symbol": "RN5",
+          "partCaption": "",
+          "props": {
+            "diameter": 0.7
+          },
+          "sourceDraft": true
+        },
+        {
+          "id": 213,
+          "k": "cylinder",
+          "x": 2020,
+          "y": 2793,
+          "partName": "C1",
+          "blockId": "SY750-C",
+          "blockName": "SY750H PRO · C1–C4",
+          "sy750Cylinder": "C1",
+          "sy750Measured": true,
+          "sourceDraft": true,
+          "stroke": 0.25
+        },
+        {
+          "id": 214,
+          "k": "cylinder",
+          "x": 2270,
+          "y": 2793,
+          "partName": "C2",
+          "blockId": "SY750-C",
+          "blockName": "SY750H PRO · C1–C4",
+          "sy750Cylinder": "C2",
+          "sy750Measured": true,
+          "sourceDraft": true,
+          "stroke": 0.25
+        },
+        {
+          "id": 215,
+          "k": "cylinder",
+          "x": 2416,
+          "y": 2793,
+          "partName": "C3",
+          "blockId": "SY750-C",
+          "blockName": "SY750H PRO · C1–C4",
+          "sy750Cylinder": "C3",
+          "sy750Measured": true,
+          "sourceDraft": true,
+          "stroke": 0.25
+        },
+        {
+          "id": 216,
+          "k": "cylinder",
+          "x": 2559,
+          "y": 2793,
+          "partName": "C4",
+          "blockId": "SY750-C",
+          "blockName": "SY750H PRO · C1–C4",
+          "sy750Cylinder": "C4",
+          "sy750Measured": true,
+          "sourceDraft": true,
+          "stroke": 0.25
+        }
+      ],
+      "be": [
+        {
+          "id": 54,
+          "a": "j:29",
+          "b": "j:39",
+          "pilot": false,
+          "route": [
+            [
+              303,
+              800
+            ],
+            [
+              531,
+              800
+            ]
+          ],
+          "sourceColor": "work"
+        },
+        {
+          "id": 55,
+          "a": "5:Bb",
+          "b": "j:39",
+          "pilot": false,
+          "route": [
+            [
+              531,
+              780
+            ],
+            [
+              531,
+              800
+            ]
+          ],
+          "sourceColor": "work"
+        },
+        {
+          "id": 56,
+          "a": "j:39",
+          "b": "j:40",
+          "pilot": false,
+          "route": [
+            [
+              531,
+              800
+            ],
+            [
+              673,
+              800
+            ]
+          ],
+          "sourceColor": "work"
+        },
+        {
+          "id": 57,
+          "a": "j:40",
+          "b": "21:A",
+          "pilot": false,
+          "route": [
+            [
+              673,
+              800
+            ],
+            [
+              698,
+              800
+            ]
+          ],
+          "sourceColor": "work"
+        },
+        {
+          "id": 58,
+          "a": "j:40",
+          "b": "14:P",
+          "pilot": false,
+          "route": [
+            [
+              673,
+              800
+            ],
+            [
+              673,
+              837
+            ],
+            [
+              689,
+              837
+            ]
+          ],
+          "sourceColor": "work"
+        },
+        {
+          "id": 59,
+          "a": "j:30",
+          "b": "j:41",
+          "pilot": false,
+          "route": [
+            [
+              303,
+              835
+            ],
+            [
+              475,
+              835
+            ]
+          ],
+          "sourceColor": "work"
+        },
+        {
+          "id": 60,
+          "a": "j:41",
+          "b": "12:G1",
+          "pilot": false,
+          "route": [
+            [
+              475,
+              835
+            ],
+            [
+              475,
+              846
+            ]
+          ],
+          "sourceColor": "work"
+        },
+        {
+          "id": 61,
+          "a": "j:31",
+          "b": "j:42",
+          "pilot": false,
+          "route": [
+            [
+              303,
+              1087
+            ],
+            [
+              481,
+              1087
+            ]
+          ],
+          "sourceColor": "work"
+        },
+        {
+          "id": 62,
+          "a": "j:42",
+          "b": "7:Ac",
+          "pilot": false,
+          "route": [
+            [
+              481,
+              1087
+            ],
+            [
+              544,
+              1087
+            ],
+            [
+              544,
+              1051
+            ]
+          ],
+          "sourceColor": "work"
+        },
+        {
+          "id": 63,
+          "a": "j:42",
+          "b": "j:43",
+          "pilot": false,
+          "route": [
+            [
+              481,
+              1087
+            ],
+            [
+              481,
+              1111
+            ]
+          ],
+          "sourceColor": "work"
+        },
+        {
+          "id": 64,
+          "a": "j:43",
+          "b": "22:A",
+          "pilot": false,
+          "route": [
+            [
+              481,
+              1111
+            ],
+            [
+              420,
+              1111
+            ]
+          ],
+          "sourceColor": "work"
+        },
+        {
+          "id": 65,
+          "a": "j:43",
+          "b": "15:P",
+          "pilot": false,
+          "route": [
+            [
+              481,
+              1111
+            ],
+            [
+              481,
+              1146
+            ],
+            [
+              449,
+              1146
+            ]
+          ],
+          "sourceColor": "work"
+        },
+        {
+          "id": 66,
+          "a": "j:32",
+          "b": "j:44",
+          "pilot": false,
+          "route": [
+            [
+              303,
+              1181
+            ],
+            [
+              531,
+              1181
+            ]
+          ],
+          "sourceColor": "work"
+        },
+        {
+          "id": 67,
+          "a": "j:44",
+          "b": "7:Bc",
+          "pilot": false,
+          "route": [
+            [
+              531,
+              1181
+            ],
+            [
+              531,
+              1051
+            ]
+          ],
+          "sourceColor": "work"
+        },
+        {
+          "id": 68,
+          "a": "j:44",
+          "b": "j:45",
+          "pilot": false,
+          "route": [
+            [
+              531,
+              1181
+            ],
+            [
+              618,
+              1181
+            ]
+          ],
+          "sourceColor": "work"
+        },
+        {
+          "id": 69,
+          "a": "j:45",
+          "b": "23:A",
+          "pilot": false,
+          "route": [
+            [
+              618,
+              1181
+            ],
+            [
+              650,
+              1181
+            ]
+          ],
+          "sourceColor": "work"
+        },
+        {
+          "id": 70,
+          "a": "j:45",
+          "b": "16:P",
+          "pilot": false,
+          "route": [
+            [
+              618,
+              1181
+            ],
+            [
+              618,
+              1134
+            ],
+            [
+              642,
+              1134
+            ]
+          ],
+          "sourceColor": "work"
+        },
+        {
+          "id": 71,
+          "a": "9:Ba",
+          "b": "j:46",
+          "pilot": false,
+          "route": [
+            [
+              531,
+              1400
+            ],
+            [
+              531,
+              1420
+            ]
+          ],
+          "sourceColor": "work"
+        },
+        {
+          "id": 72,
+          "a": "j:46",
+          "b": "j:47",
+          "pilot": false,
+          "route": [
+            [
+              531,
+              1420
+            ],
+            [
+              661,
+              1420
+            ]
+          ],
+          "sourceColor": "work"
+        },
+        {
+          "id": 73,
+          "a": "j:47",
+          "b": "j:49",
+          "pilot": false,
+          "route": [
+            [
+              661,
+              1420
+            ],
+            [
+              1198,
+              1420
+            ]
+          ],
+          "sourceColor": "work"
+        },
+        {
+          "id": 74,
+          "a": "j:49",
+          "b": "10:Ba1",
+          "pilot": false,
+          "route": [
+            [
+              1198,
+              1420
+            ],
+            [
+              1198,
+              1400
+            ]
+          ],
+          "sourceColor": "work"
+        },
+        {
+          "id": 75,
+          "a": "j:49",
+          "b": "j:33",
+          "pilot": false,
+          "route": [
+            [
+              1198,
+              1420
+            ],
+            [
+              1403,
+              1420
+            ]
+          ],
+          "sourceColor": "work"
+        },
+        {
+          "id": 76,
+          "a": "j:47",
+          "b": "j:48",
+          "pilot": false,
+          "route": [
+            [
+              661,
+              1420
+            ],
+            [
+              661,
+              1445
+            ]
+          ],
+          "sourceColor": "work"
+        },
+        {
+          "id": 77,
+          "a": "j:48",
+          "b": "17:P",
+          "pilot": false,
+          "route": [
+            [
+              661,
+              1445
+            ],
+            [
+              661,
+              1480
+            ],
+            [
+              686,
+              1480
+            ]
+          ],
+          "sourceColor": "work"
+        },
+        {
+          "id": 78,
+          "a": "j:48",
+          "b": "24:A",
+          "pilot": false,
+          "route": [
+            [
+              661,
+              1445
+            ],
+            [
+              704,
+              1445
+            ]
+          ],
+          "sourceColor": "work"
+        },
+        {
+          "id": 79,
+          "a": "j:34",
+          "b": "j:50",
+          "pilot": false,
+          "route": [
+            [
+              1403,
+              1545
+            ],
+            [
+              1233,
+              1545
+            ]
+          ],
+          "sourceColor": "work"
+        },
+        {
+          "id": 80,
+          "a": "j:50",
+          "b": "13:G1",
+          "pilot": false,
+          "route": [
+            [
+              1233,
+              1545
+            ],
+            [
+              1233,
+              1567
+            ]
+          ],
+          "sourceColor": "work"
+        },
+        {
+          "id": 81,
+          "a": "j:50",
+          "b": "j:51",
+          "pilot": false,
+          "route": [
+            [
+              1233,
+              1545
+            ],
+            [
+              1233,
+              1515
+            ]
+          ],
+          "sourceColor": "work"
+        },
+        {
+          "id": 82,
+          "a": "j:51",
+          "b": "25:A",
+          "pilot": false,
+          "route": [
+            [
+              1233,
+              1515
+            ],
+            [
+              1277,
+              1515
+            ]
+          ],
+          "sourceColor": "work"
+        },
+        {
+          "id": 83,
+          "a": "j:51",
+          "b": "18:P",
+          "pilot": false,
+          "route": [
+            [
+              1233,
+              1515
+            ],
+            [
+              1233,
+              1480
+            ],
+            [
+              1275,
+              1480
+            ]
+          ],
+          "sourceColor": "work"
+        },
+        {
+          "id": 84,
+          "a": "8:Ao",
+          "b": "j:52",
+          "pilot": false,
+          "route": [
+            [
+              1198,
+              1051
+            ],
+            [
+              1198,
+              1087
+            ],
+            [
+              1229,
+              1087
+            ]
+          ],
+          "sourceColor": "work"
+        },
+        {
+          "id": 85,
+          "a": "j:52",
+          "b": "j:35",
+          "pilot": false,
+          "route": [
+            [
+              1229,
+              1087
+            ],
+            [
+              1403,
+              1087
+            ]
+          ],
+          "sourceColor": "work"
+        },
+        {
+          "id": 87,
+          "a": "8:Bo",
+          "b": "j:86",
+          "pilot": false,
+          "route": [
+            [
+              1185,
+              1051
+            ],
+            [
+              1185,
+              1181
+            ]
+          ],
+          "sourceColor": "work"
+        },
+        {
+          "id": 88,
+          "a": "j:86",
+          "b": "j:53",
+          "pilot": false,
+          "route": [
+            [
+              1185,
+              1181
+            ],
+            [
+              1126,
+              1181
+            ]
+          ],
+          "sourceColor": "work"
+        },
+        {
+          "id": 89,
+          "a": "j:86",
+          "b": "j:36",
+          "pilot": false,
+          "route": [
+            [
+              1185,
+              1181
+            ],
+            [
+              1403,
+              1181
+            ]
+          ],
+          "sourceColor": "work"
+        },
+        {
+          "id": 90,
+          "a": "4:L4",
+          "b": "j:37",
+          "pilot": false,
+          "route": [
+            [
+              1197,
+              518
+            ],
+            [
+              1197,
+              532
+            ],
+            [
+              1403,
+              532
+            ]
+          ],
+          "sourceColor": "work"
+        },
+        {
+          "id": 91,
+          "a": "4:L3",
+          "b": "j:38",
+          "pilot": false,
+          "route": [
+            [
+              1184,
+              518
+            ],
+            [
+              1184,
+              561
+            ],
+            [
+              1403,
+              561
+            ]
+          ],
+          "sourceColor": "work"
+        },
+        {
+          "id": 95,
+          "a": "14:T",
+          "b": "j:92",
+          "pilot": false,
+          "route": [
+            [
+              730,
+              837
+            ],
+            [
+              742,
+              837
+            ]
+          ],
+          "sourceColor": "return"
+        },
+        {
+          "id": 96,
+          "a": "j:92",
+          "b": "j:93",
+          "pilot": false,
+          "route": [
+            [
+              742,
+              837
+            ],
+            [
+              742,
+              800
+            ]
+          ],
+          "sourceColor": "return"
+        },
+        {
+          "id": 97,
+          "a": "21:P",
+          "b": "j:93",
+          "pilot": false,
+          "route": [
+            [
+              717,
+              800
+            ],
+            [
+              742,
+              800
+            ]
+          ],
+          "sourceColor": "return"
+        },
+        {
+          "id": 98,
+          "a": "j:93",
+          "b": "j:94",
+          "pilot": false,
+          "route": [
+            [
+              742,
+              800
+            ],
+            [
+              756,
+              800
+            ]
+          ],
+          "sourceColor": "return"
+        },
+        {
+          "id": 102,
+          "a": "15:T",
+          "b": "j:99",
+          "pilot": false,
+          "route": [
+            [
+              412,
+              1146
+            ],
+            [
+              372,
+              1146
+            ]
+          ],
+          "sourceColor": "return"
+        },
+        {
+          "id": 103,
+          "a": "j:99",
+          "b": "j:100",
+          "pilot": false,
+          "route": [
+            [
+              372,
+              1146
+            ],
+            [
+              372,
+              1111
+            ]
+          ],
+          "sourceColor": "return"
+        },
+        {
+          "id": 104,
+          "a": "22:P",
+          "b": "j:100",
+          "pilot": false,
+          "route": [
+            [
+              400,
+              1111
+            ],
+            [
+              372,
+              1111
+            ]
+          ],
+          "sourceColor": "return"
+        },
+        {
+          "id": 105,
+          "a": "j:100",
+          "b": "j:101",
+          "pilot": false,
+          "route": [
+            [
+              372,
+              1111
+            ],
+            [
+              372,
+              1099
+            ]
+          ],
+          "sourceColor": "return"
+        },
+        {
+          "id": 109,
+          "a": "16:T",
+          "b": "j:106",
+          "pilot": false,
+          "route": [
+            [
+              680,
+              1134
+            ],
+            [
+              700,
+              1134
+            ]
+          ],
+          "sourceColor": "return"
+        },
+        {
+          "id": 110,
+          "a": "j:106",
+          "b": "j:107",
+          "pilot": false,
+          "route": [
+            [
+              700,
+              1134
+            ],
+            [
+              700,
+              1181
+            ]
+          ],
+          "sourceColor": "return"
+        },
+        {
+          "id": 111,
+          "a": "23:P",
+          "b": "j:107",
+          "pilot": false,
+          "route": [
+            [
+              670,
+              1181
+            ],
+            [
+              700,
+              1181
+            ]
+          ],
+          "sourceColor": "return"
+        },
+        {
+          "id": 112,
+          "a": "j:107",
+          "b": "j:108",
+          "pilot": false,
+          "route": [
+            [
+              700,
+              1181
+            ],
+            [
+              720,
+              1181
+            ]
+          ],
+          "sourceColor": "return"
+        },
+        {
+          "id": 116,
+          "a": "17:T",
+          "b": "j:113",
+          "pilot": false,
+          "route": [
+            [
+              722,
+              1480
+            ],
+            [
+              751,
+              1480
+            ]
+          ],
+          "sourceColor": "return"
+        },
+        {
+          "id": 117,
+          "a": "j:113",
+          "b": "j:114",
+          "pilot": false,
+          "route": [
+            [
+              751,
+              1480
+            ],
+            [
+              751,
+              1445
+            ]
+          ],
+          "sourceColor": "return"
+        },
+        {
+          "id": 118,
+          "a": "24:P",
+          "b": "j:114",
+          "pilot": false,
+          "route": [
+            [
+              726,
+              1445
+            ],
+            [
+              751,
+              1445
+            ]
+          ],
+          "sourceColor": "return"
+        },
+        {
+          "id": 119,
+          "a": "j:114",
+          "b": "j:115",
+          "pilot": false,
+          "route": [
+            [
+              751,
+              1445
+            ],
+            [
+              776,
+              1445
+            ]
+          ],
+          "sourceColor": "return"
+        },
+        {
+          "id": 123,
+          "a": "18:T",
+          "b": "j:120",
+          "pilot": false,
+          "route": [
+            [
+              1311,
+              1480
+            ],
+            [
+              1331,
+              1480
+            ]
+          ],
+          "sourceColor": "return"
+        },
+        {
+          "id": 124,
+          "a": "j:120",
+          "b": "j:121",
+          "pilot": false,
+          "route": [
+            [
+              1331,
+              1480
+            ],
+            [
+              1331,
+              1515
+            ]
+          ],
+          "sourceColor": "return"
+        },
+        {
+          "id": 125,
+          "a": "25:P",
+          "b": "j:121",
+          "pilot": false,
+          "route": [
+            [
+              1296,
+              1515
+            ],
+            [
+              1331,
+              1515
+            ]
+          ],
+          "sourceColor": "return"
+        },
+        {
+          "id": 126,
+          "a": "j:121",
+          "b": "j:122",
+          "pilot": false,
+          "route": [
+            [
+              1331,
+              1515
+            ],
+            [
+              1331,
+              1470
+            ]
+          ],
+          "sourceColor": "return"
+        },
+        {
+          "id": 128,
+          "a": "1:X",
+          "b": "j:127",
+          "pilot": true,
+          "route": [
+            [
+              647,
+              267
+            ],
+            [
+              701,
+              267
+            ]
+          ],
+          "sourceColor": "pilot"
+        },
+        {
+          "id": 130,
+          "a": "4:X",
+          "b": "j:129",
+          "pilot": true,
+          "route": [
+            [
+              1059,
+              497
+            ],
+            [
+              1038,
+              497
+            ],
+            [
+              1038,
+              467
+            ],
+            [
+              1403,
+              467
+            ]
+          ],
+          "sourceColor": "pilot"
+        },
+        {
+          "id": 132,
+          "a": "4:Y",
+          "b": "j:131",
+          "pilot": true,
+          "route": [
+            [
+              1297,
+              497
+            ],
+            [
+              1403,
+              497
+            ]
+          ],
+          "sourceColor": "pilot"
+        },
+        {
+          "id": 134,
+          "a": "5:X",
+          "b": "j:133",
+          "pilot": true,
+          "route": [
+            [
+              432,
+              759
+            ],
+            [
+              303,
+              759
+            ]
+          ],
+          "sourceColor": "pilot"
+        },
+        {
+          "id": 136,
+          "a": "5:Y",
+          "b": "j:135",
+          "pilot": true,
+          "route": [
+            [
+              670,
+              758
+            ],
+            [
+              680,
+              758
+            ],
+            [
+              680,
+              718
+            ],
+            [
+              303,
+              718
+            ]
+          ],
+          "sourceColor": "pilot"
+        },
+        {
+          "id": 138,
+          "a": "6:X",
+          "b": "j:137",
+          "pilot": true,
+          "route": [
+            [
+              1051,
+              759
+            ],
+            [
+              1038,
+              759
+            ],
+            [
+              1038,
+              683
+            ],
+            [
+              1403,
+              683
+            ]
+          ],
+          "sourceColor": "pilot"
+        },
+        {
+          "id": 140,
+          "a": "6:Y",
+          "b": "j:139",
+          "pilot": true,
+          "route": [
+            [
+              1304,
+              759
+            ],
+            [
+              1403,
+              759
+            ]
+          ],
+          "sourceColor": "pilot"
+        },
+        {
+          "id": 142,
+          "a": "7:X",
+          "b": "j:141",
+          "pilot": true,
+          "route": [
+            [
+              432,
+              1029
+            ],
+            [
+              303,
+              1029
+            ]
+          ],
+          "sourceColor": "pilot"
+        },
+        {
+          "id": 144,
+          "a": "7:Y",
+          "b": "j:143",
+          "pilot": true,
+          "route": [
+            [
+              671,
+              1029
+            ],
+            [
+              680,
+              1029
+            ],
+            [
+              680,
+              994
+            ],
+            [
+              303,
+              994
+            ]
+          ],
+          "sourceColor": "pilot"
+        },
+        {
+          "id": 146,
+          "a": "8:Y",
+          "b": "j:145",
+          "pilot": true,
+          "route": [
+            [
+              1297,
+              1029
+            ],
+            [
+              1403,
+              1029
+            ]
+          ],
+          "sourceColor": "pilot"
+        },
+        {
+          "id": 148,
+          "a": "9:X",
+          "b": "j:147",
+          "pilot": true,
+          "route": [
+            [
+              443,
+              1379
+            ],
+            [
+              303,
+              1379
+            ]
+          ],
+          "sourceColor": "pilot"
+        },
+        {
+          "id": 150,
+          "a": "9:Y",
+          "b": "j:149",
+          "pilot": true,
+          "route": [
+            [
+              652,
+              1379
+            ],
+            [
+              662,
+              1379
+            ],
+            [
+              662,
+              1338
+            ],
+            [
+              303,
+              1338
+            ]
+          ],
+          "sourceColor": "pilot"
+        },
+        {
+          "id": 152,
+          "a": "10:X",
+          "b": "j:151",
+          "pilot": true,
+          "route": [
+            [
+              1059,
+              1378
+            ],
+            [
+              1045,
+              1378
+            ],
+            [
+              1045,
+              1338
+            ],
+            [
+              1403,
+              1338
+            ]
+          ],
+          "sourceColor": "pilot"
+        },
+        {
+          "id": 154,
+          "a": "10:Y",
+          "b": "j:153",
+          "pilot": true,
+          "route": [
+            [
+              1297,
+              1378
+            ],
+            [
+              1403,
+              1378
+            ]
+          ],
+          "sourceColor": "pilot"
+        },
+        {
+          "id": 180,
+          "a": "j:155",
+          "b": "j:166",
+          "pilot": false,
+          "route": [
+            [
+              557,
+              91
+            ],
+            [
+              557,
+              197
+            ]
+          ],
+          "sourceColor": "work"
+        },
+        {
+          "id": 181,
+          "a": "j:166",
+          "b": "j:167",
+          "pilot": false,
+          "route": [
+            [
+              557,
+              197
+            ],
+            [
+              557,
+              221
+            ]
+          ],
+          "sourceColor": "work"
+        },
+        {
+          "id": 182,
+          "a": "j:167",
+          "b": "1:P1",
+          "pilot": false,
+          "route": [
+            [
+              557,
+              221
+            ],
+            [
+              557,
+              249
+            ]
+          ],
+          "sourceColor": "work"
+        },
+        {
+          "id": 183,
+          "a": "j:167",
+          "b": "j:168",
+          "pilot": false,
+          "route": [
+            [
+              557,
+              221
+            ],
+            [
+              610,
+              221
+            ]
+          ],
+          "sourceColor": "work"
+        },
+        {
+          "id": 184,
+          "a": "j:166",
+          "b": "20:P",
+          "pilot": false,
+          "route": [
+            [
+              557,
+              197
+            ],
+            [
+              521,
+              197
+            ]
+          ],
+          "sourceColor": "work"
+        },
+        {
+          "id": 185,
+          "a": "j:156",
+          "b": "2:U2",
+          "pilot": false,
+          "route": [
+            [
+              1172,
+              91
+            ],
+            [
+              1172,
+              252
+            ]
+          ],
+          "sourceColor": "work"
+        },
+        {
+          "id": 186,
+          "a": "11:G1",
+          "b": "j:169",
+          "pilot": false,
+          "route": [
+            [
+              433,
+              167
+            ],
+            [
+              481,
+              167
+            ]
+          ],
+          "sourceColor": "work"
+        },
+        {
+          "id": 187,
+          "a": "j:169",
+          "b": "19:A",
+          "pilot": false,
+          "route": [
+            [
+              481,
+              167
+            ],
+            [
+              506,
+              167
+            ]
+          ],
+          "sourceColor": "work"
+        },
+        {
+          "id": 188,
+          "a": "j:169",
+          "b": "20:A",
+          "pilot": false,
+          "route": [
+            [
+              481,
+              167
+            ],
+            [
+              481,
+              197
+            ],
+            [
+              506,
+              197
+            ]
+          ],
+          "sourceColor": "work"
+        },
+        {
+          "id": 189,
+          "a": "19:P",
+          "b": "j:171",
+          "pilot": false,
+          "route": [
+            [
+              521,
+              167
+            ],
+            [
+              570,
+              167
+            ],
+            [
+              570,
+              197
+            ]
+          ],
+          "sourceColor": "work"
+        },
+        {
+          "id": 190,
+          "a": "j:171",
+          "b": "1:G1",
+          "pilot": false,
+          "route": [
+            [
+              570,
+              197
+            ],
+            [
+              570,
+              249
+            ]
+          ],
+          "sourceColor": "work"
+        },
+        {
+          "id": 191,
+          "a": "j:171",
+          "b": "2:U3",
+          "pilot": false,
+          "route": [
+            [
+              570,
+              197
+            ],
+            [
+              1184,
+              197
+            ],
+            [
+              1184,
+              252
+            ]
+          ],
+          "sourceColor": "work"
+        },
+        {
+          "id": 192,
+          "a": "1:G2",
+          "b": "j:172",
+          "pilot": false,
+          "route": [
+            [
+              557,
+              284
+            ],
+            [
+              557,
+              414
+            ]
+          ],
+          "sourceColor": "work"
+        },
+        {
+          "id": 193,
+          "a": "j:172",
+          "b": "3:U3",
+          "pilot": false,
+          "route": [
+            [
+              557,
+              414
+            ],
+            [
+              557,
+              452
+            ]
+          ],
+          "sourceColor": "work"
+        },
+        {
+          "id": 194,
+          "a": "j:172",
+          "b": "3:U2",
+          "pilot": false,
+          "route": [
+            [
+              557,
+              414
+            ],
+            [
+              544,
+              414
+            ],
+            [
+              544,
+              452
+            ]
+          ],
+          "sourceColor": "work"
+        },
+        {
+          "id": 195,
+          "a": "1:G3",
+          "b": "j:173",
+          "pilot": false,
+          "route": [
+            [
+              570,
+              284
+            ],
+            [
+              570,
+              338
+            ],
+            [
+              964,
+              338
+            ]
+          ],
+          "sourceColor": "work"
+        },
+        {
+          "id": 196,
+          "a": "2:L2",
+          "b": "j:174",
+          "pilot": false,
+          "route": [
+            [
+              1172,
+              294
+            ],
+            [
+              1172,
+              338
+            ],
+            [
+              1076,
+              338
+            ]
+          ],
+          "sourceColor": "work"
+        },
+        {
+          "id": 197,
+          "a": "11:R",
+          "b": "j:170",
+          "pilot": false,
+          "route": [
+            [
+              398,
+              167
+            ],
+            [
+              372,
+              167
+            ],
+            [
+              372,
+              215
+            ]
+          ],
+          "sourceColor": "return"
+        },
+        {
+          "id": 198,
+          "a": "11:X",
+          "b": "j:159",
+          "pilot": false,
+          "route": [
+            [
+              410,
+              230
+            ],
+            [
+              410,
+              250
+            ],
+            [
+              303,
+              250
+            ]
+          ],
+          "sourceColor": "return"
+        },
+        {
+          "id": 199,
+          "a": "1:R",
+          "b": "j:160",
+          "pilot": false,
+          "route": [
+            [
+              548,
+              273
+            ],
+            [
+              303,
+              273
+            ]
+          ],
+          "sourceColor": "return"
+        },
+        {
+          "id": 200,
+          "a": "2:L4",
+          "b": "j:162",
+          "pilot": false,
+          "route": [
+            [
+              1197,
+              294
+            ],
+            [
+              1197,
+              314
+            ],
+            [
+              1403,
+              314
+            ]
+          ],
+          "sourceColor": "return"
+        },
+        {
+          "id": 201,
+          "a": "2:L3",
+          "b": "j:163",
+          "pilot": false,
+          "route": [
+            [
+              1184,
+              294
+            ],
+            [
+              1184,
+              344
+            ],
+            [
+              1403,
+              344
+            ]
+          ],
+          "sourceColor": "return"
+        },
+        {
+          "id": 202,
+          "a": "3:L1",
+          "b": "j:164",
+          "pilot": false,
+          "route": [
+            [
+              532,
+              493
+            ],
+            [
+              532,
+              508
+            ],
+            [
+              303,
+              508
+            ]
+          ],
+          "sourceColor": "return"
+        },
+        {
+          "id": 203,
+          "a": "3:L2",
+          "b": "j:165",
+          "pilot": false,
+          "route": [
+            [
+              544,
+              493
+            ],
+            [
+              544,
+              543
+            ],
+            [
+              303,
+              543
+            ]
+          ],
+          "sourceColor": "return"
+        },
+        {
+          "id": 204,
+          "a": "j:157",
+          "b": "j:175",
+          "pilot": true,
+          "route": [
+            [
+              897,
+              91
+            ],
+            [
+              897,
+              114
+            ]
+          ],
+          "sourceColor": "pilot"
+        },
+        {
+          "id": 205,
+          "a": "j:175",
+          "b": "28:P",
+          "pilot": true,
+          "route": [
+            [
+              897,
+              114
+            ],
+            [
+              897,
+              121
+            ]
+          ],
+          "sourceColor": "pilot"
+        },
+        {
+          "id": 206,
+          "a": "j:175",
+          "b": "27:P",
+          "pilot": true,
+          "route": [
+            [
+              897,
+              114
+            ],
+            [
+              955,
+              114
+            ],
+            [
+              955,
+              121
+            ]
+          ],
+          "sourceColor": "pilot"
+        },
+        {
+          "id": 207,
+          "a": "28:A",
+          "b": "j:176",
+          "pilot": true,
+          "route": [
+            [
+              897,
+              150
+            ],
+            [
+              897,
+              167
+            ]
+          ],
+          "sourceColor": "pilot"
+        },
+        {
+          "id": 208,
+          "a": "27:A",
+          "b": "j:177",
+          "pilot": true,
+          "route": [
+            [
+              955,
+              150
+            ],
+            [
+              955,
+              157
+            ]
+          ],
+          "sourceColor": "pilot"
+        },
+        {
+          "id": 209,
+          "a": "j:158",
+          "b": "26:P",
+          "pilot": true,
+          "route": [
+            [
+              1336,
+              91
+            ],
+            [
+              1336,
+              100
+            ]
+          ],
+          "sourceColor": "pilot"
+        },
+        {
+          "id": 210,
+          "a": "26:A",
+          "b": "j:178",
+          "pilot": true,
+          "route": [
+            [
+              1336,
+              128
+            ],
+            [
+              1336,
+              144
+            ]
+          ],
+          "sourceColor": "pilot"
+        },
+        {
+          "id": 211,
+          "a": "j:178",
+          "b": "j:161",
+          "pilot": true,
+          "route": [
+            [
+              1336,
+              144
+            ],
+            [
+              1403,
+              144
+            ]
+          ],
+          "sourceColor": "pilot"
+        },
+        {
+          "id": 212,
+          "a": "j:178",
+          "b": "j:179",
+          "pilot": true,
+          "route": [
+            [
+              1336,
+              144
+            ],
+            [
+              1057,
+              144
+            ],
+            [
+              1057,
+              242
+            ]
+          ],
+          "sourceColor": "pilot"
+        },
+        {
+          "id": 225,
+          "a": "213:A",
+          "b": "j:217",
+          "pilot": false,
+          "route": [
+            [
+              2040,
+              2739
+            ],
+            [
+              2075,
+              2739
+            ],
+            [
+              2075,
+              2620
+            ]
+          ],
+          "sourceColor": "work"
+        },
+        {
+          "id": 226,
+          "a": "213:B",
+          "b": "j:218",
+          "pilot": false,
+          "route": [
+            [
+              2040,
+              2839
+            ],
+            [
+              2146,
+              2839
+            ],
+            [
+              2146,
+              2620
+            ]
+          ],
+          "sourceColor": "work"
+        },
+        {
+          "id": 227,
+          "a": "214:A",
+          "b": "j:223",
+          "pilot": false,
+          "route": [
+            [
+              2290,
+              2735
+            ],
+            [
+              2374,
+              2735
+            ]
+          ],
+          "sourceColor": "work"
+        },
+        {
+          "id": 228,
+          "a": "j:223",
+          "b": "215:A",
+          "pilot": false,
+          "route": [
+            [
+              2374,
+              2735
+            ],
+            [
+              2436,
+              2735
+            ]
+          ],
+          "sourceColor": "work"
+        },
+        {
+          "id": 229,
+          "a": "j:223",
+          "b": "j:220",
+          "pilot": false,
+          "route": [
+            [
+              2374,
+              2735
+            ],
+            [
+              2374,
+              2620
+            ]
+          ],
+          "sourceColor": "work"
+        },
+        {
+          "id": 230,
+          "a": "214:B",
+          "b": "j:224",
+          "pilot": false,
+          "route": [
+            [
+              2290,
+              2842
+            ],
+            [
+              2313,
+              2842
+            ]
+          ],
+          "sourceColor": "work"
+        },
+        {
+          "id": 231,
+          "a": "j:224",
+          "b": "215:B",
+          "pilot": false,
+          "route": [
+            [
+              2313,
+              2842
+            ],
+            [
+              2436,
+              2842
+            ]
+          ],
+          "sourceColor": "work"
+        },
+        {
+          "id": 232,
+          "a": "j:224",
+          "b": "j:219",
+          "pilot": false,
+          "route": [
+            [
+              2313,
+              2842
+            ],
+            [
+              2313,
+              2620
+            ]
+          ],
+          "sourceColor": "work"
+        },
+        {
+          "id": 233,
+          "a": "216:A",
+          "b": "j:221",
+          "pilot": false,
+          "route": [
+            [
+              2579,
+              2739
+            ],
+            [
+              2614,
+              2739
+            ],
+            [
+              2614,
+              2620
+            ]
+          ],
+          "sourceColor": "work"
+        },
+        {
+          "id": 234,
+          "a": "216:B",
+          "b": "j:222",
+          "pilot": false,
+          "route": [
+            [
+              2579,
+              2839
+            ],
+            [
+              2684,
+              2839
+            ],
+            [
+              2684,
+              2620
+            ]
+          ],
+          "sourceColor": "work"
+        },
+        {
+          "id": 235,
+          "a": "j:32",
+          "b": "j:217",
+          "pilot": false,
+          "sourceColor": "work",
+          "sourceReference": "Bc"
+        },
+        {
+          "id": 236,
+          "a": "j:31",
+          "b": "j:218",
+          "pilot": false,
+          "sourceColor": "work",
+          "sourceReference": "Ac"
+        },
+        {
+          "id": 237,
+          "a": "j:29",
+          "b": "j:219",
+          "pilot": false,
+          "sourceColor": "work",
+          "sourceReference": "Bb"
+        },
+        {
+          "id": 238,
+          "a": "j:30",
+          "b": "j:220",
+          "pilot": false,
+          "sourceColor": "work",
+          "sourceReference": "Ab"
+        },
+        {
+          "id": 239,
+          "a": "j:33",
+          "b": "j:221",
+          "pilot": false,
+          "sourceColor": "work",
+          "sourceReference": "Ba1"
+        },
+        {
+          "id": 240,
+          "a": "j:34",
+          "b": "j:222",
+          "pilot": false,
+          "sourceColor": "work",
+          "sourceReference": "Aa"
+        }
+      ],
+      "bj": [
+        {
+          "key": "j:29",
+          "x": 303,
+          "y": 800,
+          "blockPort": {
+            "id": "SY750-V0",
+            "name": "Bb",
+            "role": "custom"
+          }
+        },
+        {
+          "key": "j:30",
+          "x": 303,
+          "y": 835,
+          "blockPort": {
+            "id": "SY750-V0",
+            "name": "Ab",
+            "role": "custom"
+          }
+        },
+        {
+          "key": "j:31",
+          "x": 303,
+          "y": 1087,
+          "blockPort": {
+            "id": "SY750-V0",
+            "name": "Ac",
+            "role": "custom"
+          }
+        },
+        {
+          "key": "j:32",
+          "x": 303,
+          "y": 1181,
+          "blockPort": {
+            "id": "SY750-V0",
+            "name": "Bc",
+            "role": "custom"
+          }
+        },
+        {
+          "key": "j:33",
+          "x": 1403,
+          "y": 1420,
+          "blockPort": {
+            "id": "SY750-V0",
+            "name": "Ba1",
+            "role": "custom"
+          }
+        },
+        {
+          "key": "j:34",
+          "x": 1403,
+          "y": 1545,
+          "blockPort": {
+            "id": "SY750-V0",
+            "name": "Aa",
+            "role": "custom"
+          }
+        },
+        {
+          "key": "j:35",
+          "x": 1403,
+          "y": 1087,
+          "blockPort": {
+            "id": "SY750-V0",
+            "name": "Ao",
+            "role": "custom"
+          }
+        },
+        {
+          "key": "j:36",
+          "x": 1403,
+          "y": 1181,
+          "blockPort": {
+            "id": "SY750-V0",
+            "name": "Bo",
+            "role": "custom"
+          }
+        },
+        {
+          "key": "j:37",
+          "x": 1403,
+          "y": 532,
+          "blockPort": {
+            "id": "SY750-V0",
+            "name": "As",
+            "role": "custom"
+          }
+        },
+        {
+          "key": "j:38",
+          "x": 1403,
+          "y": 561,
+          "blockPort": {
+            "id": "SY750-V0",
+            "name": "Bs",
+            "role": "custom"
+          }
+        },
+        {
+          "key": "j:39",
+          "x": 531,
+          "y": 800
+        },
+        {
+          "key": "j:40",
+          "x": 673,
+          "y": 800
+        },
+        {
+          "key": "j:41",
+          "x": 475,
+          "y": 835
+        },
+        {
+          "key": "j:42",
+          "x": 481,
+          "y": 1087
+        },
+        {
+          "key": "j:43",
+          "x": 481,
+          "y": 1111
+        },
+        {
+          "key": "j:44",
+          "x": 531,
+          "y": 1181
+        },
+        {
+          "key": "j:45",
+          "x": 618,
+          "y": 1181
+        },
+        {
+          "key": "j:46",
+          "x": 531,
+          "y": 1420
+        },
+        {
+          "key": "j:47",
+          "x": 661,
+          "y": 1420
+        },
+        {
+          "key": "j:48",
+          "x": 661,
+          "y": 1445
+        },
+        {
+          "key": "j:49",
+          "x": 1198,
+          "y": 1420
+        },
+        {
+          "key": "j:50",
+          "x": 1233,
+          "y": 1545
+        },
+        {
+          "key": "j:51",
+          "x": 1233,
+          "y": 1515
+        },
+        {
+          "key": "j:52",
+          "x": 1229,
+          "y": 1087
+        },
+        {
+          "key": "j:53",
+          "x": 1126,
+          "y": 1181
+        },
+        {
+          "key": "j:86",
+          "x": 1185,
+          "y": 1181
+        },
+        {
+          "key": "j:92",
+          "x": 742,
+          "y": 837
+        },
+        {
+          "key": "j:93",
+          "x": 742,
+          "y": 800
+        },
+        {
+          "key": "j:94",
+          "x": 756,
+          "y": 800
+        },
+        {
+          "key": "j:99",
+          "x": 372,
+          "y": 1146
+        },
+        {
+          "key": "j:100",
+          "x": 372,
+          "y": 1111
+        },
+        {
+          "key": "j:101",
+          "x": 372,
+          "y": 1099
+        },
+        {
+          "key": "j:106",
+          "x": 700,
+          "y": 1134
+        },
+        {
+          "key": "j:107",
+          "x": 700,
+          "y": 1181
+        },
+        {
+          "key": "j:108",
+          "x": 720,
+          "y": 1181
+        },
+        {
+          "key": "j:113",
+          "x": 751,
+          "y": 1480
+        },
+        {
+          "key": "j:114",
+          "x": 751,
+          "y": 1445
+        },
+        {
+          "key": "j:115",
+          "x": 776,
+          "y": 1445
+        },
+        {
+          "key": "j:120",
+          "x": 1331,
+          "y": 1480
+        },
+        {
+          "key": "j:121",
+          "x": 1331,
+          "y": 1515
+        },
+        {
+          "key": "j:122",
+          "x": 1331,
+          "y": 1470
+        },
+        {
+          "key": "j:127",
+          "x": 701,
+          "y": 267
+        },
+        {
+          "key": "j:129",
+          "x": 1403,
+          "y": 467,
+          "blockPort": {
+            "id": "SY750-V0",
+            "name": "XBs",
+            "role": "custom"
+          }
+        },
+        {
+          "key": "j:131",
+          "x": 1403,
+          "y": 497,
+          "blockPort": {
+            "id": "SY750-V0",
+            "name": "XAs",
+            "role": "custom"
+          }
+        },
+        {
+          "key": "j:133",
+          "x": 303,
+          "y": 759,
+          "blockPort": {
+            "id": "SY750-V0",
+            "name": "XBb1",
+            "role": "custom"
+          }
+        },
+        {
+          "key": "j:135",
+          "x": 303,
+          "y": 718,
+          "blockPort": {
+            "id": "SY750-V0",
+            "name": "XAb1",
+            "role": "custom"
+          }
+        },
+        {
+          "key": "j:137",
+          "x": 1403,
+          "y": 683,
+          "blockPort": {
+            "id": "SY750-V0",
+            "name": "XAb2",
+            "role": "custom"
+          }
+        },
+        {
+          "key": "j:139",
+          "x": 1403,
+          "y": 759,
+          "blockPort": {
+            "id": "SY750-V0",
+            "name": "XBb2",
+            "role": "custom"
+          }
+        },
+        {
+          "key": "j:141",
+          "x": 303,
+          "y": 1029,
+          "blockPort": {
+            "id": "SY750-V0",
+            "name": "XAc",
+            "role": "custom"
+          }
+        },
+        {
+          "key": "j:143",
+          "x": 303,
+          "y": 994,
+          "blockPort": {
+            "id": "SY750-V0",
+            "name": "XBc",
+            "role": "custom"
+          }
+        },
+        {
+          "key": "j:145",
+          "x": 1403,
+          "y": 1029,
+          "blockPort": {
+            "id": "SY750-V0",
+            "name": "XAo",
+            "role": "custom"
+          }
+        },
+        {
+          "key": "j:147",
+          "x": 303,
+          "y": 1379,
+          "blockPort": {
+            "id": "SY750-V0",
+            "name": "XBa2",
+            "role": "custom"
+          }
+        },
+        {
+          "key": "j:149",
+          "x": 303,
+          "y": 1338,
+          "blockPort": {
+            "id": "SY750-V0",
+            "name": "XAa2",
+            "role": "custom"
+          }
+        },
+        {
+          "key": "j:151",
+          "x": 1403,
+          "y": 1338,
+          "blockPort": {
+            "id": "SY750-V0",
+            "name": "XAa1",
+            "role": "custom"
+          }
+        },
+        {
+          "key": "j:153",
+          "x": 1403,
+          "y": 1378,
+          "blockPort": {
+            "id": "SY750-V0",
+            "name": "XBa1",
+            "role": "custom"
+          }
+        },
+        {
+          "key": "j:155",
+          "x": 557,
+          "y": 91,
+          "blockPort": {
+            "id": "SY750-V0",
+            "name": "P1",
+            "role": "custom"
+          }
+        },
+        {
+          "key": "j:156",
+          "x": 1172,
+          "y": 91,
+          "blockPort": {
+            "id": "SY750-V0",
+            "name": "P2",
+            "role": "custom"
+          }
+        },
+        {
+          "key": "j:157",
+          "x": 897,
+          "y": 91,
+          "blockPort": {
+            "id": "SY750-V0",
+            "name": "PG",
+            "role": "custom"
+          }
+        },
+        {
+          "key": "j:158",
+          "x": 1336,
+          "y": 91,
+          "blockPort": {
+            "id": "SY750-V0",
+            "name": "PH",
+            "role": "custom"
+          }
+        },
+        {
+          "key": "j:159",
+          "x": 303,
+          "y": 250,
+          "blockPort": {
+            "id": "SY750-V0",
+            "name": "Pz",
+            "role": "custom"
+          }
+        },
+        {
+          "key": "j:160",
+          "x": 303,
+          "y": 273,
+          "blockPort": {
+            "id": "SY750-V0",
+            "name": "PTa",
+            "role": "custom"
+          }
+        },
+        {
+          "key": "j:161",
+          "x": 1403,
+          "y": 144,
+          "blockPort": {
+            "id": "SY750-V0",
+            "name": "Py",
+            "role": "custom"
+          }
+        },
+        {
+          "key": "j:162",
+          "x": 1403,
+          "y": 314,
+          "blockPort": {
+            "id": "SY750-V0",
+            "name": "Atr",
+            "role": "custom"
+          }
+        },
+        {
+          "key": "j:163",
+          "x": 1403,
+          "y": 344,
+          "blockPort": {
+            "id": "SY750-V0",
+            "name": "Btr",
+            "role": "custom"
+          }
+        },
+        {
+          "key": "j:164",
+          "x": 303,
+          "y": 508,
+          "blockPort": {
+            "id": "SY750-V0",
+            "name": "BtL",
+            "role": "custom"
+          }
+        },
+        {
+          "key": "j:165",
+          "x": 303,
+          "y": 543,
+          "blockPort": {
+            "id": "SY750-V0",
+            "name": "AtL",
+            "role": "custom"
+          }
+        },
+        {
+          "key": "j:166",
+          "x": 557,
+          "y": 197
+        },
+        {
+          "key": "j:167",
+          "x": 557,
+          "y": 221
+        },
+        {
+          "key": "j:168",
+          "x": 610,
+          "y": 221
+        },
+        {
+          "key": "j:169",
+          "x": 481,
+          "y": 167
+        },
+        {
+          "key": "j:170",
+          "x": 372,
+          "y": 215
+        },
+        {
+          "key": "j:171",
+          "x": 570,
+          "y": 197
+        },
+        {
+          "key": "j:172",
+          "x": 557,
+          "y": 414
+        },
+        {
+          "key": "j:173",
+          "x": 964,
+          "y": 338
+        },
+        {
+          "key": "j:174",
+          "x": 1076,
+          "y": 338
+        },
+        {
+          "key": "j:175",
+          "x": 897,
+          "y": 114
+        },
+        {
+          "key": "j:176",
+          "x": 897,
+          "y": 167
+        },
+        {
+          "key": "j:177",
+          "x": 955,
+          "y": 157
+        },
+        {
+          "key": "j:178",
+          "x": 1336,
+          "y": 144
+        },
+        {
+          "key": "j:179",
+          "x": 1057,
+          "y": 242
+        },
+        {
+          "key": "j:217",
+          "x": 2075,
+          "y": 2620,
+          "blockPort": {
+            "id": "SY750-C",
+            "name": "Bc",
+            "role": "custom"
+          }
+        },
+        {
+          "key": "j:218",
+          "x": 2146,
+          "y": 2620,
+          "blockPort": {
+            "id": "SY750-C",
+            "name": "Ac",
+            "role": "custom"
+          }
+        },
+        {
+          "key": "j:219",
+          "x": 2313,
+          "y": 2620,
+          "blockPort": {
+            "id": "SY750-C",
+            "name": "Bb",
+            "role": "custom"
+          }
+        },
+        {
+          "key": "j:220",
+          "x": 2374,
+          "y": 2620,
+          "blockPort": {
+            "id": "SY750-C",
+            "name": "Ab",
+            "role": "custom"
+          }
+        },
+        {
+          "key": "j:221",
+          "x": 2614,
+          "y": 2620,
+          "blockPort": {
+            "id": "SY750-C",
+            "name": "Ba1",
+            "role": "custom"
+          }
+        },
+        {
+          "key": "j:222",
+          "x": 2684,
+          "y": 2620,
+          "blockPort": {
+            "id": "SY750-C",
+            "name": "Aa",
+            "role": "custom"
+          }
+        },
+        {
+          "key": "j:223",
+          "x": 2374,
+          "y": 2735
+        },
+        {
+          "key": "j:224",
+          "x": 2313,
+          "y": 2842
+        }
+      ],
+      "bid": 240,
+      "defaults": {}
+    },
+    "pneumatic": {
+      "bn": [],
+      "be": [],
+      "bj": [],
+      "bid": 0,
+      "defaults": {}
+    }
+  },
+  "electrical": {
+    "nodes": [],
+    "wires": [],
+    "junctions": [],
+    "id": 0
+  },
+  "reconFrames": [
+    {
+      "m": "hydraulic",
+      "id": "SY750-V0",
+      "name": "SY750H PRO · V0 — Comando principal",
+      "x": 303,
+      "y": 91,
+      "w": 1100,
+      "h": 1726
+    },
+    {
+      "m": "hydraulic",
+      "id": "SY750-C",
+      "name": "SY750H PRO · C1–C4",
+      "x": 1980,
+      "y": 2620,
+      "w": 860,
+      "h": 310
+    }
+  ]
+}
