@@ -67,3 +67,67 @@ Reprodução: bomba 30 L/min, alívio 100 bar, retenção P→A, reservatório c
 
 ## V1.3.7-beta — Parada imediata da simulação
 Botão da toolbar mantinha o conteúdo sendo recriado a cada tick por cadSync e integratedSync, podendo perder clique. Label/ícone atualizados só quando estado muda; pressão inicial em Parar captura pointerdown e desativa o motor antes do redraw, consumindo o click correspondente para não reiniciar; teclado/menu mantêm ação normal. integratedStop desativa ambas as flags multiRun/brun, fontes hidráulica e elétrica, resultados, pilotagem, comandos e bobinas, preserva posições dos atuadores e redes; limpa pressão pneumática calculada, sincroniza toolbar e bancada unificada. Timer existente fica ocioso, sem novos cálculos. Testes JS DOM simulado: botão estável durante ticks, parada nas três folhas e bancada unificada, folha vazia com elétrica em execução, clique subsequente suprimido, 12 callbacks de timer após parar sem movimento, reinício voluntário e parada por ação de menu. Não há teste real de navegador nem garantia de latência enquanto thread JS estiver ocupada. Produção intacta.
+
+## 04/12/2026 — SY750H PRO, comando V0 e atuadores
+
+Base `fcad2b3` da `feature/resize-custom-block`. A biblioteca hidráulica abre um projeto parcial v14 com o V0 e os quatro atuadores. Símbolos vetoriais extraídos do PDF, terminais editáveis, ligações e referências como arestas do grafo. As válvulas de alívio retratadas reutilizam o solver hidráulico com a pressão de abertura de 390 bar. Os carretéis e atuadores sem parâmetros OEM confirmados mantêm a simulação integral bloqueada. Consulte [SY750H-PRO.md](SY750H-PRO.md) para arquivos, topologia coberta, ensaios e pendências. Produção preservada.
+
+A prévia inclui os terminais P1/P2 e de translação do V0, o conjunto QN14/RM10/RM11 e RN3–RN5. A biblioteca Vazão acrescenta o orifício fixo hidráulico bidirecional com diâmetro, coeficiente de descarga e densidade editáveis. No projeto SY750H PRO, mantém-se apenas o diâmetro OEM confirmado e a restrição de simulação. O endereço com `?projeto=sy750h-pro` carrega o JSON na bancada.
+
+## 04/12/2026 — Folha hidráulica completa da SY750H PRO
+
+A prévia da branch de reconstrução abre o desenho completo da folha 1, com 218 símbolos vetoriais, 1.334 ligações e 26 grupos editáveis. O gerador `tools/rebuild-sy750h-sheet.py` lê o PDF original e o mapa `tools/sy750h-layout.txt`. O JSON v14 da folha inteira abre pela biblioteca ou pelo link direto com `?projeto=sy750h-pro`. Foram verificados carregamento, serialização, integridade das arestas e as redes independentes dos atuadores; a comparação visual usou a renderização SVG. A simulação real segue bloqueada para revisão do modelo dos carretéis e reguladores. Veja [SY750H-PRO.md](SY750H-PRO.md).
+
+## 07/12/2026 — Simulação didática na folha inteira da SY750H PRO
+
+O painel de movimentos usa os símbolos e trajetos da folha validada. O modelo em `dist/sy750h-simulation-model.js` resolve os caminhos externos e declara as passagens internas por comando. O painel `dist/sy750h-simulation.js` destaca as linhas e anima os atuadores sem alterar o JSON do circuito. Foram habilitados 12 comandos isolados. O gerador recebeu a derivação em T da translação esquerda, confirmada visualmente no PDF. A folha resultante tem 218 símbolos, 1.335 ligações, 44 referências e 26 grupos.
+
+A abertura direta aceita `?projeto=sy750h-pro&simular=1`. Ensaios com DOM simulado verificaram os 12 caminhos, atuação conjunta dos cilindros da lança, fim de curso, neutro, parada, bloqueio de circuito aberto e de curto entre câmaras, serialização inalterada e regressão do orifício e alívio. O próximo passo para simulação quantitativa ou de movimentos combinados é validar as curvas, as regras de pilotagem e os dados dos atuadores da configuração PRO. Veja [SY750H-PRO.md](SY750H-PRO.md).
+
+No Chrome da prévia, foram acionados os 12 comandos e conferidas as duas cores de trajeto, o enquadramento dos cilindros da lança, o retorno ao neutro e o acionamento de Parar. A abertura direta sincroniza o painel e o estado da barra do editor.
+
+## 07/12/2026 — Legibilidade das linhas no zoom da SY750H PRO
+
+O canvas da SY750H PRO desenha os trajetos editáveis no padrão da bancada, com linhas de trabalho sólidas, pilotagem tracejada e espessura em pixels de tela. A camada de anotações mantém as referências do PDF em cinza. Durante a simulação, os trajetos ativos ficam sólidos em vermelho (alimentação) e azul (retorno), com pulsos claros indicando o sentido. No fim de curso, os pulsos param e as cores continuam visíveis. O JSON e as conexões do projeto são independentes da renderização.
+
+## 07/12/2026 — Acionamento no desenho da SY750H PRO
+
+Em simulação, as dosadoras QN5–QN8 do joystick direito, QN9–QN12 do esquerdo e QN1–QN4 dos pedais acionam as rotas didáticas associadas aos respectivos sinais no PDF. O mesmo comando retorna a neutro quando clicado novamente. A barra oferece **Ver joysticks**, **Ver pedais** e **Ver atuador**. Os cilindros C1–C4 animam o pistão e a haste no símbolo, destacam a câmara de alimentação e a de retorno e exibem o curso ilustrativo. C2/C3 se movem juntos e o neutro mantém a posição. Continuam disponíveis os botões da barra e a navegação da bancada.
+
+A associação do operador à rota é declarada no modelo. Ela não calcula o circuito piloto, as prioridades nem os movimentos combinados. Testes executados com DOM simulado cobriram as 12 rotas, fim de curso, neutro, parada, abertura de ligação e curto entre câmaras, integridade do JSON e regressão do orifício e alívio.
+
+## 07/12/2026 — Carretéis animados na SY750H PRO
+
+As oito seções direcionais do V0 usadas pelos comandos didáticos deslocam os quadrados vetoriais extraídos do PDF, de modo que a posição selecionada fica alinhada às portas centrais. As dosadoras de joystick e pedal mostram o movimento do acionamento e o repouso. O botão **Ver carretel** enquadra as seções do último comando. Os carretéis retornam à posição central em neutro e mantêm a posição selecionada enquanto o comando permanece aplicado, inclusive no fim de curso do cilindro. A seleção de posição é qualitativa. Válvulas auxiliares, retenções, alívios e resposta dinâmica da pilotagem dependem de modelagem e validação próprias.
+
+Os ensaios locais verificaram o vínculo entre posições e rotas dos 12 comandos, as oito seções do V0, as duas posições da QN34 e a regressão dos circuitos de teste.
+
+A animação desloca o símbolo vetorial inteiro das direcionais, incluindo os três quadrados, as molas e os acionamentos. A posição ativa continua alinhada às portas de trabalho. O ensaio de geração SVG conferiu que as oito direcionais mantêm a geometria vetorial original completa em um grupo sem recorte.
+
+## 07/12/2026 — Portas de trabalho e velocidade da animação
+
+As rotas dos 12 comandos conferem as passagens internas das direcionais com a posição exibida. Na QN16 ativa, a alimentação vermelha chega a U3. U2 atende a galeria de passagem em neutro. Na QN21 ativa, U2 alimenta o carretel e U3 fica para a passagem em neutro. As entradas de trabalho da lança, giro e braço foram conferidas com a folha e ligadas às saídas de QN27, QN22 e QN40. O retorno do braço em recolhimento usa U4 e QN41. A folha atualizada tem 218 símbolos, 1.336 ligações e 44 referências. O destaque nas pontas das linhas alcança o traço do quadrado ativo. Os caminhos continuam qualitativos.
+
+O controle **Velocidade da animação** permite de 5% a 100% e altera os pulsos, o giro ilustrativo e o avanço dos cilindros durante a simulação. Os testes locais verificaram as 12 rotas, a rejeição de U2 com QN16 em trabalho e a redução do avanço do cilindro a 10% da velocidade.
+
+## 07/12/2026 — Proteções e circuitos de retorno da SY750H PRO
+
+O gerador nativo corrigiu QN33 → retorno, Bc → QN37, as derivações de alívio de AL5 e os terminais de F4. O retorno completo é traçado até CM via RM9 e F4. Em simulação, as passagens comandadas e as retenções são conferidas no sentido do percurso e a pressão estática é desenhada sem pulsos. O painel permite comparar trabalho normal, ensaio com bomba em carga bloqueada e ensaio de pressão externa. As proteções mapeadas abrem a partir de seu diferencial nominal, com descarga para o retorno ou para a via oposta conforme o desenho. Veja [SY750H-PRO.md](SY750H-PRO.md).
+
+Os testes locais verificaram as 12 rotas, a independência entre as duas câmaras dos cilindros e entre as linhas principais, o fim de curso, o neutro, o corte de uma ligação, a rejeição de uma passagem de carretel fechada e a abertura de alívios nos ajustes nominais. Continua pendente a parametrização OEM para pressão e vazão durante movimento real, modulação dos reguladores, pilotagem, freios e movimentos combinados.
+
+## 07/12/2026 — Ramais auxiliares e passagens internas da SY750H PRO
+
+O gerador passou a vincular a entrada de QN38 a Bo e a saída ao retorno. A área vetorial dos alívios QN38/QN39 inclui o corpo e a mola. **Ensaio dos ramais auxiliares** permite escolher QN39 (Ao) ou QN38 (Bo) e aplicar pressão externa ao terminal original, com QN35 em neutro. Os ramais permanecem separados e descarregam pelo retorno comum a 39 MPa. O modelo dos comandos destaca os módulos auxiliares usados e exibe o movimento ilustrativo de QN31, QN41 e QN47 junto à passagem selecionada.
+
+## 07/12/2026 — Sequência hidráulica e circulação em neutro
+
+O modelo calcula a continuidade das galerias centrais de P1 e P2 até QN49 e QN50 e usa as passagens dos carretéis para conservar a descarga que continuar aberta. Os 12 comandos normais animam pilotagem, deslocamento do carretel, alimentação, abertura das retenções e início do retorno em ordem. O controle de velocidade também escala essa sequência. O ensaio de pressão continua dedicado à observação das proteções.
+
+O teste local verificou os 12 sinais e percursos, os dois caminhos em neutro, P2 descarregando no comando da caçamba, movimento somente após a alimentação, a ordem de RM21, cancelamento em neutro, progresso a 10%, abertura de QN33 e dos alívios Ao e Bo, fim de curso, parada e integridade do projeto. Os traços piloto são baseados na folha e as durações têm finalidade didática. Veja [SY750H-PRO.md](SY750H-PRO.md).
+
+## 08/12/2026 — SY750 PRO na biblioteca do HidroLab
+
+Em **Componentes → Esquemas hidráulicos → SY750 PRO**, o HidroLab carrega a folha inteira e inicia a simulação em neutro. Ao abrir sobre uma montagem, pede confirmação antes de substituí-la. O link com `?projeto=sy750h-pro&simular=1` abre a mesma simulação. **Parar** devolve a folha ao editor.
+
+A integração foi preparada sobre a versão de produção, com a folha, o motor de simulação da prévia e o suporte ao orifício fixo usado pelo esquema. Os controles gerais de edição de direcionais e redimensionamento de blocos seguem a versão que já estava em produção.

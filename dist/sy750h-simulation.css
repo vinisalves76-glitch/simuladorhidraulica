@@ -1,0 +1,147 @@
+.sy750RunPanel {
+ flex: none;
+ padding: 7px 9px;
+ display: grid;
+ gap: 6px;
+ border-bottom: 1px solid #c6d1df;
+ background: #f8fafd;
+ color: #263a53;
+ font-size: 12px;
+ max-height: 33dvh;
+ overflow: auto;
+}
+.sy750RunPanel[hidden] { display: none; }
+.sy750RunHead, .sy750RunControls, .sy750RunLegend, .sy750RunGroup > div, .sy750RunActions, .sy750RunReadout {
+ display: flex;
+ align-items: center;
+ flex-wrap: wrap;
+ gap: 5px;
+}
+.sy750RunHead { justify-content: space-between; gap: 4px 12px; }
+.sy750RunControls { gap: 7px 10px; }
+.sy750RunActions { margin-inline-start: auto; }
+.sy750RunHead small, .sy750RunGroup strong { color: #425772; font-size: 11px; }
+.sy750RunLegend { gap: 4px 14px; }
+.sy750Playback { display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.sy750Playback input { width: 92px; margin: 0; accent-color: #315a87; }
+.sy750Playback output { min-width: 4ch; text-align: right; font-variant-numeric: tabular-nums; }
+.sy750RunGroup > div { margin-top: 2px; }
+.sy750RunPanel button {
+ border: 1px solid #aebfd4;
+ border-radius: 4px;
+ padding: 4px 7px;
+ background: #fff;
+ color: #263a53;
+}
+.sy750RunPanel button[aria-pressed="true"] { background: #294b74; border-color: #294b74; color: #fff; }
+.sy750RunPanel button.sy750Unavailable { border-style: dashed; text-decoration: underline dotted; }
+.sy750RunPanel button:disabled { opacity: .48; }
+.sy750RunPanel #sy750Stop { background: #a82339; border-color: #a82339; color: #fff; font-weight: 700; }
+.sy750RunPanel p { margin: 0; min-height: 1.45em; }
+.sy750RunReadout { gap: 4px 14px; }
+.sy750Hydraulics { border-top: 1px solid #dce5ef; padding-top: 4px; }
+.sy750Hydraulics summary { cursor: pointer; width: fit-content; font-weight: 650; }
+.sy750HydraulicsFields, .sy750HydraulicsFields label { display: flex; align-items: center; flex-wrap: wrap; gap: 5px 8px; }
+.sy750HydraulicsFields { gap: 5px 12px; margin: 5px 0 2px; }
+.sy750HydraulicsFields label[hidden] { display: none; }
+.sy750HydraulicsFields select, .sy750HydraulicsFields input {
+ border: 1px solid #aebfd4;
+ border-radius: 4px;
+ background: #fff;
+ color: #263a53;
+ padding: 3px 5px;
+ font: inherit;
+}
+.sy750HydraulicsFields input { width: 7ch; }
+#sy750ReliefStatus { font-weight: 650; }
+#sy750ReliefStatus[data-state="open"] { color: #007253; }
+#sy750ReliefStatus[data-state="unverified"] { color: #9b311c; }
+#sy750Course { display: flex; flex-wrap: wrap; gap: 5px 12px; }
+#sy750Course[hidden] { display: none; }
+.sy750CourseMeter { display: inline-flex; align-items: center; gap: 5px; font-variant-numeric: tabular-nums; }
+.sy750CourseMeter progress { width: 62px; height: 9px; accent-color: #315a87; }
+.sy750CourseMeter span { min-width: 4ch; text-align: end; }
+.sy750RunLegend i { display: inline-block; width: 16px; height: 4px; border-radius: 4px; vertical-align: middle; }
+.sy750RunLegend .feed { background: #c9333d; }
+.sy750RunLegend .return { background: #187bb9; }
+.sy750RunLegend .pilot { background: #aa5900; }
+.sy750RunLegend .bypass { background: #467d86; }
+.sy750Wire {
+ fill: none;
+ stroke: #42505f;
+ stroke-width: 1.25px;
+ stroke-linecap: round;
+ stroke-linejoin: round;
+ pointer-events: none;
+}
+.sy750WirePilot { stroke-dasharray: 5 4; }
+.sy750RunView .sy750Wire { stroke: #9ba9b9; }
+.sy750RunView .route-seg { pointer-events: none; }
+.sy750Wire.sy750WireSelected { stroke: #315a87; stroke-width: 2.5px; }
+.sy750RunOverlay, .sy750SequenceOverlay { pointer-events: none; }
+.sy750Operator { cursor: pointer; }
+.sy750Operator rect {
+ fill: #315a870f;
+ stroke: #315a87;
+ stroke-width: 1.25px;
+ pointer-events: all;
+}
+.sy750Operator:hover rect, .sy750Operator:focus-visible rect { fill: #315a8733; stroke-width: 2px; }
+.sy750Operator[aria-pressed="true"] rect { fill: #7c3aed29; stroke: #5c36bb; stroke-width: 2px; }
+.sy750ChamberFeed { fill: #f8c3c7; }
+.sy750ChamberReturn { fill: #cbe6f7; }
+.sy750Flow, .sy750FlowPulse {
+ fill: none;
+ stroke-linecap: round;
+ stroke-linejoin: round;
+}
+.sy750Flow { stroke-width: 3.5px; }
+.sy750FlowPulse {
+ stroke: #fff;
+ stroke-opacity: .9;
+ stroke-width: 1.35px;
+ stroke-dasharray: 5 8;
+ animation: sy750FlowMove calc(.72s / var(--sy750-playback, 1)) linear infinite;
+}
+.sy750-feed { stroke: #c9333d; }
+.sy750-return { stroke: #187bb9; }
+.sy750-pilot { stroke: #aa5900; stroke-width: 2.5px; stroke-dasharray: 5 2; }
+.sy750-bypass { stroke: #467d86; stroke-width: 2.6px; }
+.sy750CheckOpen { fill: none; stroke: #007b59; stroke-width: 1.6px; }
+.sy750-pressure { stroke: #ac3e4c; stroke-width: 2px; }
+.sy750-relief { stroke: #007b59; }
+.sy750ReliefOpen { fill: #00a7771a; stroke: #007b59; stroke-width: 1.7px; }
+.sy750AuxiliarySelected { fill: #315a8718; stroke: #315a87; stroke-width: 1.5px; }
+[data-sy750-spool], [data-sy750-pilot-stem], [data-sy750-check-ball], [data-sy750-relief-arrow], [data-sy750-poppet] {
+ transition: transform calc(.18s / var(--sy750-playback, 1)) ease-out;
+}
+.sy750PilotPressed [data-sy750-pilot-stem] { transform: scaleX(.78); }
+.sy750SpoolSelectedCell {
+ fill: #8b63ff22;
+ stroke: #5c36bb;
+ stroke-width: 2px;
+ opacity: 0;
+ pointer-events: none;
+}
+.sy750SpoolShifted .sy750SpoolSelectedCell { opacity: 1; }
+.sy750MotorMoving {
+ fill: none;
+ stroke: #6328b2;
+ stroke-width: 2.5px;
+ stroke-dasharray: 6 4;
+ animation: sy750MotorMove calc(1.4s / var(--sy750-playback, 1)) linear infinite;
+}
+.sy750MotorMoving.sy750Reverse { animation-direction: reverse; }
+@keyframes sy750FlowMove { to { stroke-dashoffset: -13px; } }
+@keyframes sy750MotorMove { to { stroke-dashoffset: -10px; } }
+@media (max-width: 740px) {
+ .sy750RunPanel { max-height: 42dvh; }
+ .sy750RunActions { margin-inline-start: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+ .sy750FlowPulse { display: none; }
+ .sy750MotorMoving { animation: none; }
+ [data-sy750-spool], [data-sy750-pilot-stem], [data-sy750-check-ball], [data-sy750-relief-arrow], [data-sy750-poppet] {
+  transition: none;
+ }
+}
